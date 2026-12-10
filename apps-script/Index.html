@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="version" content="2.5">
+<meta name="version" content="2.6">
 <title>منصة أوامر الشراء | POFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -156,7 +156,7 @@ table.items input{padding:4px 6px}
 .hmenu .hi span{display:flex;flex-direction:column;line-height:1.35}.hmenu .hi small{color:var(--muted);font-size:.74rem;font-weight:400}
 .helpnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.helpnav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;color:var(--accent);text-decoration:none;font-weight:600;font-size:.85rem;background:var(--surface)}
 .helpnav a.on{background:var(--accent);color:#fff;border-color:var(--accent)}html[data-theme=dark] .helpnav a.on{color:#1c1626}
-.hsec{scroll-margin-top:12px}.faq details{border-bottom:1px solid var(--border);padding:8px 0}.faq summary{cursor:pointer;font-weight:700;color:var(--purple-dark)}.faq p{margin:6px 0 0;color:var(--ink)}
+.hsec{scroll-margin-top:12px}.settabs{margin-bottom:14px}.settabs .badge{position:static;margin-inline-start:4px}.faq details{border-bottom:1px solid var(--border);padding:8px 0}.faq summary{cursor:pointer;font-weight:700;color:var(--purple-dark)}.faq p{margin:6px 0 0;color:var(--ink)}
 
 /* dialogs */
 dialog{border:0;border-radius:6px;padding:0;width:min(640px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--ink)}
@@ -339,7 +339,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 <main><div id="view"><div class="loading">جارٍ التحميل…</div></div></main>
 
 <footer class="sru-footer sru-tech-bg-dark no-print"><div class="in">
-  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v2.5</span></div>
+  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v2.6</span></div>
   <div class="toolbar">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> or Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItoc" alt="ITOC — IT Operations Center"></a>
@@ -455,7 +455,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 
 <script>
 /* =========================================================
-   POFlow v2.5 — Purchase Order Platform (منصة أوامر الشراء)
+   POFlow v2.6 — Purchase Order Platform (منصة أوامر الشراء)
    Single-page app served by Apps Script (BOOT injected by doGet). Every call goes to poApi(),
    which re-checks the @sr.edu.sa account and the role on the server.
    E-signatures follow the ICTD Policy Platform model (v3.4).
@@ -499,13 +499,23 @@ const NAV = [
   ['sign', 'pen-line', 'صندوق التوقيعات والمهام', () => P.sign],
   ['archive', 'archive', 'الأرشيف والبحث', () => true],
   ['reports', 'chart-column', 'التقارير', () => P.viewAll],
-  ['verify', 'shield-check', 'التحقق', () => true],
-  ['audit', 'scroll-text', 'سجل التدقيق', () => P.audit],
-  ['users', 'users', 'المستخدمون والصلاحيات', () => P.admin],
-  ['settings', 'settings', 'الإعدادات', () => P.admin]
+  ['settings', 'settings', 'الإعدادات', () => true]
 ];
+/* v2.6: «التحقق» و«سجل التدقيق» و«المستخدمون والصلاحيات» أصبحت تبويبات داخل صفحة الإعدادات (كل تبويب حسب الصلاحية) */
+const SET_TABS = [
+  ['settings', 'sliders-horizontal', 'الإعدادات العامة', () => P.admin],
+  ['users', 'users', 'المستخدمون والصلاحيات', () => P.admin],
+  ['audit', 'scroll-text', 'سجل التدقيق', () => P.audit],
+  ['verify', 'shield-check', 'التحقق', () => true]
+];
+const isSetTab = k => SET_TABS.some(t => t[0] === k);
+function setTabsHtml(k) {
+  const t = SET_TABS.filter(x => x[3]());
+  return `<nav class="helpnav settabs no-print" aria-label="أقسام الإعدادات">${t.map(x => `<a href="#${x[0]}" class="${x[0] === k ? 'on' : ''}"><i data-lucide="${x[1]}" class="icon"></i> ${x[2]}${x[0] === 'users' && BOOT.pendingRequests ? ` <span class="badge">${BOOT.pendingRequests}</span>` : ''}</a>`).join('')}</nav>`;
+}
 function renderNav(k) {
-  const cnt = { inbox: LIST.filter(x => x.status === 'proc_review').length, sign: LIST.filter(x => x.mine).length, users: BOOT.pendingRequests || 0 };
+  const cnt = { inbox: LIST.filter(x => x.status === 'proc_review').length, sign: LIST.filter(x => x.mine).length, settings: P.admin ? BOOT.pendingRequests || 0 : 0 };
+  if (isSetTab(k)) k = 'settings';
   $('#nav').innerHTML = NAV.filter(n => n[3]()).map(n => `<a href="#${n[0]}" class="${n[0] === k ? 'on' : ''}"><i data-lucide="${n[1]}" class="icon"></i>${n[2]}${cnt[n[0]] ? ` <span class="badge">${cnt[n[0]]}</span>` : ''}</a>`).join('');
   icons();
 }
@@ -519,7 +529,11 @@ async function route() {
   const h = location.hash.slice(1) || defaultRoute(), [k, ...rest] = h.split('#')[0].split('/'), arg = decodeURIComponent(rest.join('/') || '');
   const fn = ROUTES[k] || ROUTES.dash;
   $('#view').innerHTML = '<div class="loading">جارٍ التحميل…</div>';
-  try { await loadList(); renderNav(k); await fn(arg); }
+  try {
+    await loadList(); renderNav(k);
+    if (k === 'settings' && !P.admin) { const f = SET_TABS.find(t => t[3]()); location.replace('#' + f[0]); return; }
+    await fn(arg);
+  }
   catch (e) { $('#view').innerHTML = `<div class="card err"><b>تعذّر فتح الصفحة:</b> ${esc(e.message)}</div>`; }
   icons(); window.scrollTo(0, 0);
 }
@@ -1273,7 +1287,7 @@ const ROLE_HINT = { admin: 'كل الصلاحيات: المستخدمون وطل
 ROUTES.users = async function () {
   const [u, dl, rq] = await Promise.all([call({ action: 'users' }), call({ action: 'delegations' }), call({ action: 'accessRequests' })]);
   const pend = rq.items.filter(x => x.status === 'pending'), done = rq.items.filter(x => x.status !== 'pending').slice(0, 15);
-  BOOT.pendingRequests = pend.length; renderNav('users');
+  BOOT.pendingRequests = pend.length; renderNav('users'); const st = $('.settabs'); if (st) st.outerHTML = setTabsHtml('users');
   const roleSel = (v, attr) => `<select ${attr || ''}>${Object.entries(ROLE_OPTS).map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   const cnt = r => u.items.filter(x => x.role === r && x.active).length;
   $('#view').innerHTML = `<h2 class="t"><i data-lucide="users" class="icon"></i>إدارة المستخدمين والصلاحيات</h2>
@@ -1849,6 +1863,8 @@ if (window.I18N) I18N.onChange(k => {
   $('#btnHowto').href = howtoUrl(); $$('.howto').forEach(a => a.href = howtoUrl());
   if (k === 'lang') { route(); if (!$('#notif').hidden) { renderNotif(); placeNotif(); } }
 });
+/* v2.6: every settings tab renders the tab bar itself (also when it re-renders after save/refresh) */
+SET_TABS.forEach(([k]) => { const f = ROUTES[k]; if (!f) return; ROUTES[k] = async function (a) { await f.apply(this, arguments); const v = $('#view'); if (v && !v.querySelector('.settabs') && location.hash.slice(1).split('/')[0] === k) { v.insertAdjacentHTML('afterbegin', setTabsHtml(k)); icons(); } }; });
 (function init() {
   try { $('#lgSru').src = ITOC_LOGOS.sru; $('#lgIctd').src = ITOC_LOGOS.ictd; $('#lgItoc').src = ITOC_LOGOS.itoc; } catch (e) {}
   $('#meMail').textContent = ME; $('#meRole').textContent = BOOT.roleAr || ''; $('#appVer').textContent = 'v' + (BOOT.version || '1.0');
