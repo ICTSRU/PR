@@ -1,3 +1,4 @@
+import os
 """
 POFlow v1.0 — browser end-to-end acceptance test (headless Chrome + the real Index.html).
   A. requester creates a PO in the UI → manager registers a signature (in-browser AES-GCM) and signs →
@@ -265,6 +266,17 @@ with sync_playwright() as p:
     fm.fill('#trk', 'abc'); fm.click('.track button'); ok(fm.locator('#trkErr').is_visible(), 'track-your-request validates the number')
     fm.context.close()
 
+    print('\nB8 · attach documents at every stage (v2.9)')
+    import tempfile
+    tf = os.path.join(tempfile.gettempdir(), 'stage-quote.pdf'); open(tf, 'wb').write(b'%PDF-1.4\n% stage document\n')
+    at = page_as(br, MGR, f'po/{po3}'); at.wait_for_selector('#attCard #lateFile', timeout=20000)
+    ok('إرفاق مستند في هذه المرحلة' in at.inner_text('#attCard'), 'request page offers «إرفاق مستند» at the current stage')
+    at.select_option('#lateKind', 'quotation'); at.fill('#lateNote', 'عرض سعر محدّث من المورد'); at.set_input_files('#lateFile', tf); at.click('#attCard .btn.primary')
+    at.wait_for_selector('#attCard .att-late', timeout=30000)
+    ok('أُضيف أثناء' in at.inner_text('#attCard') and 'عرض سعر محدّث' in at.inner_text('#attCard'), 'the stage document is listed with its stage, note and «outside the signed content»')
+    at.screenshot(path=f'{OUT}/27-stage-attach.png', full_page=False)
+    at.context.close()
+
     print('\nB6 · Help menu (v2.4)')
     hp = page_as(br, REQ, 'dash'); hp.wait_for_selector('#view h2', timeout=20000)
     hp.click('#btnHelp'); hp.wait_for_selector('#helpMenu:not([hidden]) .hi')
@@ -307,6 +319,7 @@ with sync_playwright() as p:
     ok(en.evaluate("document.documentElement.lang")=='en' and 'الجهة الطالبة' in en.inner_text('.fpage'), 'English is remembered, and the official bilingual form stays unchanged')
     left = en.evaluate(r"""() => { const AR=/[\u0600-\u06FF]/;
       return [...document.querySelectorAll('.side h3, .side .btn, .side label, .side .hint, nav, header')].filter(e => AR.test(e.innerText.replace(/عربي/g,''))).map(e => e.innerText); }""")
+    if left: print('UNTRANSLATED:', left)
     ok(not left, 'English: every UI label on the PO page is translated (only user data stays Arabic)')
     en.screenshot(path=f'{OUT}/16-english.png')
     en.click('#btnTheme'); en.wait_for_function("document.documentElement.dataset.theme==='dark'")

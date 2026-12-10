@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- *  POFlow v2.8 — منصة طلبات الشراء
+ *  POFlow v2.9 — منصة طلبات الشراء
  *  Purchase Request Platform
  *  Built on SRU Secure Access Kit v1.4 — access limited to @sr.edu.sa accounts
  *  E-signature logic = the ICTD Policy Platform model (v3.4), applied to a sequential PO workflow:
@@ -29,7 +29,7 @@
 const APP_NAME       = 'منصة طلبات الشراء';
 const APP_NAME_EN    = 'Purchase Request Platform · POFlow';
 const APP_SHORT      = 'POFlow';
-const APP_VERSION    = '2.8';
+const APP_VERSION    = '2.9';
 const ALLOWED_DOMAIN = 'sr.edu.sa';
 const FAVICON_URL    = 'https://ictsru.github.io/ITOC/assets/itoc-logo.png';
 const TZ             = 'Asia/Riyadh';
@@ -810,6 +810,7 @@ function return_(email, role, p) {
     if (d.meta.status !== 'proc_review') throw new Error('الإعادة متاحة أثناء مراجعة المشتريات فقط');
     const note = clean_(p.note, 1500); if (!note) throw new Error('اكتب المطلوب استكماله');
     persist_(d, email, { snapshot: true, reason: 'returned' });             // keep the signed copy in the history
+    (d.attachments || []).forEach(function (a) { if (a.late) { a.late = false; a.joinedVersion = true; } });   // v2.9: re-signed in the next cycle
     clearSigs_(d);
     d.meta.prevVersion = d.meta.version; d.meta.version = bumpVersion_(d.meta.version);
     d.meta.status = 'returned'; d.meta.returnNote = note;
@@ -895,14 +896,14 @@ function contentHash_(d) {
   const m = {}; ['id', 'version'].concat(REQ_FIELDS_).forEach(function (k) { m[k] = d.meta[k] == null ? '' : String(d.meta[k]); });
   const req = function (rows) { return (rows || []).map(function (r) { return { desc: r.desc, unit: r.unit, qty: r.qty, price: r.price }; }); };   // technical specs are not part of the requester's signature
   return sha_(canon_({ meta: m, consumables: req(d.consumables), assets: req(d.assets),
-    attachments: (d.attachments || []).map(function (a) { return { name: a.name, sha: a.sha }; }) }));
+    attachments: (d.attachments || []).filter(function (a) { return !a.late; }).map(function (a) { return { name: a.name, sha: a.sha }; }) }));   // v2.9: stage attachments (late) are outside the signed content
 }
 /** What the approval chain signs: the request + procurement's serial number and direction. */
 function fullHash_(d) {
   const sp = function (rows) { return (rows || []).map(function (r) { return r.spec || ''; }); };
   const o = { content: contentHash_(d), serial: d.meta.serial || '', procNote: d.meta.procNote || '' };
   if (hasSpecs_(d)) o.specs = { cons: sp(d.consumables), asset: sp(d.assets), general: (d.meta.specs && d.meta.specs.general) || '',
-    attachments: (d.attachments || []).filter(function (a) { return a.kind === 'specs'; }).map(function (a) { return a.sha; }) };   // v1.9 — the approval chain signs the technical specs too
+    attachments: (d.attachments || []).filter(function (a) { return a.kind === 'specs' && !a.late; }).map(function (a) { return a.sha; }) };   // v1.9 — the approval chain signs the technical specs too
   return sha_(canon_(o));
 }
 function hasSpecs_(d) { return (d.consumables || []).concat(d.assets || []).some(function (r) { return r.spec; }) || !!(d.meta.specs && d.meta.specs.general); }
@@ -1099,6 +1100,7 @@ function revise_(email, role, p) {
     if (d.meta.status !== 'rejected') throw new Error('إنشاء نسخة جديدة متاح بعد الرفض فقط');
     if (!isRequester_(d, email) && !perms_(role).procurement) throw new Error('غير مصرح');
     const from = d.meta.version, why = (d.steps.filter(function (s) { return s.state === 'rejected'; })[0] || {}).reason || '';
+    (d.attachments || []).forEach(function (a) { if (a.late) { a.late = false; a.joinedVersion = true; } });
     clearSigs_(d);
     d.meta.prevVersion = from; d.meta.version = bumpVersion_(from); d.meta.status = 'draft';
     d.meta.serial = d.meta.serial; d.meta.submittedAt = d.meta.routedAt = d.meta.approvedAt = d.meta.rejectedAt = '';
@@ -1121,22 +1123,28 @@ function upload_(email, role, p) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const L = load_(p.id), d = L.d;
-    if (!isRequester_(d, email) && !perms_(role).procurement && !(d.meta.status === 'tech_specs' && d.meta.specs && principals_(email).indexOf(norm_(d.meta.specs.email)) > -1)) throw new Error('غير مصرح');
     const specOwner = d.meta.status === 'tech_specs' && d.meta.specs && principals_(email).indexOf(norm_(d.meta.specs.email)) > -1;
-    const editable = ['draft', 'returned'].indexOf(d.meta.status) > -1 || (perms_(role).procurement && d.meta.status === 'proc_review' && p.procurement) || specOwner;
-    if (!editable) throw new Error('المرفقات مقفلة بعد إرسال الطلب للتوقيع');
+    const editable = (['draft', 'returned'].indexOf(d.meta.status) > -1 && (isRequester_(d, email) || perms_(role).admin)) || (perms_(role).procurement && d.meta.status === 'proc_review' && p.procurement) || specOwner;
+    // v2.9: supporting documents at every stage — anyone taking part (not viewers). They are recorded with stage, uploader
+    // and SHA-256, but stay outside the signed content, so signatures already given remain valid.
+    const late = !editable;
+    if (late) {
+      if (d.meta.status === 'cancelled') throw new Error('لا يمكن إرفاق مستندات بطلب ملغى');
+      if (!canView_(d, email, role) || perms_(role).viewer) throw new Error('غير مصرح');
+    }
     if ((d.attachments || []).length >= MAX_ATTS) throw new Error('الحد الأقصى ' + MAX_ATTS + ' مرفقًا');
     if (!isB64_(p.b64, Math.ceil(MAX_ATT_BYTES * 4 / 3) + 8)) throw new Error('الملف غير صالح أو أكبر من 10MB');
     const mime = /^(application\/pdf|image\/(png|jpeg|webp)|application\/vnd\.openxmlformats-officedocument\.[a-z.]+|application\/msword|application\/vnd\.ms-excel|text\/plain)$/.test(String(p.mime)) ? String(p.mime) : 'application/octet-stream';
     const bytes = Utilities.base64Decode(p.b64), sha = hexDigest_(bytes);
     const name = clean_(p.name, 160).replace(/[\\/:*?"<>|]/g, '_') || 'file';
     const f = DriveApp.getFolderById(attFolder_()).createFile(Utilities.newBlob(bytes, mime, d.meta.id + '__' + name));
-    const att = { id: f.getId(), name: name, mime: mime, size: bytes.length, sha: sha, by: email, at: new Date().toISOString(), kind: specOwner ? 'specs' : (clean_(p.kind, 40) || 'supporting'), procurement: !!p.procurement };
+    const att = { id: f.getId(), name: name, mime: mime, size: bytes.length, sha: sha, by: email, at: new Date().toISOString(), kind: specOwner ? 'specs' : (clean_(p.kind, 40) || 'supporting'), procurement: !!p.procurement && !late };
+    if (late) { att.late = true; att.stage = d.meta.status; att.note = clean_(p.note, 300); }
     (d.attachments = d.attachments || []).push(att);
-    hist_(d, email, 'attach', name);
-    if (d.meta.status === 'proc_review') d.meta.fullHash = fullHash_(d);
+    hist_(d, email, late ? 'attach-late' : 'attach', name + (late && att.note ? ' — ' + att.note : ''));
+    if (!late && d.meta.status === 'proc_review') d.meta.fullHash = fullHash_(d);
     const at = persist_(d, email, {});
-    audit_log_(email, { action: 'attach', poId: d.meta.id, version: d.meta.version, detail: name + ' · ' + sha.slice(0, 16) });
+    audit_log_(email, { action: late ? 'attach-late' : 'attach', poId: d.meta.id, version: d.meta.version, detail: name + ' · ' + sha.slice(0, 16) + (late ? ' · ' + d.meta.status : '') });
     return { ok: true, data: d, updatedAt: at };
   } finally { lock.releaseLock(); }
 }
@@ -1144,8 +1152,10 @@ function removeAtt_(email, role, p) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const L = load_(p.id), d = L.d;
-    if (['draft', 'returned'].indexOf(d.meta.status) === -1 || (!isRequester_(d, email) && !perms_(role).admin)) throw new Error('لا يمكن حذف المرفق الآن');
     const i = (d.attachments || []).map(function (a) { return a.id; }).indexOf(p.attId); if (i < 0) throw new Error('المرفق غير موجود');
+    const x = d.attachments[i];
+    const okLate = x.late && d.meta.status !== 'cancelled' && (norm_(x.by) === norm_(email) || perms_(role).admin);
+    if (!okLate && (['draft', 'returned'].indexOf(d.meta.status) === -1 || (!isRequester_(d, email) && !perms_(role).admin))) throw new Error('لا يمكن حذف المرفق الآن');
     const a = d.attachments.splice(i, 1)[0];
     try { DriveApp.getFileById(a.id).setTrashed(true); } catch (e) {}
     hist_(d, email, 'detach', a.name);

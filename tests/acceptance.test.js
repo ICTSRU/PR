@@ -119,6 +119,7 @@ const chain3 = [
   ok(!r.ok, 'the same step cannot be signed twice');
   r = await sign(env, S2, A);
   ok(r.ok && r.data.steps.find(s => s.state === 'current').email === S3, 'signer 2 signs → signer 3');
+  ok(env.call(S2, { action: 'upload', id: A, name: 'meeting-note.pdf', mime: 'application/pdf', b64: Buffer.from('%PDF-1.4 note').toString('base64'), kind: 'correspondence', note: 'محضر اجتماع اللجنة' }).ok, 'a signer attaches a document mid-cycle (v2.9)');
   r = await sign(env, S3, A);
   ok(r.ok && r.allSigned && r.data.meta.status === 'approved', 'signer 3 signs → «مكتمل ومعتمد»');
   const hashes = r.data.steps.filter(s => s.sig).map(s => s.sig.scope + ':' + s.sig.docHash.slice(0, 8));
@@ -229,6 +230,19 @@ const chain3 = [
   const vtE = env.call(S2, { action: 'vtoken', id: E }); env.call(S2, { action: 'finalize', id: E, pdf: PDF });
   v = env.call(AUD, { action: 'verify', id: vtE.id });
   ok(v.valid, 'verification valid for a PO with technical specs');
+  console.log('\nH · stage attachments (v2.9)');
+  const H = newPO(env, 'طلب لاختبار مرفقات المراحل', [{ desc: 'ورق طباعة', unit: 'كرتون', qty: 10, price: 90 }]);
+  await submit(env, REQ, H); await sign(env, MGR, H);
+  const B64 = Buffer.from('%PDF-1.4 stage doc').toString('base64');
+  let hx = env.call(REQ, { action: 'get', id: H }); const hc0 = env.sandbox.contentHash_(hx.data);
+  let up = env.call(MGR, { action: 'upload', id: H, name: 'quote-2.pdf', mime: 'application/pdf', b64: B64, kind: 'quotation', note: 'عرض سعر محدّث' });
+  ok(up.ok && up.data.attachments.slice(-1)[0].late && up.data.attachments.slice(-1)[0].stage === 'proc_review', 'the manager attaches a document during procurement review (late, stage recorded)');
+  ok(env.sandbox.contentHash_(up.data) === hc0, 'stage documents do not change the signed content hash (signatures stay valid)');
+  ok(!env.call(AUD, { action: 'upload', id: H, name: 'x.pdf', mime: 'application/pdf', b64: B64 }).ok, 'viewers cannot attach');
+  const lateId = up.data.attachments.slice(-1)[0].id;
+  ok(!env.call(REQ, { action: 'removeAtt', id: H, attId: lateId }).ok, 'only the uploader (or admin) can delete a stage document');
+  ok(env.call(MGR, { action: 'removeAtt', id: H, attId: lateId }).ok, 'the uploader deletes their stage document');
+
   console.log('\nG · preparer signature (v2.3)');
   const F = newPO(env, 'طلب لاختبار توقيع المعد', [{ desc: 'حبر طابعة', unit: 'علبة', qty: 4, price: 150 }]);
   let f = await submit(env, REQ, F);

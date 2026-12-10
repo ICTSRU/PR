@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="version" content="2.8">
+<meta name="version" content="2.9">
 <title>منصة طلبات الشراء | POFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -156,7 +156,7 @@ table.items input{padding:4px 6px}
 .hmenu .hi span{display:flex;flex-direction:column;line-height:1.35}.hmenu .hi small{color:var(--muted);font-size:.74rem;font-weight:400}
 .helpnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.helpnav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;color:var(--accent);text-decoration:none;font-weight:600;font-size:.85rem;background:var(--surface)}
 .helpnav a.on{background:var(--accent);color:#fff;border-color:var(--accent)}html[data-theme=dark] .helpnav a.on{color:#1c1626}
-.hsec{scroll-margin-top:12px}.settabs{margin-bottom:14px}.settabs .badge{position:static;margin-inline-start:4px}.faq details{border-bottom:1px solid var(--border);padding:8px 0}.faq summary{cursor:pointer;font-weight:700;color:var(--purple-dark)}.faq p{margin:6px 0 0;color:var(--ink)}
+.hsec{scroll-margin-top:12px}#attCard table.reg th:nth-child(4),#attCard table.reg td:nth-child(4){display:none}#attCard .regwrap{overflow-x:auto}.att-late{margin-top:4px}.att-note{font-size:.78rem;color:var(--muted)}.stage-up{border-top:1px dashed var(--border);margin-top:10px;padding-top:4px}.settabs{margin-bottom:14px}.settabs .badge{position:static;margin-inline-start:4px}.faq details{border-bottom:1px solid var(--border);padding:8px 0}.faq summary{cursor:pointer;font-weight:700;color:var(--purple-dark)}.faq p{margin:6px 0 0;color:var(--ink)}
 
 /* dialogs */
 dialog{border:0;border-radius:6px;padding:0;width:min(640px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--ink)}
@@ -339,7 +339,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 <main><div id="view"><div class="loading">جارٍ التحميل…</div></div></main>
 
 <footer class="sru-footer sru-tech-bg-dark no-print"><div class="in">
-  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v2.8</span></div>
+  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v2.9</span></div>
   <div class="toolbar">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> or Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItoc" alt="ITOC — IT Operations Center"></a>
@@ -455,7 +455,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 
 <script>
 /* =========================================================
-   POFlow v2.8 — Purchase Request Platform (منصة طلبات الشراء)
+   POFlow v2.9 — Purchase Request Platform (منصة طلبات الشراء)
    Single-page app served by Apps Script (BOOT injected by doGet). Every call goes to poApi(),
    which re-checks the @sr.edu.sa account and the role on the server.
    E-signatures follow the ICTD Policy Platform model (v3.4).
@@ -752,21 +752,48 @@ async function uploadFiles(procurement) {
     toast('✔ تم رفع المرفقات'); procurement ? ROUTES.route(d.meta.id) : renderEditor();
   } catch (e) { toast(e.message, 7000); }
 }
-const KIND_AR = { specs: 'مستند المواصفات الفنية', quotation: 'عرض سعر', approval: 'موافقة', form: 'نموذج PDF جاهز', supporting: 'مستند داعم', procurement: 'مستند المشتريات' };
+const KIND_AR = { specs: 'مستند المواصفات الفنية', quotation: 'عرض سعر', approval: 'موافقة', form: 'نموذج PDF جاهز', supporting: 'مستند داعم', procurement: 'مستند المشتريات', invoice: 'فاتورة', receipt: 'محضر استلام', correspondence: 'مراسلة', other: 'أخرى' };
 function attList(d, canDel) {
-  const a = d.attachments || [];
+  const a = d.attachments || [], del = typeof canDel === 'function' ? canDel : () => !!canDel;
   if (!a.length) return '<div class="hint">لا توجد مرفقات.</div>';
   return `<table class="reg"><thead><tr><th>الملف</th><th>النوع</th><th>الحجم</th><th>بصمة SHA-256</th><th></th></tr></thead><tbody>` + a.map(x => `<tr>
-    <td><a href="javascript:void 0" onclick="openAtt('${esc(d.meta.id)}','${esc(x.id)}')">${esc(x.name)}</a><div class="hint">${esc(x.by)} · ${esc(fmtDT(x.at))}</div></td><td>${esc(KIND_AR[x.kind] || x.kind)}</td>
+    <td><a href="javascript:void 0" onclick="openAtt('${esc(d.meta.id)}','${esc(x.id)}')" title="SHA-256: ${esc(x.sha)}">${esc(x.name)}</a><div class="hint">${esc(x.by)} · ${esc(fmtDT(x.at))}</div>
+      ${x.late ? `<div class="att-late"><span class="st st-tech_specs">أُضيف أثناء: ${esc(SA[x.stage] || x.stage || '')}</span> <span class="hint">خارج المحتوى الموقّع</span>${x.note ? `<div class="att-note">${esc(x.note)}</div>` : ''}</div>` : ''}</td><td>${esc(KIND_AR[x.kind] || x.kind)}</td>
     <td class="num">${(x.size / 1024).toFixed(0)} KB</td><td class="mono hint">${esc(String(x.sha).slice(0, 16))}…</td>
-    <td>${canDel ? `<button class="btn sm danger" onclick="removeAtt('${esc(d.meta.id)}','${esc(x.id)}')"><i data-lucide="trash-2" class="icon"></i></button>` : ''}</td></tr>`).join('') + '</tbody></table>';
+    <td>${del(x) ? `<button class="btn sm danger" onclick="removeAtt('${esc(d.meta.id)}','${esc(x.id)}')" title="حذف المرفق"><i data-lucide="trash-2" class="icon"></i></button>` : ''}</td></tr>`).join('') + '</tbody></table>';
+}
+/* v2.9: attach documents at every stage (PO page) — recorded with stage/uploader/SHA, outside the signed content */
+function stageAttCard(d) {
+  const m = d.meta, can = P.create && !['draft', 'returned', 'cancelled'].includes(m.status);
+  const canDel = x => x.late && m.status !== 'cancelled' && (String(x.by).toLowerCase() === ME || P.admin);
+  return `<div class="card" id="attCard"><h3 class="s" style="margin-top:0">المرفقات <span class="hint">(${(d.attachments || []).length})</span></h3><div class="regwrap">${attList(d, canDel)}</div>
+    ${can ? `<div class="stage-up"><div class="hint" style="margin:8px 0 6px"><i data-lucide="paperclip" class="icon"></i> إرفاق مستند في هذه المرحلة (${esc(SA[m.status] || m.status)}) — يُسجَّل باسمك ووقته وبصمته، ولا يغيّر المحتوى الموقّع أو التوقيعات السابقة.</div>
+      <div class="toolbar"><select id="lateKind" style="width:auto"><option value="supporting">مستند داعم</option><option value="quotation">عرض سعر</option><option value="approval">موافقة</option><option value="invoice">فاتورة</option><option value="receipt">محضر استلام</option><option value="correspondence">مراسلة</option><option value="other">أخرى</option></select>
+      <input id="lateNote" placeholder="وصف مختصر (اختياري)" maxlength="300" style="flex:1;min-width:140px"></div>
+      <div class="toolbar" style="margin-top:6px"><input type="file" id="lateFile" multiple style="width:auto;flex:1"><button class="btn sm primary" onclick="uploadLate()"><i data-lucide="upload" class="icon"></i>إرفاق</button></div></div>` : ''}</div>`;
+}
+async function uploadLate() {
+  const files = [...($('#lateFile').files || [])]; if (!files.length) return toast('اختر ملفًا');
+  const kind = $('#lateKind').value, note = $('#lateNote').value.trim();
+  try {
+    for (const f of files) {
+      if (f.size > 10 * 1024 * 1024) { toast('الملف ' + f.name + ' أكبر من 10MB'); continue; }
+      toast('جارٍ رفع ' + f.name + '…');
+      const r = await call({ action: 'upload', id: CUR.d.meta.id, name: f.name, mime: f.type, b64: await readB64(f), kind, note });
+      CUR.d = r.data; CUR.updatedAt = r.updatedAt;
+    }
+    toast('✔ أُرفقت المستندات'); applyServer({ data: CUR.d, updatedAt: CUR.updatedAt });
+  } catch (e) { toast(e.message, 7000); }
 }
 async function openAtt(id, attId) {
   try { toast('جارٍ فتح المرفق…'); const r = await call({ action: 'attachment', id, attId }); saveB64(r.b64, r.name, r.mime, true); } catch (e) { toast(e.message); }
 }
 async function removeAtt(id, attId) {
   if (!confirm('حذف المرفق؟')) return;
-  try { const r = await call({ action: 'removeAtt', id, attId }); ED = r.data; ED_BASE = r.updatedAt; renderEditor(); } catch (e) { toast(e.message); }
+  try {
+    const r = await call({ action: 'removeAtt', id, attId });
+    if (window.CUR && CUR.d && CUR.d.meta.id === id && location.hash.startsWith('#po/')) applyServer(r); else { ED = r.data; ED_BASE = r.updatedAt; renderEditor(); }
+  } catch (e) { toast(e.message); }
 }
 
 /* =====================================================================
@@ -847,7 +874,7 @@ function renderPO() {
        <div class="card"><h3 class="s" style="margin-top:0">تسلسل التوقيعات <span class="hint">(${d.steps.filter(s => s.sig).length} من ${d.steps.filter(s => s.kind !== 'inform').length})</span></h3>${seqHtml(d)}</div>
        <div class="card"><h3 class="s" style="margin-top:0">بيانات المعاملة</h3>${infoHtml(d)}</div>
        ${specsCard(d)}
-       <div class="card"><h3 class="s" style="margin-top:0">المرفقات</h3>${attList(d, false)}</div>
+       ${stageAttCard(d)}
        <div class="card"><h3 class="s" style="margin-top:0">الخط الزمني</h3>${timelineHtml(d)}</div>
        <div class="card"><h3 class="s" style="margin-top:0;display:flex;justify-content:space-between">النسخ والإصدارات <button class="btn sm" onclick="loadVersions()">عرض</button></h3><div id="verBox" class="hint">—</div></div>
      </div></div>`;
@@ -904,7 +931,7 @@ function infoHtml(d) {
   return '<table class="reg"><tbody>' + rows.map(r => `<tr><td class="hint" style="width:38%">${r[0]}</td><td>${r[1]}</td></tr>`).join('') + '</tbody></table>' +
     (m.contentHash || m.fullHash ? `<div class="hint" style="margin-top:6px">بصمة المحتوى: <span class="mono">${esc(String(m.fullHash || m.contentHash).slice(0, 24))}…</span></div>` : '');
 }
-const ACT_AR = { 'prep-sign': 'توقيع معد الطلب', 'to-specs': 'إحالة لإعداد المواصفات الفنية', 'specs-save': 'حفظ مسودة المواصفات', 'specs-done': 'اكتمال المواصفات الفنية', 'specs-recall': 'استرجاع من جهة المواصفات', create: 'إنشاء الطلب', edit: 'تعديل', submit: 'إرسال للتوقيع', sign: 'توقيع', 'to-procurement': 'إحالة للمشتريات', 'return': 'إعادة للاستكمال', route: 'تحديد مسار التوقيعات', start: 'بدء دورة التوقيعات',
+const ACT_AR = { 'attach-late': 'إرفاق مستند أثناء المرحلة', 'prep-sign': 'توقيع معد الطلب', 'to-specs': 'إحالة لإعداد المواصفات الفنية', 'specs-save': 'حفظ مسودة المواصفات', 'specs-done': 'اكتمال المواصفات الفنية', 'specs-recall': 'استرجاع من جهة المواصفات', create: 'إنشاء الطلب', edit: 'تعديل', submit: 'إرسال للتوقيع', sign: 'توقيع', 'to-procurement': 'إحالة للمشتريات', 'return': 'إعادة للاستكمال', route: 'تحديد مسار التوقيعات', start: 'بدء دورة التوقيعات',
   'route-edit': 'تعديل المسار', reject: 'رفض', unsign: 'إزالة توقيع', revise: 'نسخة جديدة', approved: 'اكتمال التوقيعات', finalized: 'الاعتماد النهائي والأرشفة', cancel: 'إلغاء', attach: 'إرفاق مستند', detach: 'حذف مرفق' };
 function timelineHtml(d) {
   const h = (d.history || []).slice().reverse();
@@ -1717,7 +1744,7 @@ function certPage(d, vt) {
    <table class="f-tbl f-cert"><tr><th>#</th><th>الصفة / موضع التوقيع</th><th>الموقّع</th><th>البريد الجامعي</th><th>التاريخ والوقت</th><th>البصمة</th></tr>
     ${sg.map((s, i) => { const g = s.sig || {}; return `<tr><td>${i + 1}</td><td><b>${esc(s.title)}</b><br>${esc((s.slots || []).map(slotAr).join('، '))}</td><td><b>${esc(g.signerName || '')}</b>${g.position ? '<br>' + esc(g.position) : ''}${g.onBehalfOf ? '<br>بالنيابة عن <span class="en">' + esc(g.onBehalfOf) + '</span>' : ''}</td><td class="en">${esc(g.by || s.email)}</td><td>${esc(fmtDT(g.at))}</td><td class="mono">${esc(String(g.docHash || '').slice(0, 12))}</td></tr>`; }).join('')}</table>
    <table class="f-tbl f-cert"><tr><th colspan="3">سجل الإجراءات (مختصر)</th></tr>${hist.map(h => `<tr><td style="width:22%">${esc(fmtDT(h.at))}</td><td style="width:26%">${esc(ACT_AR[h.action] || h.action)}</td><td>${esc(h.note)} <span class="en hint">${esc(h.by)}</span></td></tr>`).join('')}</table>
-   ${(d.attachments || []).length ? `<table class="f-tbl f-cert"><tr><th colspan="2">المرفقات المعتمدة مع الطلب</th></tr>${d.attachments.map(a => `<tr><td>${esc(a.name)}</td><td class="mono" style="width:52%">${esc(a.sha)}</td></tr>`).join('')}</table>` : ''}
+   ${(d.attachments || []).filter(a => !a.late).length ? `<table class="f-tbl f-cert"><tr><th colspan="2">المرفقات المعتمدة مع الطلب</th></tr>${d.attachments.filter(a => !a.late).map(a => `<tr><td>${esc(a.name)}</td><td class="mono" style="width:52%">${esc(a.sha)}</td></tr>`).join('')}</table>` : ''}
    <p style="font-size:9.5px">وُقّع طلب الشراء إلكترونيًا عبر منصة طلبات الشراء (POFlow) في الإدارة التنفيذية للاتصالات وتقنية المعلومات. تحقّق الخادم من هوية كل موقّع عبر حسابه الجامعي (‎@sr.edu.sa‎) ومن الرقم السري لتوقيعه المشفّر، وسُجّلت كل عملية في سجل التدقيق. تثبت البصمتان أعلاه أن محتوى الطلب لم يتغير بعد التوقيع. <b>هذا توقيع إلكتروني بسيط موثّق</b> (هوية جامعية + رقم سري + سجل تدقيق)، وصورة التوقيع وحدها ليست دليلًا كافيًا؛ وعند الحاجة إلى توقيع رقمي معتمد قانونيًا يُستخدم مزود توقيع رقمي مرخّص.</p>
    <p class="en" style="font-size:8.5px;text-align:left">Signed electronically on POFlow (ICTD — ITOC). Each signer was authenticated with a university Google account and the PIN of an encrypted personal signature; every action is in the audit trail. This is a documented simple electronic signature, not a qualified digital signature.</p>
    <div class="f-foot"><span>${esc(APP_SHORT())} · <span class="mono">${esc(m.id)} v${esc(m.version)}</span></span><span class="mono">${vt ? esc(vt.id) : ''}</span><span class="pn"></span></div></div>`;
@@ -1771,9 +1798,10 @@ function loadPdfLib() { return window.PDFLib ? Promise.resolve() : loadScript(CD
 async function mergeAttachments(b64, d, onStep) {
   await loadPdfLib();
   const out = await PDFLib.PDFDocument.load(fromB64(b64)), added = [], skipped = [];
-  for (const [k, a] of (d.attachments || []).entries()) {
+  const signedAtts = (d.attachments || []).filter(a => !a.late);   // v2.9: stage documents are not part of the signed file
+  for (const [k, a] of signedAtts.entries()) {
     if (!/^(application\/pdf|image\/(png|jpeg))$/.test(a.mime)) { skipped.push(a.name); continue; }
-    if (onStep) onStep(k + 1, d.attachments.length, a.name);
+    if (onStep) onStep(k + 1, signedAtts.length, a.name);
     try {
       const r = await call({ action: 'attachment', id: d.meta.id, attId: a.id }), bytes = fromB64(r.b64);
       if (a.mime === 'application/pdf') {
@@ -1799,7 +1827,7 @@ async function previewPO(id) {
     if (CUR && CUR.d && CUR.d.meta.id === id && CUR.latest) { d = CUR.d; final = CUR.final; }
     else { const r = await call({ action: 'get', id }); d = r.data; final = r.final; }
     PV.d = d; PV.final = final;
-    const atts = (d.attachments || []), mergeable = atts.filter(a => /^(application\/pdf|image\/(png|jpeg))$/.test(a.mime)).length;
+    const atts = (d.attachments || []).filter(a => !a.late), mergeable = atts.filter(a => /^(application\/pdf|image\/(png|jpeg))$/.test(a.mime)).length;
     $('#pvTitle2').innerHTML = `معاينة طلب الشراء <span class="en">${esc(d.meta.id)}</span> <span class="hint" style="color:#d9cdee">v${esc(d.meta.version)}</span>`;
     $('#pvMeta').innerHTML = `${stChip(d.meta.status)} <span>${esc(d.meta.subject)}</span> · <span>${esc(d.meta.dept)}</span> · <b class="num">${fmtN(sum(d.consumables) + sum(d.assets))} ${esc(d.meta.currency)}</b>
       ${final ? ` · <span class="st st-approved">نسخة معتمدة — رمز التحقق <span class="mono">${esc(final.verifyId)}</span></span>` : ' · <span class="st st-req_sign">نسخة معاينة</span>'}`;
