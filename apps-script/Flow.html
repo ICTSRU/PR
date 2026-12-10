@@ -33,7 +33,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var CSS = '<style>' +
     '.pfw{font-family:"Cairo",Tahoma,sans-serif;max-width:680px;margin:0 auto}.pfw svg{display:block;width:100%;height:auto}' +
-    '.pfw .nd rect{fill:#fff;stroke:#cdbfe6;stroke-width:1}.pfw .nd .t{font:700 13.5px "Cairo",Tahoma,sans-serif;fill:#2d1b47}.pfw .nd .s{font:400 11.5px "Cairo",Tahoma,sans-serif;fill:#6b5a80}' +
+    '.pfw .nd rect{fill:#fff;stroke:#cdbfe6;stroke-width:1}.pfw .nd .t{font:700 13px "Cairo",Tahoma,sans-serif;fill:#2d1b47}.pfw .nd .s{font:400 11px "Cairo",Tahoma,sans-serif;fill:#6b5a80}' +
     '.pfw .nd.done rect{fill:#e8f5ee;stroke:#1f8a4c}.pfw .nd.done .t{fill:#14532d}.pfw .nd.done .s{fill:#2f6b47}' +
     '.pfw .nd.cur rect{fill:#501e8c;stroke:#501e8c;stroke-width:2}.pfw .nd.cur .t,.pfw .nd.cur .s{fill:#fff}' +
     '.pfw .nd.alert rect{fill:#fdecea;stroke:#c0392b;stroke-width:1.6}.pfw .nd.alert .t{fill:#7f1d1d}.pfw .nd.alert .s{fill:#a13a2e}' +
@@ -141,6 +141,49 @@
   }
   var LABEL = { create: 'إنشاء وتوقيع معد الطلب', mgr: 'توقيع مدير الإدارة', proc: 'مراجعة إدارة المشتريات', specs: 'المواصفات الفنية', route: 'تحديد مسار التوقيعات',
     sign: 'توقيع الموقّع التالي', final: 'الاعتماد النهائي', newver: 'إصدار جديد', ret: 'إعادة للاستكمال', cancel: 'إلغاء الطلب', archive: 'أرشفة وإرسال' };
-  window.POFLOW_FLOW = { svg: svg, stage: stage, strip: strip, label: function (k) { return LABEL[k] || ''; } };
+
+  /* v2.4 · swimlane workflow (who does what) */
+  var LANES = ['معد الطلب', 'مدير الإدارة', 'المشتريات', 'الجهة الفنية', 'الموقّعون', 'النظام'];
+  var LN = [ /* [lane, row, kind, title, sub] — lane 0 is the right-most (RTL) */
+    [0, 0, 'act', 'إنشاء الطلب', 'أصناف ومرفقات'], [0, 1, 'act', 'توقيع المعد', 'توقيع + رقم سري'], [5, 1, 'sys', 'إشعار المدير', 'بريد + تنبيه'],
+    [1, 2, 'act', 'توقيع المدير', 'يعد · رقم سري'], [5, 2.15, 'sys', 'إحالة تلقائية', 'للمشتريات + بريد'],
+    [2, 3, 'act', 'مراجعة الطلب', 'قرار المشتريات'], [3, 3, 'act', 'المواصفات', 'لكل بند · اختياري'], [0, 3, 'exc', 'إعادة', '↻ إصدار جديد'],
+    [2, 4, 'act', 'تحديد المسار', 'الرقم + الموقّعون'], [4, 5, 'act', 'التوقيع', 'بالتسلسل'], [5, 4.85, 'sys', 'تذكير وتصعيد', 'كل ساعة'],
+    [4, 6, 'act', 'هل وافق؟', 'نعم ↻ التالي'], [3, 6, 'exc', 'رفض', '↻ إصدار جديد'],
+    [5, 7, 'sys', 'PDF نهائي', 'شهادة + QR'], [5, 8, 'sys', 'أرشفة وإرسال', 'Drive + بريد'], [5, 9, 'sys', 'التحقق', 'رمز أو ملف']];
+  var LA = [ /* [d, dashed] */
+    ['M605 124 L605 140'], ['M605 190 L605 232 L546 232'], ['M560 166 L122 166', 1], ['M499 256 L499 284 L440 284'], ['M454 240 L122 240', 1],
+    ['M348 292 L334 292'], ['M332 308 L346 308'], ['M438 314 L558 314'], ['M393 322 L393 338'], ['M393 388 L393 430 L228 430'],
+    ['M181 454 L181 470'], ['M226 496 L240 496'], ['M136 504 L130 504 L130 444 L134 444'], ['M120 420 L134 420', 1],
+    ['M181 520 L181 562 L122 562'], ['M75 586 L75 602'], ['M75 652 L75 668']];
+  var LCSS = '<style>' +
+    '.pfl .ln rect{fill:#f1eff8;stroke:#cdbfe6}.pfl .ln text{font:700 13px "Cairo",Tahoma,sans-serif;fill:#3a2a52}.pfl .sep{stroke:#d9cdee;stroke-dasharray:3 4;stroke-width:1}' +
+    '.pfl .nd.act rect{fill:#f3eefb;stroke:#7a52b8}.pfl .nd.act .t{fill:#3a1464}.pfl .nd.act .s{fill:#5d4b7a}' +
+    '.pfl .nd.sys rect{fill:#e6f5f0;stroke:#1d9e75}.pfl .nd.sys .t{fill:#085041}.pfl .nd.sys .s{fill:#0f6e56}' +
+    '.pfl .nd.exc rect{fill:#fbece7;stroke:#d85a30}.pfl .nd.exc .t{fill:#712b13}.pfl .nd.exc .s{fill:#993c1d}' +
+    '.pfl .ar.d{stroke-dasharray:3 3;stroke-width:1}' +
+    'html[data-theme=dark] .pfl .ln rect{fill:#241c31;stroke:#4a3d63}html[data-theme=dark] .pfl .ln text{fill:#e8ddfb}html[data-theme=dark] .pfl .sep{stroke:#3a3050}' +
+    'html[data-theme=dark] .pfl .nd.act rect{fill:#2a2040;stroke:#bb9af2}html[data-theme=dark] .pfl .nd.act .t{fill:#ece6f6}html[data-theme=dark] .pfl .nd.act .s{fill:#c9bce0}' +
+    'html[data-theme=dark] .pfl .nd.sys rect{fill:#0d2a22;stroke:#5dcaa5}html[data-theme=dark] .pfl .nd.sys .t{fill:#bdf0dd}html[data-theme=dark] .pfl .nd.sys .s{fill:#86d8bb}' +
+    'html[data-theme=dark] .pfl .nd.exc rect{fill:#371a1d;stroke:#f0997b}html[data-theme=dark] .pfl .nd.exc .t{fill:#ffd9cc}html[data-theme=dark] .pfl .nd.exc .s{fill:#f5c4b3}' +
+    '</style>';
+  function lanes() {
+    var mid = 'pflA' + Math.random().toString(36).slice(2, 7), o = [CSS, LCSS, '<div class="pfw pfl"><svg viewBox="0 0 680 780" role="img" aria-label="سير عمل منصة أوامر الشراء حسب المسؤول" style="direction:rtl">',
+      '<defs><marker id="' + mid + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>'];
+    [22, 128, 234, 340, 446, 552, 658].forEach(function (x) { o.push('<line class="sep" x1="' + x + '" y1="20" x2="' + x + '" y2="726"/>'); });
+    LANES.forEach(function (n, i) { var cx = 605 - i * 106; o.push('<g class="ln"><rect x="' + (cx - 49) + '" y="20" width="98" height="36" rx="6"/><text x="' + cx + '" y="38" text-anchor="middle" dominant-baseline="central">' + esc(n) + '</text></g>'); });
+    LA.forEach(function (a) { o.push('<path class="ar' + (a[1] ? ' d' : '') + '" d="' + a[0] + '"' + (a[1] ? '' : ' marker-end="url(#' + mid + ')"') + '/>'); });
+    o.push('<text class="lb" x="152" y="548" text-anchor="middle">آخر موقّع</text>');
+    LN.forEach(function (b) {
+      var cx = 605 - b[0] * 106, y = Math.round(76 + b[1] * 66);
+      if (b[0] === 5 && b[1] === 2.15) y = 216; if (b[0] === 5 && b[1] === 4.85) y = 396;
+      o.push('<g class="nd ' + b[2] + '"><rect x="' + (cx - 45) + '" y="' + y + '" width="90" height="48" rx="6"/><text class="t" x="' + cx + '" y="' + (y + 17) + '" text-anchor="middle" dominant-baseline="central">' + esc(b[3]) + '</text><text class="s" x="' + cx + '" y="' + (y + 35) + '" text-anchor="middle" dominant-baseline="central">' + esc(b[4]) + '</text></g>');
+    });
+    [['act', 'إجراء بشري', 440], ['sys', 'إجراء آلي', 300], ['exc', 'إعادة أو رفض', 160]].forEach(function (l) {
+      o.push('<g class="nd ' + l[0] + '"><rect x="' + l[2] + '" y="746" width="14" height="14" rx="3"/></g><text class="lg" x="' + (l[2] - 46) + '" y="757" text-anchor="middle">' + esc(l[1]) + '</text>');
+    });
+    o.push('</svg></div>'); return o.join('');
+  }
+  window.POFLOW_FLOW = { svg: svg, lanes: lanes, stage: stage, strip: strip, label: function (k) { return LABEL[k] || ''; } };
 })();
 </script>
