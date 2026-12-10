@@ -52,13 +52,13 @@ html[dir=ltr] .card ul{padding-inline-start:18px}
 html[dir=ltr] .arr{display:inline-block;transform:scaleX(-1)}
 .cyc{margin:18px 0}.cyc-h{color:var(--muted);font-size:.9rem;margin:4px 0 12px}
 .track{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}.track label{display:block;font-size:.9rem;margin-bottom:6px}
-.track .row{display:flex;gap:8px;flex-wrap:wrap}.track input{flex:1;min-width:180px;font:inherit;padding:8px 10px;border:1px solid rgba(80,30,140,.25);border-radius:4px;background:transparent;color:inherit}
+.track .row{display:flex;gap:8px;flex-wrap:wrap}.track select{flex:1;min-width:220px;font:inherit;padding:8px 10px;border:1px solid rgba(80,30,140,.25);border-radius:4px;background:#fff;color:inherit;cursor:pointer}html[data-theme=dark] .track select{background:#120e19}.trk-empty{color:var(--muted);font-size:.85rem;margin-top:6px}.track input{flex:1;min-width:180px;font:inherit;padding:8px 10px;border:1px solid rgba(80,30,140,.25);border-radius:4px;background:transparent;color:inherit}
 .track .err{color:var(--bad);font-size:.82rem;margin-top:6px}
 html[data-theme=dark] .cyc{background:#1c1626}
 </style>
 </head>
 <body>
-<div class="hero"><div class="in" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1"><h1>كيفية التوقيع على طلبات الشراء</h1><p>منصة طلبات الشراء · <span class="en">POFlow v3.1</span> — نفس منطق التوقيع المعتمد في منصة السياسات</p></div><div class="tg"><button type="button" data-i18n-toggle onclick="I18N.toggleLang()"></button><button type="button" data-theme-toggle onclick="I18N.toggleTheme()"></button></div></div></div>
+<div class="hero"><div class="in" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1"><h1>كيفية التوقيع على طلبات الشراء</h1><p>منصة طلبات الشراء · <span class="en">POFlow v3.2</span> — نفس منطق التوقيع المعتمد في منصة السياسات</p></div><div class="tg"><button type="button" data-i18n-toggle onclick="I18N.toggleLang()"></button><button type="button" data-theme-toggle onclick="I18N.toggleTheme()"></button></div></div></div>
 <div class="wrap">
   <div class="frame"><div class="stage">
     <div class="flow" id="flow">
@@ -110,15 +110,16 @@ html[data-theme=dark] .cyc{background:#1c1626}
     <p class="cyc-h">كل المراحل ونقاط القرار من الإنشاء حتى الاعتماد والتحقق. داخل المنصة يظهر هذا المخطط في صفحة كل طلب شراء مع إبراز المرحلة التي وصل إليها.</p>
     <div id="cycMap"></div>
     <form class="track" onsubmit="return trackPO(event)">
-      <label for="trk"><b>تتبّع طلبك:</b> أدخل رقم الطلب لعرض المرحلة التي وصل إليها</label>
-      <div class="row"><input id="trk" dir="ltr" placeholder="PR-2026-0001" autocomplete="off" maxlength="20"><button class="btn" type="submit">عرض مرحلة الطلب</button></div>
-      <div class="err" id="trkErr" hidden>أدخل رقم الطلب بالشكل PR-2026-0001</div>
+      <label for="trk"><b>تتبّع طلبك:</b> اختر طلب الشراء من القائمة لعرض المرحلة التي وصل إليها</label>
+      <div class="row"><select id="trk" aria-label="اختر طلب الشراء"><option value="">— اختر طلب الشراء من القائمة —</option></select><button class="btn" type="submit">عرض مرحلة الطلب</button></div>
+      <div class="err" id="trkErr" hidden>اختر طلب الشراء من القائمة</div>
+      <div class="trk-empty" id="trkEmpty" hidden>لا توجد طلبات شراء متاحة لك حاليًا.</div>
     </form>
   </div>
 
   <div class="sec"><b>كيف يُحمى توقيعك؟</b> صورة التوقيع مشفّرة دائمًا بـ <span class="en">AES-256-GCM</span> بمفتاح مشتق من رقمك السري (<span class="en">PBKDF2 · 310,000</span> تكرار) داخل متصفحك. يتحقق الخادم من رقمك السري عبر بصمة مشتقة لا تكفي لفك التشفير، ويتحقق من هويتك عبر حسابك الجامعي <span class="en">@sr.edu.sa</span>. كل توقيع يحمل بصمة <span class="en">SHA-256</span> لمحتوى طلب الشراء، فأي تعديل لاحق يُكشف فورًا. هذا <b>توقيع إلكتروني بسيط موثّق</b>؛ وعند الحاجة إلى توقيع رقمي معتمد قانونيًا يُستخدم مزود مرخّص.</div>
 </div>
-<footer>مركز العمليات التقنية ITOC — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي · <span class="en">v3.1</span></footer>
+<footer>مركز العمليات التقنية ITOC — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي · <span class="en">v3.2</span></footer>
 <script>
 const caps=['تنشئ الجهة الطالبة طلب الشراء وترفق المستندات الداعمة','يوقّع مدير إدارة الجهة الطالبة (يعد) فيُحال الطلب تلقائيًا إلى المشتريات','تراجع المشتريات الطلب، وتحدد الرقم التسلسلي والموقّعين وترتيبهم ومواضع توقيعهم','يصل الطلب للموقّع الأول فقط — يوقّع برقمه السري','بعد كل توقيع ينتقل الطلب للتالي دون تدخل يدوي','صاحب الاعتماد (يعتمد) يوقّع أخيرًا','تُنشأ نسخة PDF نهائية بكل التوقيعات وتُؤرشف وتُرسل للمشتريات'];
 const nodes=[...document.querySelectorAll('.node')],cap=document.getElementById('cap');let t=null;
@@ -142,7 +143,19 @@ function trackPO(e) {
   window.open(base + q, '_top');
   return false;
 }
-document.getElementById('trk').addEventListener('input', function () { document.getElementById('trkErr').hidden = true; });
+/* v3.2: drop-down of every request the user may see (newest first, grouped by status) */
+(function () {
+  var sel = document.getElementById('trk'), R = (window.BOOT && BOOT.requests) || [];
+  if (!R.length) { document.getElementById('trkEmpty').hidden = false; }
+  var groups = {}, order = [];
+  R.forEach(function (r) { if (!groups[r.st]) { groups[r.st] = []; order.push(r.st); } groups[r.st].push(r); });
+  order.forEach(function (st) {
+    var g = document.createElement('optgroup'); g.label = st + ' (' + groups[st].length + ')';
+    groups[st].forEach(function (r) { var o = document.createElement('option'); o.value = r.id; o.textContent = r.id + ' — ' + (r.subject || '') + (r.dept ? ' · ' + r.dept : ''); g.appendChild(o); });
+    sel.appendChild(g);
+  });
+  sel.addEventListener('change', function () { document.getElementById('trkErr').hidden = true; });
+})();
 </script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="version" content="3.1">
+<meta name="version" content="3.2">
 <title>منصة طلبات الشراء | POFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -341,7 +341,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 <main><div id="view"><div class="loading">جارٍ التحميل…</div></div></main>
 
 <footer class="sru-footer sru-tech-bg-dark no-print"><div class="in">
-  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v3.1</span></div>
+  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v3.2</span></div>
   <div class="toolbar">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> or Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItoc" alt="ITOC — IT Operations Center"></a>
@@ -457,7 +457,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 
 <script>
 /* =========================================================
-   POFlow v3.1 — Purchase Request Platform (منصة طلبات الشراء)
+   POFlow v3.2 — Purchase Request Platform (منصة طلبات الشراء)
    Single-page app served by Apps Script (BOOT injected by doGet). Every call goes to poApi(),
    which re-checks the @sr.edu.sa account and the role on the server.
    E-signatures follow the ICTD Policy Platform model (v3.4).
@@ -1588,7 +1588,8 @@ ROUTES.help = async function (sec) {
       <li><b>بعد آخر توقيع</b> تصدر نسخة PDF نهائية بشهادة ورمز QR، وتُؤرشف وتُرسل للجميع.</li></ol>
     <div class="toolbar" style="margin-top:10px"><a class="btn primary howto" target="_blank" rel="noopener"><i data-lucide="circle-play" class="icon"></i>فتح دليل التوقيع المصوّر</a>${P.sign ? '<button class="btn" onclick="openSigs()"><i data-lucide="signature" class="icon"></i>توقيعاتي</button>' : ''}</div></div>
   <div class="card hsec" id="h-track"><h3 class="s" style="margin-top:0">تتبّع طلب</h3>
-    <form class="toolbar" onsubmit="event.preventDefault();helpTrack()"><input id="hTrk" dir="ltr" placeholder="PR-2026-0001" maxlength="20" style="max-width:220px" oninput="$('#hTrkErr').hidden=true"><button class="btn primary" type="submit"><i data-lucide="map-pin" class="icon"></i>عرض مرحلة الطلب</button><span class="req" id="hTrkErr" hidden>أدخل رقم الطلب بالشكل PR-2026-0001</span></form>
+    <form class="toolbar" onsubmit="event.preventDefault();helpTrack()"><select id="hTrk" style="flex:1;min-width:240px;max-width:620px" onchange="$('#hTrkErr').hidden=true" aria-label="اختر طلب الشراء"><option value="">— اختر طلب الشراء من القائمة —</option>${trackOptions()}</select><button class="btn primary" type="submit"><i data-lucide="map-pin" class="icon"></i>عرض مرحلة الطلب</button><span class="req" id="hTrkErr" hidden>اختر طلب الشراء من القائمة</span></form>
+    ${LIST.length ? '' : '<div class="hint">لا توجد طلبات شراء متاحة لك حاليًا.</div>'}
     <div class="hint">تظهر في صفحة الطلب بطاقة «أين وصلت المعاملة؟» مع المرحلة الحالية ومن لديه الطلب ومنذ متى.</div></div>
   <div class="card hsec faq" id="h-faq"><h3 class="s" style="margin-top:0">أسئلة شائعة</h3>
     <details><summary>نسيت الرقم السري؟</summary><p>لا يمكن استرجاعه لأنه لا يُحفظ في الخادم. احذف التوقيع من «توقيعاتي» وأضفه من جديد برقم سري جديد.</p></details>
@@ -1602,6 +1603,12 @@ ROUTES.help = async function (sec) {
   const el = $('#h-' + sec); if (el && sec !== 'workflow') setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
 };
 function helpTrack() { const v = String($('#hTrk').value || '').trim().toUpperCase(); if (!/^PR-\d{4}-\d{4}$/.test(v)) { $('#hTrkErr').hidden = false; return; } go('po/' + v); }
+/* v3.2: every request the user may see, newest first, grouped by status */
+function trackOptions() {
+  const by = {}, order = [];
+  [...LIST].sort((a, b) => a.id < b.id ? 1 : -1).forEach(x => { const st = SA[x.status] || x.status; if (!by[st]) { by[st] = []; order.push(st); } by[st].push(x); });
+  return order.map(st => `<optgroup label="${esc(st)} (${by[st].length})">${by[st].map(x => `<option value="${esc(x.id)}">${esc(x.id)} — ${esc(x.subject || '')}${x.dept ? ' · ' + esc(x.dept) : ''}</option>`).join('')}</optgroup>`).join('');
+}
 /** v2.0: the panel lives at page level (the header band clips overflow) and is anchored under the bell. */
 function placeNotif() {
   const n = $('#notif'), b = $('#btnBell').getBoundingClientRect(), w = n.offsetWidth || 380;

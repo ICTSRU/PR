@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- *  POFlow v3.1 — منصة طلبات الشراء
+ *  POFlow v3.2 — منصة طلبات الشراء
  *  Purchase Request Platform
  *  Built on SRU Secure Access Kit v1.4 — access limited to @sr.edu.sa accounts
  *  E-signature logic = the ICTD Policy Platform model (v3.4), applied to a sequential PO workflow:
@@ -29,7 +29,7 @@
 const APP_NAME       = 'منصة طلبات الشراء';
 const APP_NAME_EN    = 'Purchase Request Platform · POFlow';
 const APP_SHORT      = 'POFlow';
-const APP_VERSION    = '3.1';
+const APP_VERSION    = '3.2';
 const ALLOWED_DOMAIN = 'sr.edu.sa';
 const FAVICON_URL    = 'https://ictsru.github.io/ITOC/assets/itoc-logo.png';
 const TZ             = 'Asia/Riyadh';
@@ -159,8 +159,10 @@ function doGet(e) {
   setup_();
   const page = String(p.page || '').toLowerCase();
   if (page === 'howto') {
+    let reqs = [];   // v3.2: the requests this user may see, for the «تتبّع طلبك» drop-down
+    try { reqs = list_(email, userInfo_(email).role).map(function (x) { return { id: x.id, subject: x.subject, status: x.status, st: STATUS_AR[x.status] || x.status, dept: x.dept }; }).sort(function (a, b) { return a.id < b.id ? 1 : -1; }).slice(0, 500); } catch (err) {}
     const hh = HtmlService.createHtmlOutputFromFile('HowTo').getContent()
-      .replace('</head>', function () { return '<script>window.BOOT={params:' + safeJson_(uiPrefs_(p)) + ',appUrl:' + safeJson_(ScriptApp.getService().getUrl() || '') + '};</script>' + include('I18n') + include('Flow') + '</head>'; });
+      .replace('</head>', function () { return '<script>window.BOOT={params:' + safeJson_(uiPrefs_(p)) + ',appUrl:' + safeJson_(ScriptApp.getService().getUrl() || '') + ',requests:' + safeJson_(reqs) + '};</script>' + include('I18n') + include('Flow') + '</head>'; });
     const h = HtmlService.createHtmlOutput(hh).setTitle('كيفية التوقيع | ' + APP_SHORT).addMetaTag('viewport', 'width=device-width, initial-scale=1');
     if (FAVICON_URL) h.setFaviconUrl(FAVICON_URL);
     return h;
