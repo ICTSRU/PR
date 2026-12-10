@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="version" content="2.4">
+<meta name="version" content="2.5">
 <title>منصة أوامر الشراء | POFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -339,7 +339,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 <main><div id="view"><div class="loading">جارٍ التحميل…</div></div></main>
 
 <footer class="sru-footer sru-tech-bg-dark no-print"><div class="in">
-  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v2.4</span></div>
+  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v2.5</span></div>
   <div class="toolbar">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> or Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItoc" alt="ITOC — IT Operations Center"></a>
@@ -455,7 +455,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 
 <script>
 /* =========================================================
-   POFlow v2.4 — Purchase Order Platform (منصة أوامر الشراء)
+   POFlow v2.5 — Purchase Order Platform (منصة أوامر الشراء)
    Single-page app served by Apps Script (BOOT injected by doGet). Every call goes to poApi(),
    which re-checks the @sr.edu.sa account and the role on the server.
    E-signatures follow the ICTD Policy Platform model (v3.4).
@@ -575,13 +575,9 @@ function dashFiltered() {
 }
 function dashBody() {
   const L = dashFiltered(), c = s => L.filter(x => s.includes(x.status)).length;
-  const appr = L.filter(x => x.status === 'approved' && x.approvedAt);
-  const cyc = appr.map(x => (Date.parse(x.approvedAt) - Date.parse(x.submittedAt || x.createdAt)) / 864e5).filter(v => v >= 0);
-  const avg = cyc.length ? (cyc.reduce((a, b) => a + b, 0) / cyc.length) : 0;
   const late = L.filter(overdue).length;
   const tile = (k, ic, lb, v, cls, flt) => `<div class="tile ${cls || ''}" onclick="${flt ? `DF.status='${flt}';route()` : ''}"><div class="k"><i data-lucide="${ic}" class="icon"></i>${lb}</div><div class="v">${v}</div></div>`;
   const pend = Object.entries(groupBy(L.filter(x => x.current), x => (x.current.name || x.current.email))).map(([l, a]) => ({ l, v: a.length })).sort((a, b) => b.v - a.v).slice(0, 10);
-  const byDept = Object.entries(groupBy(L, x => x.dept || '—')).map(([l, a]) => ({ l, v: a.reduce((s, x) => s + x.total, 0) })).sort((a, b) => b.v - a.v).slice(0, 8);
   const byStatus = Object.keys(SA).map(s => ({ l: SA[s], v: c([s]) })).filter(r => r.v);
   $('#dashBody').innerHTML = `<div class="tiles">
     ${tile('t', 'files', 'إجمالي أوامر الشراء', L.length)}
@@ -592,12 +588,10 @@ function dashBody() {
     ${tile('a', 'badge-check', 'مكتملة ومعتمدة', c(['approved']), 'ok', 'approved')}
     ${tile('r', 'octagon-x', 'مرفوضة', c(['rejected']), 'bad', 'rejected')}
     ${tile('l', 'alarm-clock', 'متأخرة عن المدة المستهدفة', late, 'bad')}
-    ${tile('c', 'timer', 'متوسط مدة الاعتماد (يوم)', avg ? avg.toFixed(1) : '—')}
   </div>
-  <div class="grid g3">
+  <div class="grid g2">
     <div class="card"><h3 class="s" style="margin-top:0">الطلبات حسب الحالة</h3>${bars(byStatus)}</div>
     <div class="card"><h3 class="s" style="margin-top:0">الطلبات المنتظرة لدى كل موقّع</h3>${bars(pend)}</div>
-    <div class="card"><h3 class="s" style="margin-top:0">القيمة التقديرية حسب الجهة الطالبة <span class="hint">(${esc(SET.CURRENCY || 'SAR')})</span></h3>${bars(byDept, v => fmtN(v))}</div>
   </div>
   <div class="card"><h3 class="s" style="margin-top:0">أحدث الطلبات</h3>${poTable(L.slice().sort((a, b) => String(b.updatedAt).localeCompare(a.updatedAt)).slice(0, 12))}</div>`;
   icons();
