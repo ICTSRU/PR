@@ -34,7 +34,7 @@ sequenceDiagram
     participant S2 as الموقّع 2
     participant S3 as الموقّع 3 (يعتمد)
     participant X as POFlow
-    R->>X: إنشاء أمر الشراء + المرفقات + إرسال
+    R->>X: إنشاء طلب الشراء + المرفقات + إرسال
     X->>M: بريد + إشعار «طلب توقيع»
     M->>X: توقيع (رقم سري · contentHash)
     X->>P: «طلب جديد للمراجعة»

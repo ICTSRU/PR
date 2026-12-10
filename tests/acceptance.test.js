@@ -71,7 +71,7 @@ const chain3 = [
   ok(/window\.DENY=.*"reason":"list"/.test(env.doGet(REQ, {}).content), 'unlisted @sr.edu.sa account → «طلب صلاحية الدخول» screen');
   ok((() => { try { env.call(REQ, { action: 'list' }); return false; } catch (e) { return /غير مصرح/.test(e.message); } })(), 'unlisted account cannot call the API');
   env.state.user = REQ;
-  let ar = env.sandbox.__api.requestAccess({ name: 'مقدم الطلب', role: 'editor', reason: 'أحتاج إنشاء أوامر شراء لإدارتي' });
+  let ar = env.sandbox.__api.requestAccess({ name: 'مقدم الطلب', role: 'editor', reason: 'أحتاج إنشاء طلبات شراء لإدارتي' });
   ok(ar.sent && env.state.mails.some(m => m.to === 'm.elmahdy@sr.edu.sa' && /طلب صلاحية دخول/.test(m.subject)), 'access request e-mailed to m.elmahdy@sr.edu.sa');
   ok(env.sandbox.__api.requestAccess({ name: 'x', role: 'editor', reason: 'مرة أخرى' }).pending, 'a second request while pending is not duplicated');
   const rq = env.call(OWNER, { action: 'accessRequests' }).items.find(x => x.email === REQ);

@@ -58,7 +58,7 @@ html[data-theme=dark] .cyc{background:#1c1626}
 </style>
 </head>
 <body>
-<div class="hero"><div class="in" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1"><h1>كيفية التوقيع على أوامر الشراء</h1><p>منصة أوامر الشراء · <span class="en">POFlow v2.6</span> — نفس منطق التوقيع المعتمد في منصة السياسات</p></div><div class="tg"><button type="button" data-i18n-toggle onclick="I18N.toggleLang()"></button><button type="button" data-theme-toggle onclick="I18N.toggleTheme()"></button></div></div></div>
+<div class="hero"><div class="in" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1"><h1>كيفية التوقيع على طلبات الشراء</h1><p>منصة طلبات الشراء · <span class="en">POFlow v2.7</span> — نفس منطق التوقيع المعتمد في منصة السياسات</p></div><div class="tg"><button type="button" data-i18n-toggle onclick="I18N.toggleLang()"></button><button type="button" data-theme-toggle onclick="I18N.toggleTheme()"></button></div></div></div>
 <div class="wrap">
   <div class="frame"><div class="stage">
     <div class="flow" id="flow">
@@ -85,7 +85,7 @@ html[data-theme=dark] .cyc{background:#1c1626}
       <li>افتح <b>«صندوق التوقيعات»</b> أو رابط الرسالة.</li>
       <li>لا يمكن التوقيع قبل دورك في التسلسل الذي حددته إدارة المشتريات.</li></ul></div>
     <div class="card"><h3><span class="n">3</span>راجع المستند</h3><ul>
-      <li>يظهر أمر الشراء بنموذجه الرسمي، مع التوقيعات السابقة وحالة كل موقّع.</li>
+      <li>يظهر طلب الشراء بنموذجه الرسمي، مع التوقيعات السابقة وحالة كل موقّع.</li>
       <li>افتح المرفقات (عروض الأسعار، الموافقات…).</li>
       <li>خانتك مميزة بعبارة «⏳ بانتظار التوقيع» في موضعها (يعد / يقترح ويوصي / يعتمد).</li></ul></div>
     <div class="card"><h3><span class="n">4</span>وقّع أو ارفض</h3><ul>
@@ -106,8 +106,8 @@ html[data-theme=dark] .cyc{background:#1c1626}
     <p class="cyc-h">كل عمود مسؤول؛ البنفسجي إجراء بشري، والأخضر إجراء آلي ينفّذه النظام، والبرتقالي مسار إعادة أو رفض.</p>
     <div id="laneMap"></div></div>
 
-  <div class="card cyc" id="cycle"><h3><span class="n">↻</span>الدورة الكاملة لأمر الشراء</h3>
-    <p class="cyc-h">كل المراحل ونقاط القرار من الإنشاء حتى الاعتماد والتحقق. داخل المنصة يظهر هذا المخطط في صفحة كل أمر شراء مع إبراز المرحلة التي وصل إليها.</p>
+  <div class="card cyc" id="cycle"><h3><span class="n">↻</span>الدورة الكاملة لطلب الشراء</h3>
+    <p class="cyc-h">كل المراحل ونقاط القرار من الإنشاء حتى الاعتماد والتحقق. داخل المنصة يظهر هذا المخطط في صفحة كل طلب شراء مع إبراز المرحلة التي وصل إليها.</p>
     <div id="cycMap"></div>
     <form class="track" onsubmit="return trackPO(event)">
       <label for="trk"><b>تتبّع طلبك:</b> أدخل رقم الطلب لعرض المرحلة التي وصل إليها</label>
@@ -116,11 +116,11 @@ html[data-theme=dark] .cyc{background:#1c1626}
     </form>
   </div>
 
-  <div class="sec"><b>كيف يُحمى توقيعك؟</b> صورة التوقيع مشفّرة دائمًا بـ <span class="en">AES-256-GCM</span> بمفتاح مشتق من رقمك السري (<span class="en">PBKDF2 · 310,000</span> تكرار) داخل متصفحك. يتحقق الخادم من رقمك السري عبر بصمة مشتقة لا تكفي لفك التشفير، ويتحقق من هويتك عبر حسابك الجامعي <span class="en">@sr.edu.sa</span>. كل توقيع يحمل بصمة <span class="en">SHA-256</span> لمحتوى أمر الشراء، فأي تعديل لاحق يُكشف فورًا. هذا <b>توقيع إلكتروني بسيط موثّق</b>؛ وعند الحاجة إلى توقيع رقمي معتمد قانونيًا يُستخدم مزود مرخّص.</div>
+  <div class="sec"><b>كيف يُحمى توقيعك؟</b> صورة التوقيع مشفّرة دائمًا بـ <span class="en">AES-256-GCM</span> بمفتاح مشتق من رقمك السري (<span class="en">PBKDF2 · 310,000</span> تكرار) داخل متصفحك. يتحقق الخادم من رقمك السري عبر بصمة مشتقة لا تكفي لفك التشفير، ويتحقق من هويتك عبر حسابك الجامعي <span class="en">@sr.edu.sa</span>. كل توقيع يحمل بصمة <span class="en">SHA-256</span> لمحتوى طلب الشراء، فأي تعديل لاحق يُكشف فورًا. هذا <b>توقيع إلكتروني بسيط موثّق</b>؛ وعند الحاجة إلى توقيع رقمي معتمد قانونيًا يُستخدم مزود مرخّص.</div>
 </div>
-<footer>مركز العمليات التقنية ITOC — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي · <span class="en">v2.6</span></footer>
+<footer>مركز العمليات التقنية ITOC — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي · <span class="en">v2.7</span></footer>
 <script>
-const caps=['تنشئ الجهة الطالبة أمر الشراء وترفق المستندات الداعمة','يوقّع مدير إدارة الجهة الطالبة (يعد) فيُحال الطلب تلقائيًا إلى المشتريات','تراجع المشتريات الطلب، وتحدد الرقم التسلسلي والموقّعين وترتيبهم ومواضع توقيعهم','يصل الطلب للموقّع الأول فقط — يوقّع برقمه السري','بعد كل توقيع ينتقل الطلب للتالي دون تدخل يدوي','صاحب الاعتماد (يعتمد) يوقّع أخيرًا','تُنشأ نسخة PDF نهائية بكل التوقيعات وتُؤرشف وتُرسل للمشتريات'];
+const caps=['تنشئ الجهة الطالبة طلب الشراء وترفق المستندات الداعمة','يوقّع مدير إدارة الجهة الطالبة (يعد) فيُحال الطلب تلقائيًا إلى المشتريات','تراجع المشتريات الطلب، وتحدد الرقم التسلسلي والموقّعين وترتيبهم ومواضع توقيعهم','يصل الطلب للموقّع الأول فقط — يوقّع برقمه السري','بعد كل توقيع ينتقل الطلب للتالي دون تدخل يدوي','صاحب الاعتماد (يعتمد) يوقّع أخيرًا','تُنشأ نسخة PDF نهائية بكل التوقيعات وتُؤرشف وتُرسل للمشتريات'];
 const nodes=[...document.querySelectorAll('.node')],cap=document.getElementById('cap');let t=null;
 function reset(){clearInterval(t);nodes.forEach(n=>n.className='node');cap.textContent='';}
 function run(rej){reset();let i=0;t=setInterval(()=>{nodes.forEach((n,k)=>n.className='node'+(k<i?' done':k===i?' on':''));

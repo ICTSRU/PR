@@ -1,5 +1,5 @@
 <script>
-/* POFlow v2.2 · مخطط دورة أمر الشراء (Workflow map)
+/* POFlow v2.2 · مخطط دورة طلب الشراء (Workflow map)
    Shared by Index (PO page: highlights where each request is) and HowTo (the full cycle).
    POFLOW_FLOW.svg(state)   → SVG markup; state = { done:[ids], cur:id, alert:[ids], live:[ids], sub:{id:text} }
    POFLOW_FLOW.stage(d, f)  → state for a PO object d (meta/steps/items) and its final record f */
@@ -63,7 +63,7 @@
     st = st || {};
     var done = st.done || [], alert = st.alert || [], live = st.live || [], off = st.off || [], sub = st.sub || {};
     var mid = 'pfwA' + Math.random().toString(36).slice(2, 7);
-    var o = [CSS, '<div class="pfw"><svg viewBox="0 0 680 905" role="img" aria-label="مخطط دورة أمر الشراء" style="direction:rtl">',
+    var o = [CSS, '<div class="pfw"><svg viewBox="0 0 680 905" role="img" aria-label="مخطط دورة طلب الشراء" style="direction:rtl">',
       '<defs><marker id="' + mid + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>'];
     A.forEach(function (a) { o.push('<path class="ar' + (a[1] ? ' d' : '') + '" d="' + a[0] + '"' + (a[1] ? '' : ' marker-end="url(#' + mid + ')"') + '/>'); });
     LBL.forEach(function (l) { o.push('<text class="lb" x="' + l[0] + '" y="' + l[1] + '" text-anchor="middle">' + esc(l[2]) + '</text>'); });
@@ -168,7 +168,7 @@
     'html[data-theme=dark] .pfl .nd.exc rect{fill:#371a1d;stroke:#f0997b}html[data-theme=dark] .pfl .nd.exc .t{fill:#ffd9cc}html[data-theme=dark] .pfl .nd.exc .s{fill:#f5c4b3}' +
     '</style>';
   function lanes() {
-    var mid = 'pflA' + Math.random().toString(36).slice(2, 7), o = [CSS, LCSS, '<div class="pfw pfl"><svg viewBox="0 0 680 780" role="img" aria-label="سير عمل منصة أوامر الشراء حسب المسؤول" style="direction:rtl">',
+    var mid = 'pflA' + Math.random().toString(36).slice(2, 7), o = [CSS, LCSS, '<div class="pfw pfl"><svg viewBox="0 0 680 780" role="img" aria-label="سير عمل منصة طلبات الشراء حسب المسؤول" style="direction:rtl">',
       '<defs><marker id="' + mid + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>'];
     [22, 128, 234, 340, 446, 552, 658].forEach(function (x) { o.push('<line class="sep" x1="' + x + '" y1="20" x2="' + x + '" y2="726"/>'); });
     LANES.forEach(function (n, i) { var cx = 605 - i * 106; o.push('<g class="ln"><rect x="' + (cx - 49) + '" y="20" width="98" height="36" rx="6"/><text x="' + cx + '" y="38" text-anchor="middle" dominant-baseline="central">' + esc(n) + '</text></g>'); });

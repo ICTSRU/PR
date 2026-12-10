@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="version" content="2.6">
-<title>منصة أوامر الشراء | POFlow</title>
+<meta name="version" content="2.7">
+<title>منصة طلبات الشراء | POFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
@@ -324,8 +324,8 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 
 <header class="hero sru-tech-bg no-print"><div class="in">
   <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h5"/><path d="M8 17c1.5-1.5 2.5 1 4 0s2-2 4-.5"/></svg></div>
-  <div class="grow"><h1>منصة أوامر الشراء</h1>
-    <div class="sub en">Purchase Order Platform · POFlow</div></div>
+  <div class="grow"><h1>منصة طلبات الشراء</h1>
+    <div class="sub en">Purchase Request Platform · POFlow</div></div>
   <div class="who">
     <button class="hbtn glow" id="btnHelp" onclick="toggleHelp()" aria-haspopup="menu" aria-expanded="false" title="المساعدة: كيفية التوقيع ومخطط سير العمل"><i data-lucide="life-buoy" class="icon"></i>مساعدة<i data-lucide="chevron-down" class="icon" style="width:14px;height:14px"></i></button>
     <button class="hbtn" id="btnSigs" onclick="openSigs()" title="توقيعاتي المشفّرة في سجل توقيعات المنصة"><i data-lucide="signature" class="icon"></i>توقيعاتي</button>
@@ -339,7 +339,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 <main><div id="view"><div class="loading">جارٍ التحميل…</div></div></main>
 
 <footer class="sru-footer sru-tech-bg-dark no-print"><div class="in">
-  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v2.6</span></div>
+  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v2.7</span></div>
   <div class="toolbar">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> or Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItoc" alt="ITOC — IT Operations Center"></a>
@@ -351,7 +351,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
   <div class="nl">
     <a class="hi" role="menuitem" id="btnHowto" target="_blank" rel="noopener" onclick="closeHelp()"><i data-lucide="circle-play" class="icon"></i><span><b>كيفية التوقيع</b><small>فيديو وخطوات: تسجيل التوقيع، التوقيع أو الرفض</small></span></a>
     <a class="hi" role="menuitem" href="#help/workflow" onclick="closeHelp()"><i data-lucide="columns-3" class="icon"></i><span><b>مخطط سير العمل</b><small>من يفعل ماذا: المعد، المدير، المشتريات، الموقّعون، النظام</small></span></a>
-    <a class="hi" role="menuitem" href="#help/cycle" onclick="closeHelp()"><i data-lucide="workflow" class="icon"></i><span><b>دورة أمر الشراء الكاملة</b><small>كل المراحل ونقاط القرار</small></span></a>
+    <a class="hi" role="menuitem" href="#help/cycle" onclick="closeHelp()"><i data-lucide="workflow" class="icon"></i><span><b>دورة طلب الشراء الكاملة</b><small>كل المراحل ونقاط القرار</small></span></a>
     <a class="hi" role="menuitem" href="#help/track" onclick="closeHelp()"><i data-lucide="map-pin" class="icon"></i><span><b>تتبّع طلب</b><small>أين وصل طلبك برقمه</small></span></a>
     <a class="hi" role="menuitem" href="#help/faq" onclick="closeHelp()"><i data-lucide="circle-help" class="icon"></i><span><b>أسئلة شائعة</b><small>الرفض، الإعادة، التفويض، نسيان الرقم السري</small></span></a>
   </div>
@@ -364,10 +364,10 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
     <button class="btn sm" onclick="loadMySigs()"><i data-lucide="refresh-cw" class="icon"></i>تحديث</button>
     <button class="btn sm" onclick="dlgSigs.close()"><i data-lucide="x" class="icon"></i>إغلاق</button></div>
   <div class="dlg-b">
-    <div class="hint">سجل التوقيعات <b>خاص بمنصة أوامر الشراء فقط</b> ومستقل عن أي منصة أخرى. تُشفَّر الصورة داخل متصفحك (AES-256-GCM)، ولا يصل الرقم السري ولا الصورة الواضحة إلى الخادم.</div>
-    <div class="hint"><a class="howto" target="_blank" rel="noopener">▶ كيفية التوقيع</a>: إضافة التوقيع، والتوقيع على أمر الشراء أو رفضه، وكيف يُحمى توقيعك.</div>
+    <div class="hint">سجل التوقيعات <b>خاص بمنصة طلبات الشراء فقط</b> ومستقل عن أي منصة أخرى. تُشفَّر الصورة داخل متصفحك (AES-256-GCM)، ولا يصل الرقم السري ولا الصورة الواضحة إلى الخادم.</div>
+    <div class="hint"><a class="howto" target="_blank" rel="noopener">▶ كيفية التوقيع</a>: إضافة التوقيع، والتوقيع على طلب الشراء أو رفضه، وكيف يُحمى توقيعك.</div>
     <div style="overflow-x:auto"><table class="reg"><thead><tr><th>الاسم</th><th>المسمى</th><th>الحالة</th><th>تاريخ الإضافة</th><th></th></tr></thead><tbody id="msBody"><tr><td colspan="5" class="hint">…</td></tr></tbody></table></div>
-    <div id="msDefWrap" hidden class="card" style="margin:0"><b>طريقة عرض التوقيع الافتراضية للمنصة</b> <span class="hint">(لمدير النظام — تُثبَّت في كل أمر شراء عند أول توقيع)</span>
+    <div id="msDefWrap" hidden class="card" style="margin:0"><b>طريقة عرض التوقيع الافتراضية للمنصة</b> <span class="hint">(لمدير النظام — تُثبَّت في كل طلب شراء عند أول توقيع)</span>
       <div class="toolbar" style="margin-top:6px"><select id="msDefMode" style="width:auto"><option value="stamp">ختم التوقيع فقط</option><option value="image">صورة التوقيع</option><option value="blur">صورة مموّهة (واضحة في النسخة النهائية)</option></select><button class="btn primary" onclick="saveDefaultDisplay()"><i data-lucide="check" class="icon"></i>حفظ</button></div></div>
     <div id="msAllWrap" hidden>
       <h4 style="margin:6px 0 0;color:var(--purple-dark)">سجل التوقيعات — جميع الموقّعين <span class="hint">(لمدير النظام)</span></h4>
@@ -393,20 +393,20 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 </dialog>
 
 <dialog id="dlgSign">
-  <div class="dlg-h"><i data-lucide="pen-line" class="icon"></i><span class="grow" id="sgTitle">توقيع أمر الشراء إلكترونيًا</span>
+  <div class="dlg-h"><i data-lucide="pen-line" class="icon"></i><span class="grow" id="sgTitle">توقيع طلب الشراء إلكترونيًا</span>
     <button class="btn sm" onclick="dlgSign.close()"><i data-lucide="x" class="icon"></i>إغلاق</button></div>
   <div class="dlg-b">
     <div id="sgInfo"></div>
     <label class="f">التوقيع<select id="sgSel"></select></label>
     <label class="f">الرقم السري للتوقيع<input type="password" id="sgPin" autocomplete="off" onkeydown="if(event.key==='Enter')signGo()"></label>
-    <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="sgAgree" style="margin-top:5px;width:auto"> <span id="sgAgreeTx">أقرّ بأنني اطّلعت على أمر الشراء بإصداره الحالي ومرفقاته، وأوافق على توقيعه إلكترونيًا في الموضع المحدد لي. أي تعديل لاحق يتطلب إصدارًا جديدًا وتوقيعًا جديدًا.</span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="sgAgree" style="margin-top:5px;width:auto"> <span id="sgAgreeTx">أقرّ بأنني اطّلعت على طلب الشراء بإصداره الحالي ومرفقاته، وأوافق على توقيعه إلكترونيًا في الموضع المحدد لي. أي تعديل لاحق يتطلب إصدارًا جديدًا وتوقيعًا جديدًا.</span></label>
     <div class="hint">أول مرة؟ شاهد <a class="howto" target="_blank" rel="noopener">كيفية التوقيع</a>.</div>
     <div class="toolbar"><button class="btn primary" id="sgGo" onclick="signGo()"><i data-lucide="check" class="icon"></i><span id="sgGoTx">توقيع</span></button><span id="sgMsg" class="req"></span></div>
   </div>
 </dialog>
 
 <dialog id="dlgReject">
-  <div class="dlg-h" style="background:var(--bad)"><i data-lucide="octagon-x" class="icon"></i><span class="grow">رفض التوقيع على أمر الشراء</span>
+  <div class="dlg-h" style="background:var(--bad)"><i data-lucide="octagon-x" class="icon"></i><span class="grow">رفض التوقيع على طلب الشراء</span>
     <button class="btn sm" onclick="dlgReject.close()"><i data-lucide="x" class="icon"></i>إغلاق</button></div>
   <div class="dlg-b">
     <div id="rjInfo"></div>
@@ -436,7 +436,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 </dialog>
 
 <dialog id="dlgPdf" class="wide">
-  <div class="dlg-h"><i data-lucide="file-search" class="icon"></i><span class="grow" id="pvTitle2">معاينة أمر الشراء</span>
+  <div class="dlg-h"><i data-lucide="file-search" class="icon"></i><span class="grow" id="pvTitle2">معاينة طلب الشراء</span>
     <label class="pvatt" id="pvAttWrap" hidden><input type="checkbox" id="pvAtt" onchange="pvRender()"> تضمين المرفقات (<span id="pvAttN">0</span>)</label>
     <button class="btn sm" id="pvDl" onclick="pvDownload()"><i data-lucide="file-down" class="icon"></i>تنزيل PDF</button>
     <button class="btn sm" id="pvOpen" onclick="pvOpen()"><i data-lucide="external-link" class="icon"></i>فتح</button>
@@ -455,7 +455,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 
 <script>
 /* =========================================================
-   POFlow v2.6 — Purchase Order Platform (منصة أوامر الشراء)
+   POFlow v2.7 — Purchase Request Platform (منصة طلبات الشراء)
    Single-page app served by Apps Script (BOOT injected by doGet). Every call goes to poApi(),
    which re-checks the @sr.edu.sa account and the role on the server.
    E-signatures follow the ICTD Policy Platform model (v3.4).
@@ -493,7 +493,7 @@ async function call(req) {
 /* ---------- shell ---------- */
 const NAV = [
   ['dash', 'layout-dashboard', 'لوحة التحكم', () => true],
-  ['new', 'file-plus-2', 'أمر شراء جديد', () => P.create],
+  ['new', 'file-plus-2', 'طلب شراء جديد', () => P.create],
   ['mine', 'folder-open', 'طلباتي', () => P.create],
   ['inbox', 'inbox', 'وارد المشتريات', () => P.procurement],
   ['sign', 'pen-line', 'صندوق التوقيعات والمهام', () => P.sign],
@@ -548,7 +548,7 @@ function poTable(items, opt) {
     items.map(x => `<tr class="click" onclick="go('po/${esc(x.id)}')"><td><b class="en">${esc(x.id)}</b> <span class="hint">v${esc(x.version)}</span></td><td class="en">${esc(x.serial || '—')}</td>
       <td>${esc(x.subject)}</td><td>${esc(x.dept)}</td><td class="num">${fmtN(x.total)} <span class="hint">${esc(x.currency)}</span></td><td>${stChip(x.status)}${overdue(x) ? ' <span class="st st-rejected" title="تجاوز المدة المستهدفة">⏰ متأخر</span>' : ''}</td>
       <td>${x.current ? esc(x.current.name || x.current.email) + `<div class="hint">${esc(x.current.title || '')}</div>` : '—'}</td><td class="hint">${esc(fmtDT(opt.dateKey ? x[opt.dateKey] : x.updatedAt))}</td>
-      <td><button class="btn sm" onclick="event.stopPropagation();previewPO('${esc(x.id)}')" title="معاينة أمر الشراء PDF بالنموذج الرسمي مع كل الإضافات"><i data-lucide="file-search" class="icon"></i>معاينة</button></td></tr>`).join('') + '</tbody></table></div>';
+      <td><button class="btn sm" onclick="event.stopPropagation();previewPO('${esc(x.id)}')" title="معاينة طلب الشراء PDF بالنموذج الرسمي مع كل الإضافات"><i data-lucide="file-search" class="icon"></i>معاينة</button></td></tr>`).join('') + '</tbody></table></div>';
 }
 function overdue(x) {
   if (!['req_sign', 'signing', 'tech_specs'].includes(x.status) || !x.current) return false;
@@ -570,7 +570,7 @@ const DF = { from: '', to: '', dept: '', status: '', owner: '' };
 ROUTES.dash = async function () {
   const depts = [...new Set(LIST.map(x => x.dept).filter(Boolean))].sort();
   const owners = [...new Set(LIST.filter(x => x.current).map(x => x.current.email))].sort();
-  $('#view').innerHTML = `<h2 class="t"><i data-lucide="layout-dashboard" class="icon"></i>لوحة التحكم <span class="hint">— ${P.viewAll ? 'جميع أوامر الشراء' : 'الطلبات المتاحة لك'}</span>
+  $('#view').innerHTML = `<h2 class="t"><i data-lucide="layout-dashboard" class="icon"></i>لوحة التحكم <span class="hint">— ${P.viewAll ? 'جميع طلبات الشراء' : 'الطلبات المتاحة لك'}</span>
      <span style="flex:1"></span><button class="btn sm" onclick="loadList(true).then(route)"><i data-lucide="refresh-cw" class="icon"></i>تحديث</button></h2>
    <div class="filters card">
      <label class="f">من تاريخ<input type="date" id="fFrom" value="${DF.from}"></label>
@@ -594,7 +594,7 @@ function dashBody() {
   const pend = Object.entries(groupBy(L.filter(x => x.current), x => (x.current.name || x.current.email))).map(([l, a]) => ({ l, v: a.length })).sort((a, b) => b.v - a.v).slice(0, 10);
   const byStatus = Object.keys(SA).map(s => ({ l: SA[s], v: c([s]) })).filter(r => r.v);
   $('#dashBody').innerHTML = `<div class="tiles">
-    ${tile('t', 'files', 'إجمالي أوامر الشراء', L.length)}
+    ${tile('t', 'files', 'إجمالي طلبات الشراء', L.length)}
     ${tile('n', 'file-plus-2', 'جديدة (مسودة / توقيع الجهة)', c(['draft', 'req_sign', 'returned']), 'info')}
     ${tile('p', 'inbox', 'قيد مراجعة المشتريات', c(['proc_review']), 'info', 'proc_review')}
     ${tile('t2', 'ruler', 'بانتظار المواصفات الفنية', c(['tech_specs']), 'info', 'tech_specs')}
@@ -633,7 +633,7 @@ function deptOptions(cur) {
     DEPARTMENTS.map(g => `<optgroup label="${esc(g.label)}">${g.items.map(i => `<option ${i === cur ? 'selected' : ''}>${esc(i)}</option>`).join('')}</optgroup>`).join('');
 }
 /* =====================================================================
-   2 · Create / edit a purchase order (requesting department)
+   2 · Create / edit a purchase request (requesting department)
    ===================================================================== */
 let ED = null, ED_BASE;
 function blankPO() {
@@ -645,7 +645,7 @@ ROUTES.edit = async function (id) { const r = await call({ action: 'get', id });
 function renderEditor() {
   const d = ED, m = d.meta, mgr = (d.steps || []).find(s => s.phase === 'requester') || {};
   const editable = !m.id || ['draft', 'returned'].includes(m.status);
-  $('#view').innerHTML = `<h2 class="t"><i data-lucide="file-plus-2" class="icon"></i>${m.id ? 'تعديل أمر الشراء <span class="en">' + esc(m.id) + '</span> <span class="hint">v' + esc(m.version) + '</span>' : 'إنشاء أمر شراء جديد'} ${m.id ? stChip(m.status) : ''}</h2>
+  $('#view').innerHTML = `<h2 class="t"><i data-lucide="file-plus-2" class="icon"></i>${m.id ? 'تعديل طلب الشراء <span class="en">' + esc(m.id) + '</span> <span class="hint">v' + esc(m.version) + '</span>' : 'إنشاء طلب شراء جديد'} ${m.id ? stChip(m.status) : ''}</h2>
   ${m.status === 'returned' && m.returnNote ? `<div class="banner warn"><i data-lucide="undo-2" class="icon"></i><div><b>أعادته إدارة المشتريات لاستكمال البيانات:</b><br>${esc(m.returnNote)}</div></div>` : ''}
   ${!editable ? `<div class="banner info">هذا الطلب في حالة «${esc(SA[m.status])}» ولا يمكن تعديله. <a href="#po/${esc(m.id)}">فتح الطلب</a></div>` : ''}
   <div class="card"><h3 class="s" style="margin-top:0">بيانات الطلب</h3>
@@ -671,7 +671,7 @@ function renderEditor() {
     <label class="f">ملاحظات<textarea data-m="notes">${esc(m.notes)}</textarea></label>
     <label class="f">الشروط ذات العلاقة<textarea data-m="terms">${esc(m.terms)}</textarea></label></div></div>
   <div class="card"><h3 class="s" style="margin-top:0">المستندات الداعمة <span class="hint">(عروض الأسعار، الموافقات، نموذج PDF جاهز… حتى 10MB للملف)</span></h3>
-    ${m.id ? attList(d, editable) + (editable ? `<div class="toolbar" style="margin-top:8px"><select id="attKind" style="width:auto"><option value="quotation">عرض سعر</option><option value="approval">موافقة</option><option value="form">نموذج أمر الشراء PDF جاهز</option><option value="supporting">مستند داعم</option></select><input type="file" id="attFile" multiple style="width:auto"><button class="btn" onclick="uploadFiles()"><i data-lucide="upload" class="icon"></i>رفع</button></div>` : '')
+    ${m.id ? attList(d, editable) + (editable ? `<div class="toolbar" style="margin-top:8px"><select id="attKind" style="width:auto"><option value="quotation">عرض سعر</option><option value="approval">موافقة</option><option value="form">نموذج طلب الشراء PDF جاهز</option><option value="supporting">مستند داعم</option></select><input type="file" id="attFile" multiple style="width:auto"><button class="btn" onclick="uploadFiles()"><i data-lucide="upload" class="icon"></i>رفع</button></div>` : '')
       : '<div class="hint">احفظ الطلب كمسودة أولًا ثم ارفع المرفقات.</div>'}
   </div>
   ${editable ? `<div class="card toolbar" style="position:sticky;bottom:0;z-index:5">
@@ -774,7 +774,7 @@ async function removeAtt(id, attId) {
    ===================================================================== */
 ROUTES.mine = async function () {
   const mine = LIST.filter(x => x.createdBy === ME || x.requesterEmail === ME).sort((a, b) => String(b.updatedAt).localeCompare(a.updatedAt));
-  $('#view').innerHTML = `<h2 class="t"><i data-lucide="folder-open" class="icon"></i>طلباتي وأوامر الشراء الخاصة بي <span style="flex:1"></span><a class="btn primary" href="#new"><i data-lucide="file-plus-2" class="icon"></i>أمر شراء جديد</a></h2>
+  $('#view').innerHTML = `<h2 class="t"><i data-lucide="folder-open" class="icon"></i>طلباتي وطلبات الشراء الخاصة بي <span style="flex:1"></span><a class="btn primary" href="#new"><i data-lucide="file-plus-2" class="icon"></i>طلب شراء جديد</a></h2>
    <div class="card">${poTable(mine, { empty: 'لم تُنشئ أي طلب بعد.' })}</div>`;
 };
 ROUTES.inbox = async function () {
@@ -796,7 +796,7 @@ ROUTES.sign = async function () {
 };
 
 /* =====================================================================
-   4 · One purchase order — document, sequence, actions, timeline
+   4 · One purchase request — document, sequence, actions, timeline
    ===================================================================== */
 let CUR = null;
 async function loadPO(id, ver) { const r = await call({ action: 'get', id, version: ver || undefined }); CUR = { d: r.data, updatedAt: r.updatedAt, final: r.final, totals: r.totals, latest: r.latest }; PRINC = r.principals || PRINC; return CUR; }
@@ -831,7 +831,7 @@ function renderPO() {
   if (CUR.final) acts.push(`<button class="btn primary" onclick="downloadFinal()"><i data-lucide="file-down" class="icon"></i>تنزيل PDF المعتمد</button><a class="btn" href="#verify/${esc(CUR.final.verifyId)}"><i data-lucide="shield-check" class="icon"></i>التحقق</a>`);
   acts.push(`<button class="btn" onclick="previewPdf()"><i data-lucide="file-search" class="icon"></i>معاينة PDF</button><button class="btn" onclick="window.print()"><i data-lucide="printer" class="icon"></i>طباعة</button>`);
   const modeSel = P.procurement && !CUR.final && CUR.latest && d.steps.some(s => s.sig) ? `<label class="f" style="margin-top:8px">عرض التوقيع في المستند<select onchange="setPoDisplay(this.value)">${['stamp', 'image', 'blur'].map(k => `<option value="${k}" ${k === effMode(d) ? 'selected' : ''}>${MODE_TXT[k]}</option>`).join('')}</select></label>` : '';
-  $('#view').innerHTML = `<h2 class="t no-print"><i data-lucide="file-text" class="icon"></i>أمر الشراء <span class="en">${esc(m.id)}</span> <span class="hint">v${esc(m.version)}</span> ${stChip(m.status)} ${m.serial ? `<span class="hint en">${esc(m.serial)}</span>` : ''}
+  $('#view').innerHTML = `<h2 class="t no-print"><i data-lucide="file-text" class="icon"></i>طلب الشراء <span class="en">${esc(m.id)}</span> <span class="hint">v${esc(m.version)}</span> ${stChip(m.status)} ${m.serial ? `<span class="hint en">${esc(m.serial)}</span>` : ''}
      <span style="flex:1"></span><button class="btn sm" onclick="ROUTES.po('${esc(m.id)}${CUR.latest ? '' : '@' + esc(m.version)}')"><i data-lucide="refresh-cw" class="icon"></i>تحديث</button></h2>
    ${rej ? `<div class="banner bad no-print"><i data-lucide="octagon-x" class="icon"></i><div><b>رُفض الطلب</b> من ${esc(rej.name || rej.email)} (${esc(rej.title)}) — ${esc(fmtDT(rej.rejectedAt))}<br>السبب: ${esc(rej.reason)}</div></div>` : ''}
    ${m.status === 'returned' && m.returnNote ? `<div class="banner warn no-print"><b>معاد للاستكمال:</b>&nbsp;${esc(m.returnNote)}</div>` : ''}
@@ -924,7 +924,7 @@ function askNote(title, sub, okLabel) {
 }
 async function returnPO() { const n = await askNote('إعادة الطلب للجهة الطالبة لاستكمال البيانات', 'اكتب المطلوب استكماله. سيُنشأ إصدار جديد ويُلغى توقيع الجهة الطالبة ليُعاد بعد التعديل.', 'إعادة'); if (!n) return;
   try { applyServer(await call({ action: 'return', id: CUR.d.meta.id, note: n })); toast('أُعيد الطلب للجهة الطالبة'); } catch (e) { toast(e.message); } }
-async function cancelPO() { const n = await askNote('إلغاء أمر الشراء', 'سبب الإلغاء (يُسجّل في سجل التدقيق ويُبلَّغ مقدم الطلب).', 'إلغاء الطلب'); if (!n) return;
+async function cancelPO() { const n = await askNote('إلغاء طلب الشراء', 'سبب الإلغاء (يُسجّل في سجل التدقيق ويُبلَّغ مقدم الطلب).', 'إلغاء الطلب'); if (!n) return;
   try { applyServer(await call({ action: 'cancel', id: CUR.d.meta.id, reason: n })); toast('أُلغي الطلب'); } catch (e) { toast(e.message); } }
 async function revisePO() { if (!confirm('إنشاء إصدار جديد من هذا الطلب للتعديل؟ يبقى الإصدار المرفوض محفوظًا في سجل النسخ، وتبدأ الدورة من جديد بعد الإرسال.')) return;
   try { const r = await call({ action: 'revise', id: CUR.d.meta.id }); LIST_AT = 0; toast('أُنشئ الإصدار ' + r.data.meta.version); go('edit/' + r.data.meta.id); } catch (e) { toast(e.message); } }
@@ -1244,7 +1244,7 @@ ROUTES.reports = async function () {
    8 · Verification · audit trail
    ===================================================================== */
 ROUTES.verify = async function (code) {
-  $('#view').innerHTML = `<h2 class="t"><i data-lucide="shield-check" class="icon"></i>التحقق من أمر شراء معتمد</h2>
+  $('#view').innerHTML = `<h2 class="t"><i data-lucide="shield-check" class="icon"></i>التحقق من طلب شراء معتمد</h2>
   <div class="grid g2"><div class="card"><h3 class="s" style="margin-top:0">برمز التحقق (أو رمز QR في شهادة التوقيع)</h3>
      <div class="toolbar"><input id="vCode" dir="ltr" placeholder="XXXX-XXXX-XXXX" value="${esc(code || '')}" style="max-width:240px" class="mono"><button class="btn primary" onclick="verifyCode()"><i data-lucide="search" class="icon"></i>تحقق</button></div></div>
    <div class="card"><h3 class="s" style="margin-top:0">بملف PDF</h3><div class="drop" id="vDrop">اسحب ملف PDF هنا أو اضغط للاختيار<br><span class="hint">تُحسب بصمة الملف في متصفحك ولا يُرفع الملف</span></div><input type="file" id="vFile" accept="application/pdf" hidden></div></div>
@@ -1261,7 +1261,7 @@ async function verifyFile(f) {
 }
 function showVerify(r) {
   if (!r.found) { $('#vRes').innerHTML = `<div class="banner bad"><i data-lucide="shield-x" class="icon"></i>${esc(r.error)}</div>`; icons(); return; }
-  $('#vRes').innerHTML = `<div class="banner ${r.valid ? 'ok' : 'bad'}"><i data-lucide="${r.valid ? 'shield-check' : 'shield-alert'}" class="icon"></i><div><b>${r.valid ? 'أمر الشراء معتمد وسليم — جميع التوقيعات تطابق المحتوى' : 'تنبيه: لا تتطابق البصمات — المحتوى أو التوقيعات تغيّرت'}</b>
+  $('#vRes').innerHTML = `<div class="banner ${r.valid ? 'ok' : 'bad'}"><i data-lucide="${r.valid ? 'shield-check' : 'shield-alert'}" class="icon"></i><div><b>${r.valid ? 'طلب الشراء معتمد وسليم — جميع التوقيعات تطابق المحتوى' : 'تنبيه: لا تتطابق البصمات — المحتوى أو التوقيعات تغيّرت'}</b>
     <br><span class="en">${esc(r.id)} v${esc(r.version)}</span> · ${esc(r.serial)} · ${esc(r.subject)} · ${esc(r.dept)} · <span class="num">${fmtN(r.total)} ${esc(r.currency)}</span><br>صدرت النسخة النهائية ${esc(fmtDT(r.finalizedAt))}</div></div>
    <div class="card"><table class="reg"><thead><tr><th>الصفة</th><th>الموقّع</th><th>البريد</th><th>التاريخ</th><th>المطابقة</th></tr></thead><tbody>
    ${r.signers.map(s => `<tr><td>${esc(s.title)}</td><td><b>${esc(s.signer)}</b><div class="hint">${esc(s.position)}</div></td><td class="en">${esc(s.by)}${s.onBehalfOf ? '<div class="hint">بالنيابة عن ' + esc(s.onBehalfOf) + '</div>' : ''}</td><td class="hint">${esc(fmtDT(s.at))}</td><td>${s.match ? '<span class="st st-approved">✔ مطابق</span>' : '<span class="st st-rejected">✖</span>'}</td></tr>`).join('')}</tbody></table>
@@ -1387,7 +1387,7 @@ function closeHelp() { const m = $('#helpMenu'); if (m) m.hidden = true; const b
 document.addEventListener('click', e => { const m = $('#helpMenu'); if (!m || m.hidden) return; const p = e.composedPath ? e.composedPath() : [e.target]; if (!p.some(el => el && (el.id === 'helpMenu' || el.id === 'btnHelp'))) closeHelp(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHelp(); });
 window.addEventListener('resize', closeHelp);
-const HELP_SECS = [['workflow', 'columns-3', 'مخطط سير العمل'], ['cycle', 'workflow', 'دورة أمر الشراء'], ['howto', 'circle-play', 'كيفية التوقيع'], ['track', 'map-pin', 'تتبّع طلب'], ['faq', 'circle-help', 'أسئلة شائعة']];
+const HELP_SECS = [['workflow', 'columns-3', 'مخطط سير العمل'], ['cycle', 'workflow', 'دورة طلب الشراء'], ['howto', 'circle-play', 'كيفية التوقيع'], ['track', 'map-pin', 'تتبّع طلب'], ['faq', 'circle-help', 'أسئلة شائعة']];
 ROUTES.help = async function (sec) {
   sec = HELP_SECS.some(x => x[0] === sec) ? sec : 'workflow';
   const F = window.POFLOW_FLOW;
@@ -1397,7 +1397,7 @@ ROUTES.help = async function (sec) {
     <p class="hint">كل عمود مسؤول؛ البنفسجي إجراء بشري، والأخضر إجراء آلي ينفّذه النظام، والبرتقالي مسار إعادة أو رفض.</p>
     ${F ? F.lanes() : ''}
     <div class="banner info" style="margin-top:10px"><i data-lucide="info" class="icon"></i><div><b>حالات لا يظهرها المخطط:</b> يستطيع مدير الإدارة الرفض بسبب إلزامي · يسحب المعد توقيعه برقمه السري قبل توقيع المدير فيعود الطلب مسودة · الإلغاء بسبب إلزامي (المعد قبل وصول الطلب للمشتريات، والمشتريات قبل الاعتماد) · التفويض «بالنيابة عن» · إزالة أي توقيع ما لم يتخذ التالي إجراءً.</div></div></div>
-  <div class="card hsec" id="h-cycle"><h3 class="s" style="margin-top:0">دورة أمر الشراء الكاملة</h3>${F ? F.svg({}) : ''}</div>
+  <div class="card hsec" id="h-cycle"><h3 class="s" style="margin-top:0">دورة طلب الشراء الكاملة</h3>${F ? F.svg({}) : ''}</div>
   <div class="card hsec" id="h-howto"><h3 class="s" style="margin-top:0">كيفية التوقيع</h3>
     <ol style="margin:0;padding-inline-start:20px;line-height:2">
       <li><b>سجّل توقيعك مرة واحدة</b> من «توقيعاتي»: صورة التوقيع + رقم سري (8 خانات حروف وأرقام). تُشفَّر الصورة في متصفحك.</li>
@@ -1546,7 +1546,7 @@ async function changeSigPin(id) {
 }
 async function deleteSig(id, any) {
   const s = (any ? SIG.all : SIG.mine).find(x => x.id === id); if (!s) return;
-  if (!confirm('حذف توقيع "' + s.name + '" نهائيًا من سجل التوقيعات؟ لا يؤثر ذلك على أوامر الشراء الموقّعة سابقًا.')) return;
+  if (!confirm('حذف توقيع "' + s.name + '" نهائيًا من سجل التوقيعات؟ لا يؤثر ذلك على طلبات الشراء الموقّعة سابقًا.')) return;
   try { await call({ action: 'sigDelete', id }); await loadMySigs(); toast('تم حذف التوقيع'); } catch (e) { toast(e.message); }
 }
 function askPin({ title, sub, change = false, verify }) {
@@ -1578,7 +1578,7 @@ async function sigImageFor(id, pin) { return shrinkSig(await unlockMine(id, pin,
 
 /* ---------- sign · reject · withdraw ---------- */
 /* v2.3: the preparer (معد الطلب) signs before the request is sent to the department manager */
-const AGREE_STEP = 'أقرّ بأنني اطّلعت على أمر الشراء بإصداره الحالي ومرفقاته، وأوافق على توقيعه إلكترونيًا في الموضع المحدد لي. أي تعديل لاحق يتطلب إصدارًا جديدًا وتوقيعًا جديدًا.';
+const AGREE_STEP = 'أقرّ بأنني اطّلعت على طلب الشراء بإصداره الحالي ومرفقاته، وأوافق على توقيعه إلكترونيًا في الموضع المحدد لي. أي تعديل لاحق يتطلب إصدارًا جديدًا وتوقيعًا جديدًا.';
 const AGREE_PREP = 'أقرّ بصفتي معدّ الطلب بصحة بياناته وأصنافه ومرفقاته، وأوافق على توقيعه إلكترونيًا وإرساله لتوقيع مدير إدارة الجهة الطالبة. أي تعديل لاحق يتطلب سحب الطلب وتوقيعه من جديد.';
 async function prepSign(d, base, onCancel) {
   await loadMySigs(true);
@@ -1597,9 +1597,9 @@ document.addEventListener('DOMContentLoaded', () => { const g = document.getElem
   if (SIG.mode === 'prep') { const c = SIG.prep && SIG.prep.onCancel; SIG.mode = 'step'; toast('حُفظت المسودة — لم يُرسل الطلب لأنه لم يُوقَّع بعد', 5000); if (c) c(); }
 }); });
 async function signStep(key) {
-  SIG.mode = 'step'; $('#sgTitle').textContent = 'توقيع أمر الشراء إلكترونيًا'; $('#sgAgreeTx').textContent = AGREE_STEP; $('#sgGoTx').textContent = 'توقيع';
+  SIG.mode = 'step'; $('#sgTitle').textContent = 'توقيع طلب الشراء إلكترونيًا'; $('#sgAgreeTx').textContent = AGREE_STEP; $('#sgGoTx').textContent = 'توقيع';
   await loadMySigs(true);
-  if (!SIG.mine.length) { openSigs(); toast('أضف توقيعك المشفّر أولًا، ثم عُد إلى أمر الشراء ووقّع', 6000); return; }
+  if (!SIG.mine.length) { openSigs(); toast('أضف توقيعك المشفّر أولًا، ثم عُد إلى طلب الشراء ووقّع', 6000); return; }
   const d = CUR.d, s = d.steps.find(x => x.key === key); SIG.step = key;
   $('#sgInfo').innerHTML = `<b class="en">${esc(d.meta.id)}</b> ${d.meta.serial ? '· <span class="en">' + esc(d.meta.serial) + '</span>' : ''} — ${esc(d.meta.subject)} · الإصدار ${esc(d.meta.version)}<br>موضع التوقيع: <b>${esc((s.slots || []).map(slotAr).join('، '))}</b> — ${esc(s.title)}${s.email !== ME ? `<br><b style="color:var(--warn)">توقيع بالنيابة عن ${esc(s.email)} (تفويض)</b>` : ''}`;
   $('#sgSel').innerHTML = SIG.mine.map(x => `<option value="${x.id}" ${x.locked ? 'disabled' : ''}>${esc(x.name)}${x.position ? ' — ' + esc(x.position) : ''}${x.locked ? ' (مقفل مؤقتًا)' : ''}</option>`).join('');
@@ -1708,17 +1708,17 @@ function certPage(d, vt) {
   const m = d.meta, sg = d.steps.filter(s => s.kind !== 'inform');
   const hist = (d.history || []).filter(h => ['submit', 'sign', 'to-procurement', 'route', 'start', 'approved', 'return', 'route-edit'].includes(h.action)).slice(-14);
   return `<div class="fpage"><div class="f-h2" style="font-size:14px">شهادة التوقيع الإلكتروني · <span class="en">Electronic Signature Certificate</span></div>
-   <table class="f-tbl f-cert"><tr><th style="width:24%">أمر الشراء</th><td>${esc(m.subject)} — <span class="mono">${esc(m.id)}</span> · الإصدار ${esc(m.version)} · الرقم التسلسلي <span class="mono">${esc(m.serial)}</span></td></tr>
+   <table class="f-tbl f-cert"><tr><th style="width:24%">طلب الشراء</th><td>${esc(m.subject)} — <span class="mono">${esc(m.id)}</span> · الإصدار ${esc(m.version)} · الرقم التسلسلي <span class="mono">${esc(m.serial)}</span></td></tr>
     <tr><th>الجهة الطالبة</th><td>${esc(m.dept)} · بند الميزانية: ${esc(m.budget)} · الإجمالي التقديري <b class="en">${fmtN(sum(d.consumables) + sum(d.assets))} ${esc(m.currency)}</b></td></tr>
     <tr><th>بصمة الطلب (توقيع الجهة الطالبة)</th><td class="mono">${esc(vt ? vt.contentHash : m.contentHash || '')}</td></tr>
     <tr><th>بصمة المستند المعتمد (سلسلة الاعتماد)</th><td class="mono">${esc(vt ? vt.fullHash : m.fullHash || '')}</td></tr>
     <tr><th>تاريخ الاعتماد النهائي</th><td>${esc(fmtDT(m.approvedAt || new Date()))} · أصدر الملف: <span class="en">${esc(ME)}</span></td></tr></table>
-   ${vt ? `<div class="vbox"><div>${qrSvg(vt.url)}</div><div class="vtx"><b>التحقق من أمر الشراء</b><span>امسح الرمز أو افتح منصة أوامر الشراء ← «التحقق» وأدخل رمز التحقق:</span><span class="vid">${esc(vt.id)}</span><span>ويمكن رفع هذا الملف في صفحة التحقق لمطابقة بصمته مع النسخة الأرشيفية.</span></div></div>` : ''}
+   ${vt ? `<div class="vbox"><div>${qrSvg(vt.url)}</div><div class="vtx"><b>التحقق من طلب الشراء</b><span>امسح الرمز أو افتح منصة طلبات الشراء ← «التحقق» وأدخل رمز التحقق:</span><span class="vid">${esc(vt.id)}</span><span>ويمكن رفع هذا الملف في صفحة التحقق لمطابقة بصمته مع النسخة الأرشيفية.</span></div></div>` : ''}
    <table class="f-tbl f-cert"><tr><th>#</th><th>الصفة / موضع التوقيع</th><th>الموقّع</th><th>البريد الجامعي</th><th>التاريخ والوقت</th><th>البصمة</th></tr>
     ${sg.map((s, i) => { const g = s.sig || {}; return `<tr><td>${i + 1}</td><td><b>${esc(s.title)}</b><br>${esc((s.slots || []).map(slotAr).join('، '))}</td><td><b>${esc(g.signerName || '')}</b>${g.position ? '<br>' + esc(g.position) : ''}${g.onBehalfOf ? '<br>بالنيابة عن <span class="en">' + esc(g.onBehalfOf) + '</span>' : ''}</td><td class="en">${esc(g.by || s.email)}</td><td>${esc(fmtDT(g.at))}</td><td class="mono">${esc(String(g.docHash || '').slice(0, 12))}</td></tr>`; }).join('')}</table>
    <table class="f-tbl f-cert"><tr><th colspan="3">سجل الإجراءات (مختصر)</th></tr>${hist.map(h => `<tr><td style="width:22%">${esc(fmtDT(h.at))}</td><td style="width:26%">${esc(ACT_AR[h.action] || h.action)}</td><td>${esc(h.note)} <span class="en hint">${esc(h.by)}</span></td></tr>`).join('')}</table>
    ${(d.attachments || []).length ? `<table class="f-tbl f-cert"><tr><th colspan="2">المرفقات المعتمدة مع الطلب</th></tr>${d.attachments.map(a => `<tr><td>${esc(a.name)}</td><td class="mono" style="width:52%">${esc(a.sha)}</td></tr>`).join('')}</table>` : ''}
-   <p style="font-size:9.5px">وُقّع أمر الشراء إلكترونيًا عبر منصة أوامر الشراء (POFlow) في الإدارة التنفيذية للاتصالات وتقنية المعلومات. تحقّق الخادم من هوية كل موقّع عبر حسابه الجامعي (‎@sr.edu.sa‎) ومن الرقم السري لتوقيعه المشفّر، وسُجّلت كل عملية في سجل التدقيق. تثبت البصمتان أعلاه أن محتوى الطلب لم يتغير بعد التوقيع. <b>هذا توقيع إلكتروني بسيط موثّق</b> (هوية جامعية + رقم سري + سجل تدقيق)، وصورة التوقيع وحدها ليست دليلًا كافيًا؛ وعند الحاجة إلى توقيع رقمي معتمد قانونيًا يُستخدم مزود توقيع رقمي مرخّص.</p>
+   <p style="font-size:9.5px">وُقّع طلب الشراء إلكترونيًا عبر منصة طلبات الشراء (POFlow) في الإدارة التنفيذية للاتصالات وتقنية المعلومات. تحقّق الخادم من هوية كل موقّع عبر حسابه الجامعي (‎@sr.edu.sa‎) ومن الرقم السري لتوقيعه المشفّر، وسُجّلت كل عملية في سجل التدقيق. تثبت البصمتان أعلاه أن محتوى الطلب لم يتغير بعد التوقيع. <b>هذا توقيع إلكتروني بسيط موثّق</b> (هوية جامعية + رقم سري + سجل تدقيق)، وصورة التوقيع وحدها ليست دليلًا كافيًا؛ وعند الحاجة إلى توقيع رقمي معتمد قانونيًا يُستخدم مزود توقيع رقمي مرخّص.</p>
    <p class="en" style="font-size:8.5px;text-align:left">Signed electronically on POFlow (ICTD — ITOC). Each signer was authenticated with a university Google account and the PIN of an encrypted personal signature; every action is in the audit trail. This is a documented simple electronic signature, not a qualified digital signature.</p>
    <div class="f-foot"><span>${esc(APP_SHORT())} · <span class="mono">${esc(m.id)} v${esc(m.version)}</span></span><span class="mono">${vt ? esc(vt.id) : ''}</span><span class="pn"></span></div></div>`;
 }
@@ -1727,7 +1727,7 @@ function summaryPage(d) {
   const m = d.meta, sg = d.steps.filter(s => s.kind !== 'inform'), ST = { pending: 'بانتظار دوره', current: '⏳ الإجراء الحالي', signed: '✔ تم التوقيع', rejected: '✖ مرفوض' };
   const hist = (d.history || []).slice(-16);
   return `<div class="fpage"><div class="f-h2" style="font-size:14px">ملخص المعاملة · <span class="en">Transaction Summary</span> — نسخة معاينة</div>
-   <table class="f-tbl f-cert"><tr><th style="width:24%">أمر الشراء</th><td>${esc(m.subject)} — <span class="mono">${esc(m.id)}</span> · الإصدار ${esc(m.version)}${m.serial ? ' · الرقم التسلسلي <span class="mono">' + esc(m.serial) + '</span>' : ''}</td></tr>
+   <table class="f-tbl f-cert"><tr><th style="width:24%">طلب الشراء</th><td>${esc(m.subject)} — <span class="mono">${esc(m.id)}</span> · الإصدار ${esc(m.version)}${m.serial ? ' · الرقم التسلسلي <span class="mono">' + esc(m.serial) + '</span>' : ''}</td></tr>
     <tr><th>الحالة</th><td><b>${esc(SA[m.status] || m.status)}</b>${m.targetDate ? ' · الموعد المستهدف ' + esc(m.targetDate) : ''}</td></tr>
     <tr><th>الجهة الطالبة</th><td>${esc(m.dept)} · مقدم الطلب: ${esc(m.requester)} <span class="en">${esc(m.requesterEmail)}</span></td></tr>
     <tr><th>المورد</th><td>${esc(m.supplier)} ${m.supplierContact ? '· ' + esc(m.supplierContact) : ''}</td></tr>
@@ -1800,7 +1800,7 @@ async function previewPO(id) {
     else { const r = await call({ action: 'get', id }); d = r.data; final = r.final; }
     PV.d = d; PV.final = final;
     const atts = (d.attachments || []), mergeable = atts.filter(a => /^(application\/pdf|image\/(png|jpeg))$/.test(a.mime)).length;
-    $('#pvTitle2').innerHTML = `معاينة أمر الشراء <span class="en">${esc(d.meta.id)}</span> <span class="hint" style="color:#d9cdee">v${esc(d.meta.version)}</span>`;
+    $('#pvTitle2').innerHTML = `معاينة طلب الشراء <span class="en">${esc(d.meta.id)}</span> <span class="hint" style="color:#d9cdee">v${esc(d.meta.version)}</span>`;
     $('#pvMeta').innerHTML = `${stChip(d.meta.status)} <span>${esc(d.meta.subject)}</span> · <span>${esc(d.meta.dept)}</span> · <b class="num">${fmtN(sum(d.consumables) + sum(d.assets))} ${esc(d.meta.currency)}</b>
       ${final ? ` · <span class="st st-approved">نسخة معتمدة — رمز التحقق <span class="mono">${esc(final.verifyId)}</span></span>` : ' · <span class="st st-req_sign">نسخة معاينة</span>'}`;
     $('#pvAttWrap').hidden = !mergeable; $('#pvAttN').textContent = mergeable;

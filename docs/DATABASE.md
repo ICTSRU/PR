@@ -1,12 +1,12 @@
 # POFlow v1.3 — توثيق قاعدة البيانات · Database
 
 قاعدة البيانات المركزية = Google Sheet **«سجل أوامر الشراء - POFlow»** (خاص بالمالك، تقرؤه المنصة بصلاحية Execute as Me) + مجلدات Drive خاصة.
-كل أمر شراء يُحفظ **سجلًا كاملًا بصيغة JSON** (حتى 6 خلايا × 45,000 حرف) مع **أعمدة فهرسة** للبحث والتقارير والتكامل.
+كل طلب شراء يُحفظ **سجلًا كاملًا بصيغة JSON** (حتى 6 خلايا × 45,000 حرف) مع **أعمدة فهرسة** للبحث والتقارير والتكامل.
 
 ## الأوراق · Sheets
 | الورقة | الغرض | المفتاح |
 |---|---|---|
-| `POs` | النسخة الحالية من كل أمر شراء | `id` |
+| `POs` | النسخة الحالية من كل طلب شراء | `id` |
 | `Versions` | لقطة لكل إصدار عند الإرسال/الإعادة/الرفض/الاعتماد/الأرشفة | `id` + `version` |
 | `AuditLog` | سجل التدقيق (للإضافة فقط، ورقة محمية) | — |
 | `AllowedUsers` | المستخدمون والأدوار: `email` · `name` · `role` (admin/editor/viewer) · `active` · `notes` · `procurement` | `email` |
@@ -38,7 +38,7 @@
 ### `Settings`
 `PROC_EMAILS` · `ESCALATE_EMAIL` · `MAIL_FROM` · `REMIND_HOURS` · `ESCALATE_DAYS` · `TARGET_DAYS` · `CURRENCY` · `COMPANY_AR` · `COMPANY_EN` · `RETENTION_YEARS` · `POSITIONS` (JSON) · `DOA` (JSON) · `DEPTS` (JSON) · `BUDGETS` (JSON) · `DIGITAL_PROVIDER`
 
-## سجل أمر الشراء · PO record (JSON)
+## سجل طلب الشراء · PO record (JSON)
 ```json
 {
   "meta": {

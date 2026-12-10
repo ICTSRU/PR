@@ -1,7 +1,7 @@
 /**
  * =====================================================================
- *  POFlow v2.6 — منصة أوامر الشراء
- *  Purchase Order Platform
+ *  POFlow v2.7 — منصة طلبات الشراء
+ *  Purchase Request Platform
  *  Built on SRU Secure Access Kit v1.4 — access limited to @sr.edu.sa accounts
  *  E-signature logic = the ICTD Policy Platform model (v3.4), applied to a sequential PO workflow:
  *    · an independent, encrypted signature register for this platform only (sheet «Signers» + private Drive folder)
@@ -26,10 +26,10 @@
  */
 
 /* ▼▼▼ CONFIG ▼▼▼ */
-const APP_NAME       = 'منصة أوامر الشراء';
-const APP_NAME_EN    = 'Purchase Order Platform · POFlow';
+const APP_NAME       = 'منصة طلبات الشراء';
+const APP_NAME_EN    = 'Purchase Request Platform · POFlow';
 const APP_SHORT      = 'POFlow';
-const APP_VERSION    = '2.6';
+const APP_VERSION    = '2.7';
 const ALLOWED_DOMAIN = 'sr.edu.sa';
 const FAVICON_URL    = 'https://ictsru.github.io/ITOC/assets/itoc-logo.png';
 const TZ             = 'Asia/Riyadh';
@@ -516,7 +516,7 @@ function requestAccess(p) {
     sheet_(SH_ACCREQ).appendRow([rid, now.toISOString(), fmt_(now, 'yyyy-MM-dd'), fmt_(now, 'HH:mm:ss'), email, name, role, reason, 'pending', '', '', '']);
     audit_log_(email, { action: 'access-request', detail: role + ' · ' + reason });
     const url = ScriptApp.getService().getUrl() + '?page=users';
-    const mail = buildMail_({ type: 'access', title: 'طلب صلاحية دخول إلى منصة أوامر الشراء', intro: 'طلب المستخدم التالي صلاحية الدخول إلى المنصة. يمكنكم الموافقة مع اختيار الصلاحية، أو الرفض مع ذكر السبب، من شاشة «المستخدمون والصلاحيات».',
+    const mail = buildMail_({ type: 'access', title: 'طلب صلاحية دخول إلى منصة طلبات الشراء', intro: 'طلب المستخدم التالي صلاحية الدخول إلى المنصة. يمكنكم الموافقة مع اختيار الصلاحية، أو الرفض مع ذكر السبب، من شاشة «المستخدمون والصلاحيات».',
       box: { label: 'سبب الطلب', text: reason, tone: 'brand' }, cta: { label: 'مراجعة الطلب في «المستخدمون والصلاحيات»', url: url },
       codes: [{ label: 'البريد الجامعي', value: email }], foot: 'الاسم: ' + name + ' · الصلاحية المطلوبة: ' + ROLE_AR[role] + ' · ' + fmt_(now, 'yyyy-MM-dd HH:mm') });
     sendMail_([ACCESS_ADMIN_EMAIL], 'طلب صلاحية دخول — ' + name + ' | POFlow', mail.html, null, mail.text);
@@ -535,8 +535,8 @@ function accessDecide_(email, p) {
   const url = ScriptApp.getService().getUrl();
   const roleTx = ROLE_AR[role === 'editor' && p.procurement ? 'editor_proc' : role];
   const dm = approve
-    ? buildMail_({ type: 'access-ok', title: 'تمت الموافقة على صلاحية الدخول', intro: 'مرحبًا ' + r.name + '،\nتمت الموافقة على طلبكم، ويمكنكم الآن الدخول إلى منصة أوامر الشراء بحسابكم الجامعي من الرابط نفسه.', box: { label: 'الصلاحية الممنوحة', text: roleTx, tone: 'ok' }, cta: { label: 'الدخول إلى المنصة', url: url }, link2: { label: 'كيفية التوقيع', url: url + '?page=howto' } })
-    : buildMail_({ type: 'access-no', title: 'لم تتم الموافقة على طلب صلاحية الدخول', intro: 'مرحبًا ' + r.name + '،\nنفيدكم بأنه لم تتم الموافقة على طلب صلاحية الدخول إلى منصة أوامر الشراء.', box: note ? { label: 'الملاحظة', text: note, tone: 'grey' } : null, foot: 'للاستفسار تواصلوا مع مدير المنصة ' + ACCESS_ADMIN_EMAIL + '.' });
+    ? buildMail_({ type: 'access-ok', title: 'تمت الموافقة على صلاحية الدخول', intro: 'مرحبًا ' + r.name + '،\nتمت الموافقة على طلبكم، ويمكنكم الآن الدخول إلى منصة طلبات الشراء بحسابكم الجامعي من الرابط نفسه.', box: { label: 'الصلاحية الممنوحة', text: roleTx, tone: 'ok' }, cta: { label: 'الدخول إلى المنصة', url: url }, link2: { label: 'كيفية التوقيع', url: url + '?page=howto' } })
+    : buildMail_({ type: 'access-no', title: 'لم تتم الموافقة على طلب صلاحية الدخول', intro: 'مرحبًا ' + r.name + '،\nنفيدكم بأنه لم تتم الموافقة على طلب صلاحية الدخول إلى منصة طلبات الشراء.', box: note ? { label: 'الملاحظة', text: note, tone: 'grey' } : null, foot: 'للاستفسار تواصلوا مع مدير المنصة ' + ACCESS_ADMIN_EMAIL + '.' });
   sendMail_([r.email], (approve ? 'تمت الموافقة على صلاحية الدخول' : 'لم تتم الموافقة على طلب صلاحية الدخول') + ' | POFlow', dm.html, null, dm.text);
   return { ok: true, items: accessRequests_(), users: usersList_() };
 }
@@ -599,7 +599,7 @@ function readJson_(sh, row, first) {
   const parts = sh.getRange(row, first, 1, JSON_COLS).getValues()[0].join('');
   return parts ? JSON.parse(parts) : null;
 }
-function chunk_(s) { const a = []; for (let i = 0; i < JSON_COLS; i++) a.push(s.slice(i * CHUNK, (i + 1) * CHUNK)); if (s.length > CHUNK * JSON_COLS) throw new Error('حجم أمر الشراء كبير جدًا'); return a; }
+function chunk_(s) { const a = []; for (let i = 0; i < JSON_COLS; i++) a.push(s.slice(i * CHUNK, (i + 1) * CHUNK)); if (s.length > CHUNK * JSON_COLS) throw new Error('حجم طلب الشراء كبير جدًا'); return a; }
 function findRow_(sh, keys) {
   const n = sh.getLastRow() - 1; if (n < 1) return 0;
   const v = sh.getRange(2, 1, n, keys.length).getDisplayValues();
@@ -608,7 +608,7 @@ function findRow_(sh, keys) {
 }
 function load_(id) {
   const sh = sheet_(SH_PO), row = findRow_(sh, [String(id || '').trim()]);
-  if (!row) throw new Error('أمر الشراء غير موجود');
+  if (!row) throw new Error('طلب الشراء غير موجود');
   const d = readJson_(sh, row, PO_HEADERS.length + 1);
   return { d: d, row: row, updatedAt: String(sh.getRange(row, PO_HEADERS.indexOf('updatedAt') + 1).getDisplayValue() || '') };
 }
@@ -935,7 +935,7 @@ function toSpecs_(email, role, p) {
 function notifySpecs_(d, kind) {
   const sp = d.meta.specs, rem = kind === 'reminder', n = (d.consumables || []).length + (d.assets || []).length;
   sp.notifiedAt = new Date().toISOString();
-  notify_([sp.email].concat(delegatesOf_(sp.email)), d, 'specs', rem ? 'تذكير: مطلوب إعداد المواصفات الفنية لأمر شراء' : 'مطلوب إعداد المواصفات الفنية لأمر شراء', {
+  notify_([sp.email].concat(delegatesOf_(sp.email)), d, 'specs', rem ? 'تذكير: مطلوب إعداد المواصفات الفنية لطلب شراء' : 'مطلوب إعداد المواصفات الفنية لطلب شراء', {
     intro: 'السلام عليكم،\n' + (rem ? 'نذكّركم بأن الطلب التالي ما زال بانتظار المواصفات الفنية منذ ' + fmtWhen_(sp.requestedAt) + '.' : 'أحالت إدارة المشتريات إليكم الطلب التالي لإعداد المواصفات الفنية لبنوده.') +
            ' يُرجى إدخال المواصفات الفنية لكل بند (' + n + ' بنود) وإرفاق ما يلزم، ثم إرسالها؛ وتعود المعاملة تلقائيًا إلى إدارة المشتريات لتحديد مصفوفة الموافقات.',
     rows: [['أحاله', ltr_(sp.requestedBy)], sp.due ? ['الموعد المطلوب', '<b style="color:#9a5b00">' + ltr_(sp.due) + '</b>'] : null].filter(Boolean),
@@ -1056,7 +1056,7 @@ function rejectStep_(email, role, p) {
     hist_(d, email, 'reject', (s.title || s.name || '') + ' — ' + reason);
     const at = persist_(d, email, { snapshot: true, reason: 'rejected' });
     audit_log_(email, { action: 'reject', poId: d.meta.id, version: d.meta.version, step: s.key, detail: reason });
-    notify_(procEmails_().concat([d.meta.requesterEmail]), d, 'rejected', 'رُفض أمر الشراء — توقفت دورة التوقيعات', { intro: 'نحيطكم علمًا بأن أمر الشراء التالي رُفض أثناء دورة الاعتماد، وتوقفت الدورة فلن يُرسل الطلب لبقية الموقّعين. يمكن إنشاء نسخة جديدة معدّلة من الطلب ثم إعادة المسار.', box: { label: 'سبب الرفض', text: reason }, rows: [['رفضه', '<b>' + esc_(s.name || email) + '</b> — ' + esc_(s.title || '') + (who.onBehalf ? ' (بالنيابة عن ' + esc_(who.onBehalf) + ')' : '')], ['تاريخ الرفض', ltr_(fmtWhen_(s.rejectedAt))]], signers: true });
+    notify_(procEmails_().concat([d.meta.requesterEmail]), d, 'rejected', 'رُفض طلب الشراء — توقفت دورة التوقيعات', { intro: 'نحيطكم علمًا بأن طلب الشراء التالي رُفض أثناء دورة الاعتماد، وتوقفت الدورة فلن يُرسل الطلب لبقية الموقّعين. يمكن إنشاء نسخة جديدة معدّلة من الطلب ثم إعادة المسار.', box: { label: 'سبب الرفض', text: reason }, rows: [['رفضه', '<b>' + esc_(s.name || email) + '</b> — ' + esc_(s.title || '') + (who.onBehalf ? ' (بالنيابة عن ' + esc_(who.onBehalf) + ')' : '')], ['تاريخ الرفض', ltr_(fmtWhen_(s.rejectedAt))]], signers: true });
     return { ok: true, data: d, updatedAt: at };
   } finally { lock.releaseLock(); }
 }
@@ -1081,7 +1081,7 @@ function unsignStep_(email, role, p) {
       d.meta.status = 'draft';
       hist_(d, email, 'unsign', 'سحب توقيع معد الطلب — عاد الطلب مسودة');
       const at0 = persist_(d, email, {});
-      notify_([later.length ? later[0].email : ''].filter(String), d, 'withdrawn', 'سُحب طلب التوقيع على أمر الشراء', { intro: 'سحب معد الطلب توقيعه وأعاد الطلب إلى المسودة للتعديل، ولم يعد مطلوبًا منكم التوقيع عليه حاليًا.' });
+      notify_([later.length ? later[0].email : ''].filter(String), d, 'withdrawn', 'سُحب طلب التوقيع على طلب الشراء', { intro: 'سحب معد الطلب توقيعه وأعاد الطلب إلى المسودة للتعديل، ولم يعد مطلوبًا منكم التوقيع عليه حاليًا.' });
       return { ok: true, data: d, updatedAt: at0 };
     }
     delete s.sig; s.state = 'current'; s.since = new Date().toISOString();
@@ -1187,7 +1187,7 @@ const MAIL_TYPES_ = {
   submitted:    { tone: 'info',  badge: 'طلب جديد للمراجعة',       cta: 'مراجعة الطلب وتحديد المسار' },
   forwarded:    { tone: 'info',  badge: 'أُحيل إلى المشتريات',      cta: 'متابعة الطلب' },
   'step-signed':{ tone: 'ok',    badge: 'تم التوقيع',              cta: 'متابعة الطلب' },
-  approved:     { tone: 'ok',    badge: 'مكتمل ومعتمد',            cta: 'فتح أمر الشراء المعتمد' },
+  approved:     { tone: 'ok',    badge: 'مكتمل ومعتمد',            cta: 'فتح طلب الشراء المعتمد' },
   rejected:     { tone: 'bad',   badge: 'مرفوض',                   cta: 'فتح الطلب' },
   'return':     { tone: 'back',  badge: 'معاد للاستكمال',           cta: 'استكمال الطلب' },
   cancel:       { tone: 'grey',  badge: 'ملغى',                    cta: 'فتح الطلب' },
@@ -1224,7 +1224,7 @@ function buildMail_(o) {
     // platform band
     '<tr><td bgcolor="#501e8c" style="background:#501e8c;background-image:linear-gradient(110deg,#501e8c 0%,#4a1f8a 50%,#2b3f9e 100%);padding:16px 22px;color:#ffffff">' +
     '<div style="font-size:18px;font-weight:bold;line-height:1.4">' + esc_(APP_NAME) + '</div>' +
-    '<div dir="ltr" style="font-size:12px;color:#d9cdee;text-align:right;line-height:1.5">Purchase Order Platform · POFlow</div></td></tr>' +
+    '<div dir="ltr" style="font-size:12px;color:#d9cdee;text-align:right;line-height:1.5">Purchase Request Platform · POFlow</div></td></tr>' +
     '<tr><td style="height:4px;line-height:4px;font-size:0;background:' + tn.c + '">&nbsp;</td></tr>' +
     // title
     '<tr><td style="padding:24px 28px 6px">' +
@@ -1247,7 +1247,7 @@ function buildMail_(o) {
       ['الإجمالي التقديري', '<b dir="ltr" style="unicode-bidi:isolate">' + fmtMoney_(t.all) + ' ' + esc_(m.currency) + '</b>'],
       ['الحالة', '<span style="color:' + tn.c + ';font-weight:bold">' + esc_(STATUS_AR[m.status] || m.status) + '</span>']].concat(o.rows || []).filter(Boolean);
     h += '<tr><td style="padding:14px 28px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e3dcef;border-radius:6px;border-collapse:separate;overflow:hidden">' +
-      '<tr><td colspan="2" style="background:#f7f5fb;padding:9px 14px;font-size:13px;font-weight:bold;color:#501e8c;border-bottom:1px solid #e3dcef">بيانات أمر الشراء</td></tr>' +
+      '<tr><td colspan="2" style="background:#f7f5fb;padding:9px 14px;font-size:13px;font-weight:bold;color:#501e8c;border-bottom:1px solid #e3dcef">بيانات طلب الشراء</td></tr>' +
       rows.map(function (r, i) { return '<tr><td width="34%" style="padding:9px 14px;font-size:13px;color:#6b5a80;vertical-align:top;' + (i ? 'border-top:1px solid #f0ecf6;' : '') + '">' + r[0] + '</td><td style="padding:9px 14px;font-size:14px;color:#241436;' + (i ? 'border-top:1px solid #f0ecf6;' : '') + '">' + r[1] + '</td></tr>'; }).join('') +
       '</table></td></tr>';
     text.push('', 'رقم الطلب: ' + m.id + (m.serial ? ' · ' + m.serial : '') + ' · v' + m.version, 'الجهة الطالبة: ' + m.dept, 'الموضوع: ' + m.subject, 'الإجمالي: ' + fmtMoney_(t.all) + ' ' + m.currency, 'الحالة: ' + (STATUS_AR[m.status] || ''));
@@ -1282,7 +1282,7 @@ function buildMail_(o) {
   h += '<tr><td style="padding:22px 28px 0"><div style="border-top:1px solid #efeaf6;font-size:0;line-height:0">&nbsp;</div></td></tr>' +
     '<tr><td style="padding:12px 28px 20px;font-size:12px;color:#6b5a80;line-height:1.8">مع التحية،<br><b style="color:#3a1464">مركز العمليات التقنية ITOC</b><br>الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي</td></tr>' +
     '<tr><td bgcolor="#3a1464" style="background:#3a1464;background-image:linear-gradient(110deg,#3a1464 0%,#2e2a80 100%);padding:14px 22px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' +
-    '<td valign="middle" style="font-size:11px;color:#e6dcf5;line-height:1.7;' + F + '">رسالة آلية من منصة أوامر الشراء — يُرجى عدم الرد عليها.<br><span dir="ltr" style="unicode-bidi:isolate">For Support: Dial <b style="color:#8fd3ff">*</b> or e-mail <a href="mailto:servicedesk@sr.edu.sa" style="color:#ffffff">servicedesk@sr.edu.sa</a> · POFlow v' + APP_VERSION + '</span></td>' +
+    '<td valign="middle" style="font-size:11px;color:#e6dcf5;line-height:1.7;' + F + '">رسالة آلية من منصة طلبات الشراء — يُرجى عدم الرد عليها.<br><span dir="ltr" style="unicode-bidi:isolate">For Support: Dial <b style="color:#8fd3ff">*</b> or e-mail <a href="mailto:servicedesk@sr.edu.sa" style="color:#ffffff">servicedesk@sr.edu.sa</a> · POFlow v' + APP_VERSION + '</span></td>' +
     '<td align="left" valign="middle" width="110"><a href="https://ictsru.github.io/ITOC/#forms" target="_blank" style="display:inline-block;background:#ffffff;border-radius:4px;padding:4px 8px"><img src="' + MAIL_ASSETS + 'itoc-logo.png" height="28" alt="ITOC" style="display:block;height:28px;border:0"></a></td></tr></table></td></tr>' +
     '</table></td></tr></table></body></html>';
   text.push('', '— مركز العمليات التقنية ITOC · الإدارة التنفيذية للاتصالات وتقنية المعلومات · جامعة سليمان الراجحي', 'رسالة آلية — POFlow v' + APP_VERSION);
@@ -1306,8 +1306,8 @@ function notifyStep_(d, s, type) {
   const pr = [s.email].concat(delegatesOf_(s.email)), rem = type === 'reminder';
   s.notifiedAt = new Date().toISOString();
   const prev = (d.steps || []).filter(function (x) { return x.sig; }).pop();
-  notify_(pr, d, type, rem ? 'تذكير: أمر الشراء بانتظار توقيعك' : 'مطلوب توقيعك على أمر شراء', {
-    intro: 'السلام عليكم،\n' + (rem ? 'نذكّركم بأن أمر الشراء التالي ما زال بانتظار توقيعكم منذ ' + fmtWhen_(s.since) + '.' : 'وصلكم أمر الشراء التالي للتوقيع إلكترونيًا ضمن تسلسل الاعتماد المعتمد.') +
+  notify_(pr, d, type, rem ? 'تذكير: طلب الشراء بانتظار توقيعك' : 'مطلوب توقيعك على طلب شراء', {
+    intro: 'السلام عليكم،\n' + (rem ? 'نذكّركم بأن طلب الشراء التالي ما زال بانتظار توقيعكم منذ ' + fmtWhen_(s.since) + '.' : 'وصلكم طلب الشراء التالي للتوقيع إلكترونيًا ضمن تسلسل الاعتماد المعتمد.') +
            ' يُرجى مراجعة المستند ومرفقاته، ثم التوقيع في الموضع المحدد لكم أو الرفض مع ذكر السبب.',
     rows: [['المطلوب منكم', '<b>' + esc_(s.title || 'التوقيع') + '</b>' + (s.phase === 'requester' ? ' <span style="color:#6b5a80">(توقيع الجهة الطالبة)</span>' : '')],
            ['موضع التوقيع', esc_((s.slots || []).map(slotAr_).join('، '))],
@@ -1359,7 +1359,7 @@ function remindPending() {
       let ch = false; const since = Date.parse(sp.requestedAt || '') || now, last = Date.parse(sp.notifiedAt || sp.requestedAt || '') || now;
       if (now - last >= H * 36e5) { notifySpecs_(d, 'reminder'); sent++; ch = true; }
       if (((now - since >= D * 864e5) || (sp.due && sp.due < today)) && esc && sp.escalatedOn !== today) {
-        notify_([esc].concat(procEmails_()), d, 'escalation', 'تصعيد: تأخر إعداد المواصفات الفنية', { intro: 'تجاوز أمر الشراء التالي المدة المستهدفة لدى جهة إعداد المواصفات الفنية.', rows: [['لدى', '<b>' + esc_(sp.name || sp.email) + '</b> ' + ltr_(sp.email)], ['منذ', ltr_(fmtWhen_(sp.requestedAt))], sp.due ? ['الموعد المطلوب', ltr_(sp.due)] : null].filter(Boolean) });
+        notify_([esc].concat(procEmails_()), d, 'escalation', 'تصعيد: تأخر إعداد المواصفات الفنية', { intro: 'تجاوز طلب الشراء التالي المدة المستهدفة لدى جهة إعداد المواصفات الفنية.', rows: [['لدى', '<b>' + esc_(sp.name || sp.email) + '</b> ' + ltr_(sp.email)], ['منذ', ltr_(fmtWhen_(sp.requestedAt))], sp.due ? ['الموعد المطلوب', ltr_(sp.due)] : null].filter(Boolean) });
         sp.escalatedOn = today; sent++; ch = true;
       }
       if (ch) sh.getRange(row, PO_HEADERS.length + 1, 1, JSON_COLS).setValues([chunk_(JSON.stringify(d))]);
@@ -1371,7 +1371,7 @@ function remindPending() {
     if (now - last >= H * 36e5) { notifyStep_(d, s, 'reminder'); sent++; changed = true; }
     const late = (now - since >= D * 864e5) || (d.meta.targetDate && d.meta.targetDate < today);
     if (late && esc && s.escalatedOn !== today) {
-      notify_([esc].concat(procEmails_()), d, 'escalation', 'تصعيد: تأخر توقيع أمر الشراء', { intro: 'تجاوز أمر الشراء التالي المدة المستهدفة لدى أحد الموقّعين. يُرجى المتابعة، أو تفعيل تفويض مؤقت، أو تعديل المسار عند الحاجة.', rows: [['الخطوة الحالية', '<b>' + esc_(s.title || '') + '</b> — ' + esc_(s.name || s.email)], ['بانتظار منذ', ltr_(fmtWhen_(new Date(since).toISOString()))], d.meta.targetDate ? ['الموعد المستهدف', ltr_(d.meta.targetDate)] : null].filter(Boolean), signers: true });
+      notify_([esc].concat(procEmails_()), d, 'escalation', 'تصعيد: تأخر توقيع طلب الشراء', { intro: 'تجاوز طلب الشراء التالي المدة المستهدفة لدى أحد الموقّعين. يُرجى المتابعة، أو تفعيل تفويض مؤقت، أو تعديل المسار عند الحاجة.', rows: [['الخطوة الحالية', '<b>' + esc_(s.title || '') + '</b> — ' + esc_(s.name || s.email)], ['بانتظار منذ', ltr_(fmtWhen_(new Date(since).toISOString()))], d.meta.targetDate ? ['الموعد المستهدف', ltr_(d.meta.targetDate)] : null].filter(Boolean), signers: true });
       s.escalatedOn = today; sent++; changed = true;
       audit_log_('system', { action: 'escalate', poId: d.meta.id, version: d.meta.version, step: s.key, detail: esc });
     }
@@ -1622,7 +1622,7 @@ function finalize_(email, role, p) {
     d.meta.finalizedAt = now; hist_(d, email, 'finalized', 'نسخة PDF نهائية · رمز التحقق ' + vid);
     persist_(d, email, { snapshot: true, reason: 'finalized' });
     sheet_(SH_SIGNED).appendRow([d.meta.id, ver, d.meta.serial, d.meta.subject, ch, fh, file.getId(), pdfHash, now, email, to.join(','), vid]);
-    notify_(to, d, 'approved', 'اعتماد نهائي لأمر الشراء — النسخة الموقّعة مرفقة', { intro: 'اكتملت جميع التوقيعات على أمر الشراء التالي، وصدرت النسخة النهائية المعتمدة بصيغة PDF وهي مرفقة بهذه الرسالة ومحفوظة في الأرشيف الإلكتروني للمنصة.', rows: [['تاريخ الاعتماد', ltr_(fmtWhen_(d.meta.approvedAt || now))]], signers: true,
+    notify_(to, d, 'approved', 'اعتماد نهائي لطلب الشراء — النسخة الموقّعة مرفقة', { intro: 'اكتملت جميع التوقيعات على طلب الشراء التالي، وصدرت النسخة النهائية المعتمدة بصيغة PDF وهي مرفقة بهذه الرسالة ومحفوظة في الأرشيف الإلكتروني للمنصة.', rows: [['تاريخ الاعتماد', ltr_(fmtWhen_(d.meta.approvedAt || now))]], signers: true,
       codes: [{ label: 'رمز التحقق — يُدخل في صفحة «التحقق» أو بمسح رمز QR في الشهادة', value: vid, big: true }, { label: 'بصمة الملف SHA-256', value: pdfHash }], attach: name,
       link2: { label: 'التحقق من المستند', url: verifyUrl_(vid) } }, false, [blob]);
     audit_log_(email, { action: 'finalized', poId: d.meta.id, version: ver, detail: 'pdf ' + pdfHash.slice(0, 16) + ' · ' + vid + ' · sent ' + to.length });
@@ -1655,7 +1655,7 @@ function verifyById_(email, id) {
   if (id.length !== 12) return { ok: true, found: false, error: 'رمز التحقق غير صالح — 12 خانة بالشكل XXXX-XXXX-XXXX' };
   const fmtd = id.slice(0, 4) + '-' + id.slice(4, 8) + '-' + id.slice(8, 12), r = signedRows_().filter(function (x) { return x.verifyId === fmtd; }).pop();
   audit_log_(email, { action: 'verify-code', poId: r ? r.id : '', detail: fmtd, result: r ? 'found' : 'not found' });
-  return r ? verifyReport_(r, 'code') : { ok: true, found: false, error: 'لا يوجد أمر شراء معتمد بهذا الرمز' };
+  return r ? verifyReport_(r, 'code') : { ok: true, found: false, error: 'لا يوجد طلب شراء معتمد بهذا الرمز' };
 }
 function verifyByHash_(email, hash) {
   hash = String(hash || '').trim().toLowerCase();

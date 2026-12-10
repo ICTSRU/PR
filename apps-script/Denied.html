@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.6">
+<meta name="version" content="2.7">
 <title>طلب صلاحية الدخول | POFlow</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
@@ -56,7 +56,7 @@ html[lang=en] .band p.en,html[lang=en] .en-note{display:none}
 </head>
 <body>
 <div class="bb"><div class="in"><img id="lgSru" alt="جامعة سليمان الراجحي"><img id="lgIctd" alt="الإدارة التنفيذية للاتصالات وتقنية المعلومات"></div></div>
-<div class="band"><div class="in" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>منصة أوامر الشراء</h1><p class="en">Purchase Order Platform · POFlow</p></div><div class="tg"><button type="button" data-i18n-toggle onclick="I18N.toggleLang()"></button><button type="button" data-theme-toggle onclick="I18N.toggleTheme()"></button></div></div></div>
+<div class="band"><div class="in" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>منصة طلبات الشراء</h1><p class="en">Purchase Request Platform · POFlow</p></div><div class="tg"><button type="button" data-i18n-toggle onclick="I18N.toggleLang()"></button><button type="button" data-theme-toggle onclick="I18N.toggleTheme()"></button></div></div></div>
 <main><div class="card">
   <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
   <h2 id="ttl">لا تملك صلاحية الدخول</h2>
@@ -72,7 +72,7 @@ html[lang=en] .band p.en,html[lang=en] .en-note{display:none}
       <label><input type="radio" name="rqRole" value="editor"><span><b>محرر · Editor</b><small>إنشاء طلبات الشراء والتوقيع على الخطوات المسندة إليّ</small></span></label>
       <label><input type="radio" name="rqRole" value="viewer" checked><span><b>مشاهد · Viewer</b><small>الاطّلاع على الطلبات والأرشيف والتقارير دون تعديل</small></span></label>
     </div>
-    <label>سبب طلب الصلاحية *<textarea id="rqReason" required maxlength="600" placeholder="مثال: مدير إدارة وأحتاج إلى التوقيع على أوامر الشراء الخاصة بإدارتي"></textarea></label>
+    <label>سبب طلب الصلاحية *<textarea id="rqReason" required maxlength="600" placeholder="مثال: مدير إدارة وأحتاج إلى التوقيع على طلبات الشراء الخاصة بإدارتي"></textarea></label>
     <button class="btn" id="rqGo" type="submit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>إرسال طلب صلاحية الدخول</button>
   </form>
   <div id="res"></div>
