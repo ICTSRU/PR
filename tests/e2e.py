@@ -98,8 +98,9 @@ with sync_playwright() as p:
     rq.fill('[data-m=supplier]', 'شركة التقنية المتقدمة')
     rq.fill('#mgrEmail', MGR); rq.fill('#mgrName', 'م. خالد المنصور')
     rows = [('محولات شبكية 48 منفذ', 'جهاز', '6', '9500'), ('كابلات ألياف ضوئية OM4', 'لفة', '12', '1250'), ('وحدات SFP+ 10G', 'قطعة', '24', '300')]
+    ok(rq.locator('#tb-consumables input[data-k="desc"]').count() == 0 and 'لا توجد أصناف' in rq.inner_text('#tb-consumables'), 'new request opens with no empty default row in consumables (v2.8)')
     for i, r in enumerate(rows):
-        if i: rq.click('text=إضافة صنف >> nth=0')
+        rq.click('text=إضافة صنف >> nth=0')
         for k, v in zip(('desc', 'unit', 'qty', 'price'), r): rq.fill(f'#tb-consumables input[data-i="{i}"][data-k="{k}"]', v)
     ok('79,200.00' in rq.inner_text('#tot-consumables'), 'live total 79,200.00 SAR')
     ok('الرئيس التنفيذي للخدمات المشتركة' in rq.inner_text('#doa-consumables'), 'DoA hint shows the 50k–100k route')
