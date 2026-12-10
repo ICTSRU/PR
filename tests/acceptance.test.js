@@ -230,6 +230,25 @@ const chain3 = [
   const vtE = env.call(S2, { action: 'vtoken', id: E }); env.call(S2, { action: 'finalize', id: E, pdf: PDF });
   v = env.call(AUD, { action: 'verify', id: vtE.id });
   ok(v.valid, 'verification valid for a PO with technical specs');
+  console.log('\nJ · documents to sign (v3.1)');
+  const PDFB64 = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF').toString('base64');
+  ok(!env.call(REQ, { action: 'docAdd', id: A, title: 'x', mime: 'application/pdf', b64: PDFB64, signers: [{ email: S1 }] }).ok, 'only procurement can add a document to sign');
+  ok(!env.call(PROC, { action: 'docAdd', id: A, title: 'محضر', mime: 'image/png', b64: PDFB64, signers: [{ email: S1 }] }).ok, 'the document to sign must be a PDF');
+  let dg = env.call(PROC, { action: 'docAdd', id: A, title: 'محضر لجنة فحص العروض', note: 'يرجى التوقيع', name: 'minutes.pdf', mime: 'application/pdf', b64: PDFB64, mode: 'sequential', signers: [{ email: S1, name: 'أ. فهد', title: 'عضو اللجنة' }, { email: S2, name: 'أ. خارجي', title: 'رئيس اللجنة' }] });
+  ok(dg.ok && dg.data.signDocs[0].signers[0].state === 'current' && dg.data.signDocs[0].signers[1].state === 'pending', 'procurement adds a PDF with 2 sequential signers (even after approval)');
+  ok(env.call(S1, { action: 'list' }).items.find(x => x.id === A).mine, 'the document appears in the first signer\'s inbox');
+  const did = dg.docId, sigOf = async (who) => { const s = env.call(who, { action: 'sigs' }).items[0]; const un = env.call(who, { action: 'sigUnlock', id: s.id, tag: await authTag(PIN[who], s.authSalt, s.iter), purpose: 'sign' }); return { signerId: s.id, img: un.ok ? await open(un.enc, PIN[who]) : '', tag: await authTag(PIN[who], s.authSalt, s.iter) }; };
+  ok(!env.call(S2, Object.assign({ action: 'docSign', id: A, docId: did, signerKey: 'g2' }, await sigOf(S2))).ok, 'the second signer cannot sign before his turn (sequential)');
+  dg = env.call(S1, Object.assign({ action: 'docSign', id: A, docId: did, signerKey: 'g1' }, await sigOf(S1)));
+  ok(dg.ok && dg.data.signDocs[0].signers[0].sig.docHash === dg.data.signDocs[0].sha && dg.data.signDocs[0].signers[1].state === 'current', 'signer 1 signs (PIN) bound to the file SHA-256 → signer 2 is current');
+  const ff = env.call(S1, { action: 'docFile', id: A, docId: did });
+  ok(ff.ok && ff.b64 === PDFB64 && ff.doc.signers[0].sig, 'docFile returns the untouched original + signatures for the signed copy');
+  const dz = env.call(PROC, { action: 'docAdd', id: A, title: 'اتفاقية توريد', name: 'agreement.pdf', mime: 'application/pdf', b64: PDFB64, mode: 'parallel', signers: [{ email: S1 }, { email: S3 }] });
+  ok(dz.data.signDocs[1].signers.every(g => g.state === 'current'), 'parallel document: both signers are current at once');
+  const rj = env.call(S3, { action: 'docReject', id: A, docId: dz.docId, signerKey: 'g2', reason: 'البند الثالث غير واضح' });
+  ok(rj.ok && rj.data.signDocs[1].status === 'rejected' && !rj.data.signDocs[1].signers.some(g => g.state === 'current'), 'a rejection stops the document');
+  ok(env.call(PROC, { action: 'docCancel', id: A, docId: did, reason: 'استبدال بنسخة محدثة' }).ok, 'procurement cancels an open document request');
+
   console.log('\nI · parallel signing (v3.0)');
   const J = newPO(env, 'طلب لاختبار التوقيع المتوازي', [{ desc: 'شاشات عرض', unit: 'جهاز', qty: 2, price: 1200 }]);
   await submit(env, REQ, J); await sign(env, MGR, J);

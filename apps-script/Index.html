@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="version" content="3.0">
+<meta name="version" content="3.1">
 <title>منصة طلبات الشراء | POFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -156,7 +156,9 @@ table.items input{padding:4px 6px}
 .hmenu .hi span{display:flex;flex-direction:column;line-height:1.35}.hmenu .hi small{color:var(--muted);font-size:.74rem;font-weight:400}
 .helpnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.helpnav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;color:var(--accent);text-decoration:none;font-weight:600;font-size:.85rem;background:var(--surface)}
 .helpnav a.on{background:var(--accent);color:#fff;border-color:var(--accent)}html[data-theme=dark] .helpnav a.on{color:#1c1626}
-.hsec{scroll-margin-top:12px}#attCard table.reg th:nth-child(4),#attCard table.reg td:nth-child(4){display:none}#attCard .regwrap{overflow-x:auto}.att-late{margin-top:4px}.sgmode{border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin:0 0 8px}.sgmode legend{font-weight:700;color:var(--purple-dark);padding:0 4px}.sgmode label{display:block;margin:4px 0;cursor:pointer}.sgmode input{width:auto}.att-note{font-size:.78rem;color:var(--muted)}.stage-up{border-top:1px dashed var(--border);margin-top:10px;padding-top:4px}.settabs{margin-bottom:14px}.settabs .badge{position:static;margin-inline-start:4px}.faq details{border-bottom:1px solid var(--border);padding:8px 0}.faq summary{cursor:pointer;font-weight:700;color:var(--purple-dark)}.faq p{margin:6px 0 0;color:var(--ink)}
+.hsec{scroll-margin-top:12px}#attCard table.reg th:nth-child(4),#attCard table.reg td:nth-child(4){display:none}#attCard .regwrap{overflow-x:auto}.att-late{margin-top:4px}.docit{border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin-bottom:8px}.docit-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.docsg{list-style:none;margin:6px 0 0;padding:0}.docsg li{display:flex;gap:6px;align-items:flex-start;padding:3px 0;font-size:.84rem}.docsg .ic{width:20px;flex:none;text-align:center;font-weight:700}
+.docsg li.signed .ic{color:var(--ok)}.docsg li.current .ic{color:var(--warn)}.docsg li.rejected .ic{color:var(--bad)}.docadd summary{cursor:pointer;color:var(--accent);font-weight:700;margin-top:4px}.sgmode{border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin:0 0 8px}.sgmode legend{font-weight:700;color:var(--purple-dark);padding:0 4px}.sgmode label{display:block;margin:4px 0;cursor:pointer}.sgmode input{width:auto}.att-note{font-size:.78rem;color:var(--muted)}.stage-up{border-top:1px dashed var(--border);margin-top:10px;padding-top:4px}.settabs{margin-bottom:14px}.settabs .badge{position:static;margin-inline-start:4px}.faq details{border-bottom:1px solid var(--border);padding:8px 0}.faq summary{cursor:pointer;font-weight:700;color:var(--purple-dark)}.faq p{margin:6px 0 0;color:var(--ink)}
 
 /* dialogs */
 dialog{border:0;border-radius:6px;padding:0;width:min(640px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--ink)}
@@ -339,7 +341,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 <main><div id="view"><div class="loading">جارٍ التحميل…</div></div></main>
 
 <footer class="sru-footer sru-tech-bg-dark no-print"><div class="in">
-  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v3.0</span></div>
+  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v3.1</span></div>
   <div class="toolbar">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> or Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItoc" alt="ITOC — IT Operations Center"></a>
@@ -455,7 +457,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 
 <script>
 /* =========================================================
-   POFlow v3.0 — Purchase Request Platform (منصة طلبات الشراء)
+   POFlow v3.1 — Purchase Request Platform (منصة طلبات الشراء)
    Single-page app served by Apps Script (BOOT injected by doGet). Every call goes to poApi(),
    which re-checks the @sr.edu.sa account and the role on the server.
    E-signatures follow the ICTD Policy Platform model (v3.4).
@@ -546,7 +548,7 @@ function poTable(items, opt) {
   if (!items.length) return `<div class="empty">${opt.empty || 'لا توجد طلبات.'}</div>`;
   return `<div style="overflow-x:auto"><table class="reg"><thead><tr><th>رقم الطلب</th><th>الرقم التسلسلي</th><th>الموضوع</th><th>الجهة الطالبة</th><th>الإجمالي</th><th>الحالة</th><th>المسؤول الحالي</th><th>${opt.dateCol || 'آخر تحديث'}</th><th style="width:1%">PDF</th></tr></thead><tbody>` +
     items.map(x => `<tr class="click" onclick="go('po/${esc(x.id)}')"><td><b class="en">${esc(x.id)}</b> <span class="hint">v${esc(x.version)}</span></td><td class="en">${esc(x.serial || '—')}</td>
-      <td>${esc(x.subject)}</td><td>${esc(x.dept)}</td><td class="num">${fmtN(x.total)} <span class="hint">${esc(x.currency)}</span></td><td>${stChip(x.status)}${overdue(x) ? ' <span class="st st-rejected" title="تجاوز المدة المستهدفة">⏰ متأخر</span>' : ''}</td>
+      <td>${esc(x.subject)}${x.docsMine && x.docsMine.length ? `<div><span class="st st-tech_specs"><i data-lucide="file-signature" class="icon" style="width:13px;height:13px"></i> مستند للتوقيع: ${esc(x.docsMine.join('، '))}</span></div>` : ''}</td><td>${esc(x.dept)}</td><td class="num">${fmtN(x.total)} <span class="hint">${esc(x.currency)}</span></td><td>${stChip(x.status)}${overdue(x) ? ' <span class="st st-rejected" title="تجاوز المدة المستهدفة">⏰ متأخر</span>' : ''}</td>
       <td>${x.current ? esc(x.current.name || x.current.email) + `<div class="hint">${esc(x.current.title || '')}</div>` : '—'}</td><td class="hint">${esc(fmtDT(opt.dateKey ? x[opt.dateKey] : x.updatedAt))}</td>
       <td><button class="btn sm" onclick="event.stopPropagation();previewPO('${esc(x.id)}')" title="معاينة طلب الشراء PDF بالنموذج الرسمي مع كل الإضافات"><i data-lucide="file-search" class="icon"></i>معاينة</button></td></tr>`).join('') + '</tbody></table></div>';
 }
@@ -812,12 +814,21 @@ ROUTES.inbox = async function () {
    <div class="card"><h3 class="s" style="margin-top:0">قيد دورة التوقيعات (${run.length})</h3>${poTable(run, { empty: 'لا توجد طلبات قيد التوقيع.' })}</div>
    <div class="card"><h3 class="s" style="margin-top:0">معادة أو مرفوضة (${back.length})</h3>${poTable(back, { empty: '—' })}</div>`;
 };
+/* v3.0/v3.1: the step the signer must act on — own step in parallel mode, or a document to sign */
+function myStepHint(x) {
+  const parts = [];
+  const c = (x.currentAll || []).find(c => PRINC.includes(String(c.email).toLowerCase())) || (x.status === 'tech_specs' ? x.current : null);
+  if (c) parts.push('خطوتك: ' + esc(c.title || '') + (String(c.email).toLowerCase() !== ME ? ' — بالنيابة عن ' + esc(c.email) : '') + (x.current && x.current.since ? ' · منذ ' + esc(fmtDT(x.current.since)) : ''));
+  if (x.docsMine && x.docsMine.length) parts.push('مستند للتوقيع: <b>' + esc(x.docsMine.join('، ')) + '</b>');
+  if (x.specsDue) parts.push('الموعد المطلوب ' + esc(x.specsDue)); else if (x.targetDate && ['signing', 'req_sign'].includes(x.status)) parts.push('الموعد المستهدف ' + esc(x.targetDate));
+  return parts.join(' · ');
+}
 ROUTES.sign = async function () {
   const mine = LIST.filter(x => x.mine), done = LIST.filter(x => !x.mine && x.steps.some(s => PRINC.includes(s.email) && s.state !== 'pending'));
   $('#view').innerHTML = `<h2 class="t"><i data-lucide="pen-line" class="icon"></i>صندوق التوقيعات والمهام <span class="hint">${PRINC.length > 1 ? '— تشمل تفويضات: ' + esc(PRINC.slice(1).join('، ')) : ''}</span></h2>
    ${!SIG.mine.length && P.sign ? `<div class="banner warn"><i data-lucide="triangle-alert" class="icon"></i><div>لم تسجّل توقيعك المشفّر بعد. <a href="javascript:void 0" onclick="openSigs()">سجّله من «توقيعاتي»</a> قبل أول توقيع، وشاهد <a class="howto" target="_blank" rel="noopener" href="${esc(HOWTO)}">كيفية التوقيع</a>.</div></div>` : ''}
    <div class="card"><h3 class="s" style="margin-top:0">مطلوب منك الآن (${mine.length})</h3>${mine.length ? mine.map(x => `<div class="banner warn" style="justify-content:space-between;align-items:center">
-     <div><b class="en">${esc(x.id)}</b> · ${esc(x.subject)} — ${esc(x.dept)} · <span class="num">${fmtN(x.total)} ${esc(x.currency)}</span><div class="hint">خطوتك: ${esc(x.current.title)}${x.current.email !== ME ? ' — بالنيابة عن ' + esc(x.current.email) : ''} · منذ ${esc(fmtDT(x.current.since))}${x.specsDue ? ' · الموعد المطلوب ' + esc(x.specsDue) : x.targetDate ? ' · الموعد المستهدف ' + esc(x.targetDate) : ''}</div></div>
+     <div><b class="en">${esc(x.id)}</b> · ${esc(x.subject)} — ${esc(x.dept)} · <span class="num">${fmtN(x.total)} ${esc(x.currency)}</span><div class="hint">${myStepHint(x)}</div></div>
      <span class="toolbar"><button class="btn" onclick="previewPO('${esc(x.id)}')"><i data-lucide="file-search" class="icon"></i>معاينة PDF</button>${x.status === 'tech_specs' ? `<a class="btn primary" href="#specs/${esc(x.id)}"><i data-lucide="ruler" class="icon"></i>إدخال المواصفات الفنية</a>` : `<a class="btn primary" href="#po/${esc(x.id)}"><i data-lucide="pen-line" class="icon"></i>فتح للتوقيع</a>`}</span></div>`).join('') : '<div class="empty">لا توجد طلبات بانتظار توقيعك.</div>'}</div>
    <div class="card"><h3 class="s" style="margin-top:0">طلبات شاركتَ فيها</h3>${poTable(done, { empty: '—' })}</div>`;
 };
@@ -874,6 +885,7 @@ function renderPO() {
        <div class="card"><h3 class="s" style="margin-top:0">تسلسل التوقيعات ${m.signMode === 'parallel' ? '<span class="st st-tech_specs">متوازٍ</span>' : ''} <span class="hint">(${d.steps.filter(s => s.sig).length} من ${d.steps.filter(s => s.kind !== 'inform').length})</span></h3>${seqHtml(d)}</div>
        <div class="card"><h3 class="s" style="margin-top:0">بيانات المعاملة</h3>${infoHtml(d)}</div>
        ${specsCard(d)}
+       ${docsCard(d)}
        ${stageAttCard(d)}
        <div class="card"><h3 class="s" style="margin-top:0">الخط الزمني</h3>${timelineHtml(d)}</div>
        <div class="card"><h3 class="s" style="margin-top:0;display:flex;justify-content:space-between">النسخ والإصدارات <button class="btn sm" onclick="loadVersions()">عرض</button></h3><div id="verBox" class="hint">—</div></div>
@@ -932,7 +944,7 @@ function infoHtml(d) {
   return '<table class="reg"><tbody>' + rows.map(r => `<tr><td class="hint" style="width:38%">${r[0]}</td><td>${r[1]}</td></tr>`).join('') + '</tbody></table>' +
     (m.contentHash || m.fullHash ? `<div class="hint" style="margin-top:6px">بصمة المحتوى: <span class="mono">${esc(String(m.fullHash || m.contentHash).slice(0, 24))}…</span></div>` : '');
 }
-const ACT_AR = { 'attach-late': 'إرفاق مستند أثناء المرحلة', 'prep-sign': 'توقيع معد الطلب', 'to-specs': 'إحالة لإعداد المواصفات الفنية', 'specs-save': 'حفظ مسودة المواصفات', 'specs-done': 'اكتمال المواصفات الفنية', 'specs-recall': 'استرجاع من جهة المواصفات', create: 'إنشاء الطلب', edit: 'تعديل', submit: 'إرسال للتوقيع', sign: 'توقيع', 'to-procurement': 'إحالة للمشتريات', 'return': 'إعادة للاستكمال', route: 'تحديد مسار التوقيعات', start: 'بدء دورة التوقيعات',
+const ACT_AR = { 'doc-add': 'إضافة مستند للتوقيع', 'doc-sign': 'توقيع مستند', 'doc-reject': 'رفض التوقيع على مستند', 'doc-cancel': 'إلغاء توقيع مستند', 'doc-done': 'اكتمال توقيع مستند', 'attach-late': 'إرفاق مستند أثناء المرحلة', 'prep-sign': 'توقيع معد الطلب', 'to-specs': 'إحالة لإعداد المواصفات الفنية', 'specs-save': 'حفظ مسودة المواصفات', 'specs-done': 'اكتمال المواصفات الفنية', 'specs-recall': 'استرجاع من جهة المواصفات', create: 'إنشاء الطلب', edit: 'تعديل', submit: 'إرسال للتوقيع', sign: 'توقيع', 'to-procurement': 'إحالة للمشتريات', 'return': 'إعادة للاستكمال', route: 'تحديد مسار التوقيعات', start: 'بدء دورة التوقيعات',
   'route-edit': 'تعديل المسار', reject: 'رفض', unsign: 'إزالة توقيع', revise: 'نسخة جديدة', approved: 'اكتمال التوقيعات', finalized: 'الاعتماد النهائي والأرشفة', cancel: 'إلغاء', attach: 'إرفاق مستند', detach: 'حذف مرفق' };
 function timelineHtml(d) {
   const h = (d.history || []).slice().reverse();
@@ -1227,6 +1239,135 @@ function sigBox(d, s, o, many) {
   if (s.state === 'current') return `<span class="sg"><span class="aw">⏳ بانتظار التوقيع</span>${!o.pdf && !o.preview && stepMine(s) && P.sign && CUR && CUR.latest ? `<button class="btn sm ok no-print" style="margin-top:2px" onclick="signStep('${s.key}')">توقيع</button>` : ''}</span>`;
   if (o.preview) return `<span class="sg"><span class="pd">التوقيع رقم ${s._n}</span></span>`;
   return ['signing', 'req_sign', 'proc_review'].includes(d.meta.status) ? `<span class="sg"><span class="pd">بانتظار دوره</span></span>` : '';
+}
+
+
+/* =====================================================================
+   v3.1 · Documents to sign — procurement adds a PDF and names its signers
+   ===================================================================== */
+const DOC_ST = { open: ['st-signing', 'بانتظار التوقيع'], completed: ['st-approved', 'مكتمل التوقيع'], rejected: ['st-rejected', 'مرفوض'], cancelled: ['st-cancelled', 'ملغى'] };
+let DOCF = null;   // add-form state
+function docsCard(d) {
+  const m = d.meta, docs = d.signDocs || [], canAdd = P.procurement && !['draft', 'cancelled'].includes(m.status);
+  if (!docs.length && !canAdd) return '';
+  const icon = g => g.state === 'signed' ? '✔' : g.state === 'rejected' ? '✖' : g.state === 'current' ? '⏳' : '•';
+  const list = docs.map(x => {
+    const mine = x.status === 'open' && x.signers.find(g => g.state === 'current' && PRINC.includes(String(g.email).toLowerCase()));
+    return `<div class="docit"><div class="docit-h"><i data-lucide="file-signature" class="icon"></i><b>${esc(x.title)}</b> <span class="st ${DOC_ST[x.status][0]}">${DOC_ST[x.status][1]}</span> <span class="hint">${x.mode === 'parallel' ? 'متوازٍ' : 'متسلسل'} · ${x.signers.filter(g => g.state === 'signed').length} من ${x.signers.length}</span></div>
+      <div class="hint">${esc(x.name)} · أضافه ${esc(x.by)} · ${esc(fmtDT(x.at))}</div>${x.note ? `<div class="att-note">${esc(x.note)}</div>` : ''}
+      <ol class="docsg">${x.signers.map(g => `<li class="${g.state}"><span class="ic">${icon(g)}</span><span><b>${esc(g.sig ? g.sig.signerName : g.name || g.email)}</b> <span class="hint">${esc(g.title || '')}</span>${g.sig ? `<span class="hint"> · ${esc(fmtDT(g.sig.at))}${g.sig.onBehalfOf ? ' · بالنيابة عن ' + esc(g.sig.onBehalfOf) : ''}</span>` : ''}${g.state === 'rejected' ? `<div class="att-note">سبب الرفض: ${esc(g.reason || '')}</div>` : ''}</span></li>`).join('')}</ol>
+      ${x.status === 'cancelled' ? `<div class="att-note">سبب الإلغاء: ${esc(x.cancelReason || '')}</div>` : ''}
+      <div class="toolbar" style="margin-top:6px">
+        ${mine && P.sign ? `<button class="btn sm ok" onclick="docSignOpen('${esc(x.id)}','${esc(mine.key)}')"><i data-lucide="pen-line" class="icon"></i>توقيع${String(mine.email).toLowerCase() !== ME ? ' بالنيابة' : ''}</button><button class="btn sm danger" onclick="docRejectGo('${esc(x.id)}','${esc(mine.key)}')"><i data-lucide="x" class="icon"></i>رفض</button>` : ''}
+        <button class="btn sm" onclick="docDownload('${esc(x.id)}', false)"><i data-lucide="file" class="icon"></i>المستند الأصلي</button>
+        ${x.signers.some(g => g.sig) ? `<button class="btn sm${x.status === 'completed' ? ' primary' : ''}" onclick="docDownload('${esc(x.id)}', true)"><i data-lucide="file-check" class="icon"></i>${x.status === 'completed' ? 'تنزيل النسخة الموقّعة' : 'نسخة بالتوقيعات الحالية'}</button>` : ''}
+        ${P.procurement && x.status === 'open' ? `<button class="btn sm danger" onclick="docCancelGo('${esc(x.id)}')"><i data-lucide="ban" class="icon"></i>إلغاء</button>` : ''}</div></div>`;
+  }).join('');
+  return `<div class="card" id="docsCard"><h3 class="s" style="margin-top:0"><i data-lucide="file-signature" class="icon"></i> مستندات للتوقيع <span class="hint">(${docs.length})</span></h3>
+    ${docs.length ? list : '<div class="hint">لا توجد مستندات للتوقيع.</div>'}
+    ${canAdd ? `<details class="docadd" ${DOCF && DOCF.open ? 'open' : ''} ontoggle="docFormToggle(this)"><summary><i data-lucide="plus" class="icon"></i> إضافة مستند للتوقيع</summary><div id="docForm">${docFormHtml()}</div></details>` : ''}</div>`;
+}
+function docFormToggle(el) { if (!DOCF) DOCF = { open: false, mode: 'sequential', signers: [{ title: '', name: '', email: '' }] }; DOCF.open = el.open; }
+function docFormHtml() {
+  if (!DOCF) DOCF = { open: false, mode: 'sequential', signers: [{ title: '', name: '', email: '' }] };
+  return `<label class="f">عنوان المستند *<input id="dfTitle" maxlength="160" placeholder="مثال: محضر لجنة فحص العروض" value="${esc(DOCF.title || '')}" oninput="DOCF.title=this.value"></label>
+    <label class="f" style="margin-top:6px">ملف PDF المطلوب توقيعه * <span class="hint">(حتى 10MB)</span><input type="file" id="dfFile" accept="application/pdf"></label>
+    <label class="f" style="margin-top:6px">ملاحظة للموقّعين <span class="hint">(اختياري)</span><input id="dfNote" maxlength="600" value="${esc(DOCF.note || '')}" oninput="DOCF.note=this.value"></label>
+    <fieldset class="sgmode" style="margin-top:8px"><legend>طريقة التوقيع</legend>
+      <label><input type="radio" name="dfMode" value="sequential" ${DOCF.mode !== 'parallel' ? 'checked' : ''} onchange="DOCF.mode=this.value"> <b>متسلسلة</b> <span class="hint">— بالترتيب</span></label>
+      <label><input type="radio" name="dfMode" value="parallel" ${DOCF.mode === 'parallel' ? 'checked' : ''} onchange="DOCF.mode=this.value"> <b>متوازية</b> <span class="hint">— للجميع معًا دون انتظار</span></label></fieldset>
+    <div class="f" style="margin-top:6px"><b>المطلوبون للتوقيع *</b></div>
+    ${DOCF.signers.map((g, i) => `<div class="steprow" style="grid-template-columns:28px 1fr 1fr 1fr 34px"><span class="n">${i + 1}</span>
+      <input list="dlDocPos" placeholder="المسمى / الصفة" value="${esc(g.title)}" onchange="docPos(${i}, this.value)">
+      <input placeholder="الاسم" value="${esc(g.name)}" oninput="DOCF.signers[${i}].name=this.value" data-dn="${i}">
+      <input dir="ltr" placeholder="name@sr.edu.sa" value="${esc(g.email)}" oninput="DOCF.signers[${i}].email=this.value" data-de="${i}">
+      <button class="btn sm danger" title="حذف" onclick="DOCF.signers.splice(${i},1);if(!DOCF.signers.length)DOCF.signers.push({title:'',name:'',email:''});$('#docForm').innerHTML=docFormHtml();icons()"><i data-lucide="x" class="icon"></i></button></div>`).join('')}
+    <datalist id="dlDocPos">${(SET.POSITIONS || []).map(p => `<option value="${esc(p.title)}">`).join('')}</datalist>
+    <div class="toolbar" style="margin-top:6px"><button class="btn sm" onclick="DOCF.signers.push({title:'',name:'',email:''});$('#docForm').innerHTML=docFormHtml();icons()"><i data-lucide="user-plus" class="icon"></i>إضافة موقّع</button>
+      <span style="flex:1"></span><button class="btn primary" onclick="docAddGo()"><i data-lucide="send" class="icon"></i>إضافة وإرسال للتوقيع</button></div>`;
+}
+function docPos(i, title) {
+  const g = DOCF.signers[i], p = posLookup(title); g.title = title;
+  if (p.title) { g.name = p.name || ''; g.email = p.email || ''; const n = $(`[data-dn="${i}"]`), e = $(`[data-de="${i}"]`); if (n) n.value = g.name; if (e) e.value = g.email; }
+}
+async function docAddGo() {
+  const f = ($('#dfFile').files || [])[0], title = ($('#dfTitle').value || '').trim();
+  if (!title) return toast('اكتب عنوان المستند');
+  if (!f) return toast('اختر ملف PDF');
+  if (f.type !== 'application/pdf') return toast('المستند المطلوب توقيعه يجب أن يكون PDF');
+  if (f.size > 10 * 1024 * 1024) return toast('الملف أكبر من 10MB');
+  const signers = DOCF.signers.map(g => ({ title: g.title.trim(), name: g.name.trim(), email: g.email.trim() })).filter(g => g.email);
+  if (!signers.length) return toast('حدّد موقّعًا واحدًا على الأقل');
+  if (!confirm('إرسال المستند «' + title + '» للتوقيع إلى ' + signers.length + ' ' + (DOCF.mode === 'parallel' ? '(معًا دون انتظار)' : '(بالترتيب)') + '؟')) return;
+  try {
+    toast('جارٍ رفع المستند…');
+    const r = await call({ action: 'docAdd', id: CUR.d.meta.id, title, note: ($('#dfNote').value || '').trim(), mode: DOCF.mode, signers, name: f.name, mime: f.type, b64: await readB64(f) });
+    DOCF = null; applyServer(r); toast('✔ أُرسل المستند للتوقيع', 6000);
+  } catch (e) { toast(e.message, 8000); }
+}
+async function docCancelGo(docId) {
+  const reason = prompt('سبب إلغاء طلب التوقيع على المستند:'); if (!reason || !reason.trim()) return;
+  try { applyServer(await call({ action: 'docCancel', id: CUR.d.meta.id, docId, reason })); toast('أُلغي طلب التوقيع على المستند'); } catch (e) { toast(e.message, 7000); }
+}
+async function docRejectGo(docId, signerKey) {
+  const reason = prompt('سبب رفض التوقيع على المستند (إلزامي):'); if (!reason || reason.trim().length < 3) return reason == null ? 0 : toast('سبب الرفض إلزامي');
+  try { applyServer(await call({ action: 'docReject', id: CUR.d.meta.id, docId, signerKey, reason })); toast('سُجّل رفضك وأُبلغت إدارة المشتريات'); } catch (e) { toast(e.message, 7000); }
+}
+async function docSignOpen(docId, signerKey) {
+  await loadMySigs(true);
+  if (!SIG.mine.length) { openSigs(); toast('سجّل توقيعك المشفّر أولًا من «توقيعاتي»، ثم عُد ووقّع المستند', 7000); return; }
+  const x = (CUR.d.signDocs || []).find(z => z.id === docId); if (!x) return;
+  SIG.mode = 'doc'; SIG.doc = { docId, signerKey };
+  $('#sgTitle').textContent = 'توقيع مستند';
+  $('#sgInfo').innerHTML = `<b>${esc(x.title)}</b> — <span class="en">${esc(x.name)}</span><br>ضمن طلب الشراء <b class="en">${esc(CUR.d.meta.id)}</b> · بصمة المستند <span class="mono">${esc(String(x.sha).slice(0, 16))}…</span>
+    <div class="toolbar" style="margin-top:6px"><button class="btn sm" onclick="docDownload('${esc(docId)}', false)"><i data-lucide="file" class="icon"></i>فتح المستند قبل التوقيع</button></div>`;
+  $('#sgAgreeTx').textContent = 'أقرّ بأنني اطّلعت على المستند المرفق بصيغته الحالية، وأوافق على توقيعه إلكترونيًا. التوقيع مربوط ببصمة الملف، وأي تعديل عليه يتطلب مستندًا جديدًا وتوقيعًا جديدًا.';
+  $('#sgGoTx').textContent = 'توقيع المستند';
+  $('#sgSel').innerHTML = SIG.mine.map(x => `<option value="${x.id}" ${x.locked ? 'disabled' : ''}>${esc(x.name)}${x.position ? ' — ' + esc(x.position) : ''}${x.locked ? ' (مقفل مؤقتًا)' : ''}</option>`).join('');
+  $('#sgPin').value = ''; $('#sgAgree').checked = false; $('#sgMsg').textContent = ''; $('#sgGo').disabled = false;
+  dlgSign.showModal(); icons(); setTimeout(() => $('#sgPin').focus(), 50);
+}
+/** signed copy = original PDF + a signature certificate page (rendered like the request's certificate) */
+function docCertPage(d, x, imgs) {
+  const mode = x._mode || 'stamp';
+  return `<div class="fpage"><div class="f-h2" style="font-size:14px">شهادة التوقيع الإلكتروني على مستند · <span class="en">Document Signature Certificate</span></div>
+   <table class="f-tbl f-cert"><tr><th style="width:24%">المستند</th><td><b>${esc(x.title)}</b> — <span class="en">${esc(x.name)}</span></td></tr>
+    <tr><th>طلب الشراء</th><td>${esc(d.meta.subject)} — <span class="mono">${esc(d.meta.id)}</span> · الإصدار ${esc(d.meta.version)}</td></tr>
+    <tr><th>بصمة المستند الأصلي SHA-256</th><td class="mono" style="font-size:8.5px">${esc(x.sha)}</td></tr>
+    <tr><th>أضافته</th><td>إدارة المشتريات — <span class="en">${esc(x.by)}</span> · ${esc(fmtDT(x.at))} · طريقة التوقيع: ${x.mode === 'parallel' ? 'متوازية' : 'متسلسلة'}</td></tr>
+    <tr><th>الحالة</th><td><b>${esc(DOC_ST[x.status][1])}</b>${x.completedAt ? ' — ' + esc(fmtDT(x.completedAt)) : ''}</td></tr>${x.note ? `<tr><th>ملاحظة</th><td>${esc(x.note)}</td></tr>` : ''}</table>
+   <table class="f-tbl f-cert"><tr><th>#</th><th>الصفة</th><th>الموقّع</th><th>التوقيع</th><th>التاريخ والوقت</th></tr>
+    ${x.signers.map((g, i) => { const s = g.sig || {}; const pic = mode !== 'stamp' && (g.img || g.imgBlur) ? `<img src="${esc(g.img || g.imgBlur)}" style="max-height:34px;max-width:110px${g.imgBlur ? ';filter:blur(2px)' : ''}" alt="">` : '';
+      return `<tr><td>${i + 1}</td><td><b>${esc(g.title || '')}</b></td><td><b>${esc(s.signerName || g.name || '')}</b>${s.position ? '<br>' + esc(s.position) : ''}<br><span class="en">${esc(s.by || g.email)}</span>${s.onBehalfOf ? '<br>بالنيابة عن <span class="en">' + esc(s.onBehalfOf) + '</span>' : ''}</td>
+      <td style="text-align:center">${g.sig ? pic + '<div style="color:#1f6b40;font-weight:700">✔ موقّع إلكترونيًا</div>' : g.state === 'rejected' ? '<span style="color:#a12d22">✖ مرفوض</span>' : '<span style="color:#9a5b00">⏳ لم يوقّع بعد</span>'}</td>
+      <td style="white-space:nowrap">${g.sig ? esc(fmtDT(s.at)) : ''}</td></tr>`; }).join('')}</table>
+   <p style="font-size:9.5px">وُقّع هذا المستند إلكترونيًا عبر منصة طلبات الشراء (POFlow). تحقّق الخادم من هوية كل موقّع بحسابه الجامعي والرقم السري لتوقيعه المشفّر، والتوقيع مربوط ببصمة الملف الأصلي (SHA-256) المذكورة أعلاه، وكل إجراء مسجّل في سجل التدقيق.${x.status !== 'completed' ? ' <b style="color:#9a5b00">نسخة بالتوقيعات الحالية — لم تكتمل جميع التوقيعات.</b>' : ''}</p>
+   <div class="f-foot"><span>${esc(APP_SHORT())} · <span class="mono">${esc(d.meta.id)} · ${esc(x.id)}</span></span><span>${esc(fmtDT(new Date()))}</span><span class="pn"></span></div></div>`;
+}
+async function docDownload(docId, signed) {
+  try {
+    toast(signed ? 'جارٍ تجهيز النسخة الموقّعة…' : 'جارٍ فتح المستند…');
+    const r = await call({ action: 'docFile', id: CUR.d.meta.id, docId });
+    if (!signed) return saveB64(r.b64, r.name, 'application/pdf', true);
+    await pdfFonts(); await loadPdfLibs(); await loadPdfLib();
+    const x = Object.assign({}, r.doc, { _mode: r.mode });
+    const host = document.createElement('div'); host.className = 'fdoc-host'; document.body.appendChild(host);
+    let url;
+    try {
+      host.innerHTML = docCertPage(CUR.d, x);
+      await Promise.all([...host.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(res => { i.onload = i.onerror = res; })));
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const c = await renderPageCanvas(host.querySelector('.fpage'), (window.PDF_CAIRO_CSS || '') + '\n' + pdfCss());
+      url = c.toDataURL('image/jpeg', 0.92);
+    } finally { host.remove(); }
+    const pdf = await PDFLib.PDFDocument.load(fromB64(r.b64), { ignoreEncryption: true });
+    const jpg = await pdf.embedJpg(fromB64(url.split(',')[1])), pg = pdf.addPage([595.28, 841.89]);
+    pg.drawImage(jpg, { x: 0, y: 0, width: 595.28, height: 841.89 });
+    pdf.setTitle(x.title + ' — signed'); pdf.setSubject('POFlow ' + CUR.d.meta.id + ' · ' + x.id + ' · SHA-256 ' + x.sha);
+    const out = await pdf.saveAsBase64();
+    saveB64(out, x.name.replace(/\.pdf$/i, '') + (x.status === 'completed' ? '-signed' : '-partial') + '.pdf', 'application/pdf', false);
+    toast('✔ ' + (x.status === 'completed' ? 'نُزّلت النسخة الموقّعة' : 'نُزّلت نسخة بالتوقيعات الحالية'));
+  } catch (e) { toast(e.message, 8000); }
 }
 
 /* =====================================================================
@@ -1635,6 +1776,7 @@ async function prepSign(d, base, onCancel) {
   dlgSign.showModal(); icons(); setTimeout(() => $('#sgPin').focus(), 50);
 }
 document.addEventListener('DOMContentLoaded', () => { const g = document.getElementById('dlgSign'); if (g) g.addEventListener('close', () => {
+  if (SIG.mode === 'doc') { SIG.mode = 'step'; return; }
   if (SIG.mode === 'prep') { const c = SIG.prep && SIG.prep.onCancel; SIG.mode = 'step'; toast('حُفظت المسودة — لم يُرسل الطلب لأنه لم يُوقَّع بعد', 5000); if (c) c(); }
 }); });
 async function signStep(key) {
@@ -1657,6 +1799,12 @@ async function signGo() {
     const img = await sigImageFor(id, pin);
     m.textContent = 'جارٍ التوقيع…';
     const blur = await makeBlur(img);
+    if (SIG.mode === 'doc') {
+      const r = await api({ action: 'docSign', id: CUR.d.meta.id, docId: SIG.doc.docId, signerKey: SIG.doc.signerKey, signerId: id, img, blur, tag: await authTag(pin, s.authSalt, s.iter) });
+      if (!r.ok) { m.textContent = r.msg || r.error || 'تعذّر التوقيع'; if (r.locked) loadMySigs(true); return; }
+      SIG.mode = 'step'; dlgSign.close(); LIST_AT = 0; applyServer(r);
+      toast(r.docDone ? '✔ وقّعت المستند — اكتملت جميع توقيعاته' : '✔ وقّعت المستند', 6000); return;
+    }
     if (SIG.mode === 'prep') {
       const r = await api({ action: 'submit', id: SIG.prep.id, signerId: id, img, blur, tag: await authTag(pin, s.authSalt, s.iter), baseUpdatedAt: SIG.prep.base });
       if (!r.ok) { m.textContent = r.msg || r.error || 'تعذّر التوقيع'; if (r.locked) loadMySigs(true); return; }

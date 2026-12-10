@@ -281,6 +281,37 @@ with sync_playwright() as p:
     at.screenshot(path=f'{OUT}/27-stage-attach.png', full_page=False)
     at.context.close()
 
+    print('\nB9 · documents to sign (v3.1)')
+    import subprocess
+    dpdf = '/tmp/doc-to-sign.pdf'
+    if not os.path.exists(dpdf):
+        subprocess.run(['node', '-e', "const {PDFDocument}=require('pdf-lib');(async()=>{const d=await PDFDocument.create();d.addPage([595,842]);require('fs').writeFileSync('/tmp/doc-to-sign.pdf',await d.save())})()"], env=dict(os.environ, NODE_PATH='/tmp/e2e/node_modules'), check=True)
+    dp = page_as(br, PROC, f'po/{po}'); dp.wait_for_selector('#docsCard', timeout=20000)
+    dp.click('#docsCard details.docadd summary'); dp.wait_for_selector('#dfTitle')
+    dp.fill('#dfTitle', 'محضر لجنة فحص العروض'); dp.set_input_files('#dfFile', dpdf); dp.fill('#dfNote', 'يرجى المراجعة والتوقيع')
+    dp.check('input[name=dfMode][value=parallel]')
+    dp.fill('[data-de="0"]', S1); dp.fill('[data-dn="0"]', 'أ. فهد العتيبي')
+    dp.screenshot(path=f'{OUT}/29-doc-add.png', full_page=False)
+    dp.click('#docsCard .btn.primary:has-text("إضافة وإرسال للتوقيع")')
+    dp.wait_for_selector('#docsCard .docit', timeout=30000)
+    ok('محضر لجنة فحص العروض' in dp.inner_text('#docsCard') and 'بانتظار التوقيع' in dp.inner_text('#docsCard'), 'procurement adds a PDF to sign and chooses its signer(s)')
+    dp.context.close()
+    ds = page_as(br, S1, 'sign'); ds._as = S1
+    ok('مستند للتوقيع' in ds.inner_text('#view'), 'the signer sees «مستند للتوقيع» in his signature inbox')
+    ds.goto(f'{BASE}/?as={S1}#po/{po}'); ds.reload(); ds.wait_for_selector('#docsCard .btn.ok', timeout=20000)
+    ds.click('#docsCard .btn.ok'); ds.wait_for_selector('#dlgSign[open]')
+    ok('توقيع مستند' in ds.inner_text('#sgTitle'), 'signing dialog opens in document mode')
+    ds.fill('#sgPin', PIN); ds.check('#sgAgree'); ds.click('#sgGo')
+    ds.wait_for_selector('#docsCard .st-approved', timeout=30000)
+    ok('مكتمل التوقيع' in ds.inner_text('#docsCard'), 'document fully signed')
+    with ds.expect_download(timeout=60000) as dl:
+        ds.click('#docsCard .btn:has-text("تنزيل النسخة الموقّعة")')
+    fn = dl.value.suggested_filename; sp_ = f'{OUT}/{fn}'; dl.value.save_as(sp_)
+    pages = subprocess.run(['node', '-e', f"const {{PDFDocument}}=require('pdf-lib');(async()=>{{const d=await PDFDocument.load(require('fs').readFileSync('{sp_}'));console.log(d.getPageCount())}})()"], env=dict(os.environ, NODE_PATH='/tmp/e2e/node_modules'), capture_output=True, text=True).stdout.strip()
+    ok(fn.endswith('-signed.pdf') and pages == '2', f'signed copy = original page + signature certificate page ({fn}, {pages} pages)')
+    ds.screenshot(path=f'{OUT}/30-doc-signed.png', full_page=False)
+    ds.context.close()
+
     print('\nB6 · Help menu (v2.4)')
     hp = page_as(br, REQ, 'dash'); hp.wait_for_selector('#view h2', timeout=20000)
     hp.click('#btnHelp'); hp.wait_for_selector('#helpMenu:not([hidden]) .hi')

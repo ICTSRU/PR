@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- *  POFlow v3.0 — منصة طلبات الشراء
+ *  POFlow v3.1 — منصة طلبات الشراء
  *  Purchase Request Platform
  *  Built on SRU Secure Access Kit v1.4 — access limited to @sr.edu.sa accounts
  *  E-signature logic = the ICTD Policy Platform model (v3.4), applied to a sequential PO workflow:
@@ -29,7 +29,7 @@
 const APP_NAME       = 'منصة طلبات الشراء';
 const APP_NAME_EN    = 'Purchase Request Platform · POFlow';
 const APP_SHORT      = 'POFlow';
-const APP_VERSION    = '3.0';
+const APP_VERSION    = '3.1';
 const ALLOWED_DOMAIN = 'sr.edu.sa';
 const FAVICON_URL    = 'https://ictsru.github.io/ITOC/assets/itoc-logo.png';
 const TZ             = 'Asia/Riyadh';
@@ -214,6 +214,12 @@ function poApi(req) {
       case 'toSpecs':       return toSpecs_(email, role, req);
       case 'specsSave':     return specsSave_(email, role, req);
       case 'specsRecall':   return specsRecall_(email, role, req);
+      /* v3.1 · documents to sign (added by procurement, with their own signers) */
+      case 'docAdd':        return docAdd_(email, role, req);
+      case 'docSign':       return docSign_(email, role, req);
+      case 'docReject':     return docReject_(email, role, req);
+      case 'docCancel':     return docCancel_(email, role, req);
+      case 'docFile':       return docFile_(email, role, req);
       /* signature register (policy-platform model) */
       case 'sigs':          return { ok: true, items: mySigs_(email), admin: P.admin, all: P.admin ? allSigs_() : [], displayDefault: displayDefault_() };
       case 'sigAdd':        return sigAdd_(email, req);
@@ -257,6 +263,7 @@ function perms_(role) {
 }
 const ACTION_PERM_ = {
   save: 'create', submit: 'create', revise: 'create', upload: 'create', removeAtt: 'create',
+  docAdd: 'procurement', docCancel: 'procurement', docSign: 'sign', docReject: 'sign',
   'return': 'procurement', toSpecs: 'procurement', specsRecall: 'procurement', route: 'procurement', editSteps: 'procurement', setDisplay: 'procurement',
   sign: 'sign', reject: 'sign', unsign: 'sign', sigAdd: 'sign', sigUnlock: 'sign', sigPin: 'sign', sigDelete: 'sign', sigShow: 'sign',
   users: 'admin', userSave: 'admin', accessRequests: 'admin', accessDecide: 'admin', delegations: 'admin', delegationSave: 'admin', settingsSave: 'admin', setDefaultDisplay: 'admin', remindNow: 'admin',
@@ -656,6 +663,7 @@ function canView_(d, email, role) {
   if (d.meta.status === 'draft') return false;
   const pr = principals_(email);
   if (specsParties_(d).some(function (e) { return pr.indexOf(e) > -1; })) return true;
+  if ((d.signDocs || []).some(function (x) { return x.signers.some(function (g) { return pr.indexOf(norm_(g.email)) > -1; }); })) return true;   // v3.1
   return (d.steps || []).some(function (s) { return pr.indexOf(norm_(s.email)) > -1 || (s.sig && norm_(s.sig.by) === email); });
 }
 function specsParties_(d) { return ((d.meta.specs && d.meta.specs.rounds) || []).map(function (r) { return norm_(r.email); }).concat(d.meta.specs ? [norm_(d.meta.specs.email)] : []); }
@@ -677,7 +685,8 @@ function list_(email, role) {
       targetDate: d.meta.targetDate, updatedAt: String(r[PO_HEADERS.indexOf('updatedAt')]),
       specsDue: d.meta.status === 'tech_specs' && d.meta.specs ? d.meta.specs.due || '' : '', hasSpecs: hasSpecs_(d),
       current: cur ? { email: cur.email, name: cur.name || '', title: cur.title || '', since: cur.since || '', phase: cur.phase } : null,
-      mine: (d.meta.status === 'tech_specs' ? (!!cur && pr.indexOf(norm_(cur.email)) > -1) : currents_(d).some(function (c) { return pr.indexOf(norm_(c.email)) > -1; })),
+      docsMine: (d.signDocs || []).filter(function (x) { return x.status === 'open' && x.signers.some(function (g) { return g.state === 'current' && pr.indexOf(norm_(g.email)) > -1; }); }).map(function (x) { return x.title; }),
+      mine: (d.signDocs || []).some(function (x) { return x.status === 'open' && x.signers.some(function (g) { return g.state === 'current' && pr.indexOf(norm_(g.email)) > -1; }); }) || (d.meta.status === 'tech_specs' ? (!!cur && pr.indexOf(norm_(cur.email)) > -1) : currents_(d).some(function (c) { return pr.indexOf(norm_(c.email)) > -1; })),
       signMode: d.meta.signMode || 'sequential', currentAll: currents_(d).map(function (c) { return { email: c.email, name: c.name || '', title: c.title || '' }; }),
       steps: (d.steps || []).map(function (s) { return { email: s.email, name: s.name, title: s.title, state: s.state, phase: s.phase, at: s.sig ? s.sig.at : (s.rejectedAt || ''), since: s.since || '', kind: s.kind || 'sign' }; })
     });
@@ -1196,6 +1205,131 @@ function attachment_(email, role, p) {
   return { ok: true, name: a.name, mime: a.mime, b64: Utilities.base64Encode(b.getBytes()) };
 }
 
+
+/* ===================== v3.1 · Documents to sign =====================
+ * Procurement uploads a PDF to a request and names who must sign it (sequential or parallel).
+ * Each signer signs with his encrypted signature + PIN; the signature binds to the SHA-256 of the
+ * original PDF. The signed copy = the original PDF + a signature certificate page (built in the browser).
+ * These documents are separate from the request's own signature cycle and do not change its hashes. */
+function doc_(d, id) { const x = (d.signDocs || []).filter(function (z) { return z.id === id; })[0]; if (!x) throw new Error('المستند غير موجود'); return x; }
+function docAdvance_(x) {
+  if (x.signers.some(function (g) { return g.state === 'current'; })) return [];
+  const pend = x.signers.filter(function (g) { return g.state === 'pending'; }); if (!pend.length) return [];
+  const act = x.mode === 'parallel' ? pend : [pend[0]], now = new Date().toISOString();
+  act.forEach(function (g) { g.state = 'current'; g.since = now; });
+  return act;
+}
+function docNotify_(d, x, list, type) {
+  list.forEach(function (g) {
+    notify_([g.email].concat(delegatesOf_(g.email)), d, 'doc-sign', type === 'reminder' ? 'تذكير: مستند بانتظار توقيعك' : 'مطلوب توقيعك على مستند — ' + x.title, {
+      intro: 'السلام عليكم،\nأضافت إدارة المشتريات المستند التالي ضمن طلب الشراء، ومطلوب توقيعكم عليه إلكترونيًا. يُرجى فتح الطلب ومراجعة المستند ثم التوقيع أو الرفض مع ذكر السبب.',
+      rows: [['المستند', '<b>' + esc_(x.title) + '</b>'], ['المطلوب منكم', esc_(g.title || 'التوقيع')], ['طريقة التوقيع', x.mode === 'parallel' ? 'متوازية — دون انتظار' : 'متسلسلة — بالترتيب']],
+      box: x.note ? { label: 'ملاحظة إدارة المشتريات', text: x.note, tone: 'brand' } : null });
+    g.notifiedAt = new Date().toISOString();
+  });
+}
+function docAdd_(email, role, p) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const L = load_(p.id), d = L.d;
+    if (['draft', 'cancelled'].indexOf(d.meta.status) > -1) throw new Error('لا يمكن إضافة مستند للتوقيع في هذه الحالة');
+    const title = clean_(p.title, 160); if (!title) throw new Error('اكتب عنوان المستند');
+    if (String(p.mime) !== 'application/pdf') throw new Error('المستند المطلوب توقيعه يجب أن يكون PDF');
+    if (!isB64_(p.b64, Math.ceil(MAX_ATT_BYTES * 4 / 3) + 8)) throw new Error('الملف غير صالح أو أكبر من 10MB');
+    const signers = (p.signers || []).map(function (g, i) {
+      const e = norm_(g.email); if (!isAllowed_(e)) throw new Error('الموقّع ' + (i + 1) + ': بريد جامعي غير صالح');
+      return { key: 'g' + (i + 1), email: e, name: clean_(g.name, 120), title: clean_(g.title, 160), state: 'pending' };
+    });
+    if (!signers.length) throw new Error('حدّد موقّعًا واحدًا على الأقل');
+    if (signers.length > 20) throw new Error('الحد الأقصى 20 موقّعًا');
+    const bytes = Utilities.base64Decode(p.b64), sha = hexDigest_(bytes);
+    const name = clean_(p.name, 160).replace(/[\\/:*?"<>|]/g, '_') || 'document.pdf';
+    const f = DriveApp.getFolderById(attFolder_()).createFile(Utilities.newBlob(bytes, 'application/pdf', d.meta.id + '__sign__' + name));
+    const x = { id: 'D' + Utilities.getUuid().slice(0, 8), fileId: f.getId(), name: name, size: bytes.length, sha: sha, title: title, note: clean_(p.note, 600),
+                mode: p.mode === 'parallel' ? 'parallel' : 'sequential', by: email, at: new Date().toISOString(), stage: d.meta.status, status: 'open', signers: signers };
+    const first = docAdvance_(x);
+    (d.signDocs = d.signDocs || []).push(x);
+    hist_(d, email, 'doc-add', x.title + ' — ' + signers.map(function (g) { return g.name || g.email; }).join(x.mode === 'parallel' ? '، ' : ' ← '));
+    audit_log_(email, { action: 'doc-add', poId: d.meta.id, version: d.meta.version, detail: x.id + ' · ' + name + ' · ' + sha.slice(0, 16) + ' · ' + x.mode });
+    docNotify_(d, x, first, 'request');
+    const at = persist_(d, email, {});
+    return { ok: true, data: d, updatedAt: at, docId: x.id };
+  } finally { lock.releaseLock(); }
+}
+function docSign_(email, role, p) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const L = load_(p.id), d = L.d, x = doc_(d, p.docId);
+    if (x.status !== 'open') throw new Error('المستند ليس بانتظار التوقيع');
+    const g = x.signers.filter(function (z) { return z.key === p.signerKey; })[0]; if (!g) throw new Error('خطوة التوقيع غير موجودة');
+    if (g.state !== 'current') throw new Error(g.state === 'signed' ? 'وقّعت هذا المستند مسبقًا' : 'ليس دورك في التوقيع على هذا المستند');
+    const who = actorFor_(email, g); if (!who.ok) throw new Error('هذا التوقيع مخصّص لـ ' + g.email);
+    const sg = mySigRow_(email, p.signerId), img = sigImg_(p.img), blur = sigImg_(p.blur), v = verifySig_(sg, p.tag);
+    audit_log_(email, { action: 'doc-sign', poId: d.meta.id, version: d.meta.version, step: x.id + ':' + g.key, detail: sg.name + ' · ' + x.sha.slice(0, 16), result: v.ok ? 'success' : (v.locked ? 'locked' : 'failed') });
+    if (!v.ok) return v;
+    g.sig = { signerId: sg.id, signerName: String(sg.name || ''), position: String(sg.position || ''), by: email, onBehalfOf: who.onBehalf, at: new Date().toISOString(), docHash: x.sha };
+    g.state = 'signed';
+    if (img) vaultPut_(d.meta.id, 'doc', x.id + '-' + g.key, sg.id, img, blur);
+    hist_(d, email, 'doc-sign', x.title + ' — ' + sg.name + (who.onBehalf ? ' (بالنيابة عن ' + who.onBehalf + ')' : ''));
+    const nx = docAdvance_(x);
+    let done = false;
+    if (!x.signers.some(function (z) { return z.state !== 'signed'; })) { x.status = 'completed'; x.completedAt = new Date().toISOString(); done = true; hist_(d, 'system', 'doc-done', 'اكتمل توقيع المستند: ' + x.title); }
+    docNotify_(d, x, nx, 'request');
+    const at = persist_(d, email, {});
+    if (done) notify_([x.by].concat(procEmails_()), d, 'doc-done', 'اكتمل توقيع المستند — ' + x.title, { intro: 'اكتملت جميع التوقيعات المطلوبة على المستند التالي، ويمكن تنزيل النسخة الموقّعة (المستند + شهادة التوقيع) من صفحة الطلب.', rows: [['المستند', '<b>' + esc_(x.title) + '</b>'], ['الموقّعون', String(x.signers.length)]] });
+    return { ok: true, data: d, updatedAt: at, docDone: done };
+  } finally { lock.releaseLock(); }
+}
+function docReject_(email, role, p) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const L = load_(p.id), d = L.d, x = doc_(d, p.docId);
+    if (x.status !== 'open') throw new Error('المستند ليس بانتظار التوقيع');
+    const g = x.signers.filter(function (z) { return z.key === p.signerKey; })[0];
+    if (!g || g.state !== 'current') throw new Error('ليس دورك في التوقيع على هذا المستند');
+    const who = actorFor_(email, g); if (!who.ok) throw new Error('هذا التوقيع مخصّص لـ ' + g.email);
+    const reason = clean_(p.reason, 1500); if (reason.length < 3) throw new Error('سبب الرفض إلزامي');
+    g.state = 'rejected'; g.reason = reason; g.rejectedAt = new Date().toISOString(); g.rejectedBy = email;
+    x.signers.forEach(function (z) { if (z.state === 'current') { z.state = 'pending'; delete z.since; } });
+    x.status = 'rejected';
+    hist_(d, email, 'doc-reject', x.title + ' — ' + reason);
+    audit_log_(email, { action: 'doc-reject', poId: d.meta.id, version: d.meta.version, step: x.id + ':' + g.key, detail: reason });
+    const at = persist_(d, email, {});
+    notify_([x.by].concat(procEmails_()), d, 'doc-rejected', 'رُفض التوقيع على المستند — ' + x.title, { intro: 'رفض أحد الموقّعين التوقيع على المستند التالي، وتوقفت توقيعاته.', box: { label: 'سبب الرفض', text: reason }, rows: [['رفضه', esc_(g.name || email) + ' — ' + esc_(g.title || '')]] });
+    return { ok: true, data: d, updatedAt: at };
+  } finally { lock.releaseLock(); }
+}
+function docCancel_(email, role, p) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const L = load_(p.id), d = L.d, x = doc_(d, p.docId);
+    if (x.status !== 'open') throw new Error('لا يمكن إلغاء مستند مكتمل أو مرفوض');
+    const reason = clean_(p.reason, 600); if (!reason) throw new Error('سبب الإلغاء مطلوب');
+    const waiting = x.signers.filter(function (z) { return z.state === 'current'; }).map(function (z) { return z.email; });
+    x.signers.forEach(function (z) { if (z.state === 'current') { z.state = 'pending'; delete z.since; } });
+    x.status = 'cancelled'; x.cancelReason = reason; x.cancelledAt = new Date().toISOString();
+    hist_(d, email, 'doc-cancel', x.title + ' — ' + reason);
+    audit_log_(email, { action: 'doc-cancel', poId: d.meta.id, version: d.meta.version, step: x.id, detail: reason });
+    const at = persist_(d, email, {});
+    notify_(waiting, d, 'doc-cancelled', 'أُلغي طلب التوقيع على المستند — ' + x.title, { intro: 'ألغت إدارة المشتريات طلب التوقيع على المستند التالي، ولم يعد مطلوبًا منكم توقيعه.', box: { label: 'السبب', text: reason, tone: 'grey' } });
+    return { ok: true, data: d, updatedAt: at };
+  } finally { lock.releaseLock(); }
+}
+/** Original PDF + signer details (and images per the request's display mode) for the signed copy. */
+function docFile_(email, role, p) {
+  const L = load_(p.id); if (!canView_(L.d, email, role)) return { ok: false, error: 'forbidden' };
+  const d = L.d, x = doc_(d, p.docId), mode = modeOf_(d);
+  const b = DriveApp.getFileById(x.fileId).getBlob(), bytes = b.getBytes();
+  if (hexDigest_(bytes) !== x.sha) throw new Error('بصمة الملف لا تطابق المستند الأصلي');
+  const signers = x.signers.map(function (g) {
+    const o = { key: g.key, email: g.email, name: g.name, title: g.title, state: g.state, reason: g.reason || '', sig: g.sig || null };
+    if (g.sig) { const v = vaultGet_(d.meta.id, 'doc', x.id + '-' + g.key); if (v) { if (mode === 'image') o.img = v.img; else if (mode === 'blur' && v.blur) o.imgBlur = v.blur; } }
+    return o;
+  });
+  audit_log_(email, { action: 'doc-open', poId: d.meta.id, version: d.meta.version, step: x.id, detail: x.name });
+  return { ok: true, b64: Utilities.base64Encode(bytes), name: x.name, mode: mode, doc: Object.assign({}, x, { signers: signers }) };
+}
+
 /* =============================== Notifications =============================== */
 
 function procEmails_() {
@@ -1387,6 +1521,12 @@ function remindPending() {
   let sent = 0;
   for (let i = 0; i < n; i++) {
     const row = i + 2, d = readJson_(sh, row, PO_HEADERS.length + 1);
+    if (d && (d.signDocs || []).some(function (x) { return x.status === 'open'; })) {   // v3.1 — documents to sign
+      let dc = false;
+      d.signDocs.forEach(function (x) { if (x.status !== 'open') return; x.signers.forEach(function (g) {
+        if (g.state === 'current' && now - (Date.parse(g.notifiedAt || g.since || '') || now) >= H * 36e5) { docNotify_(d, x, [g], 'reminder'); sent++; dc = true; } }); });
+      if (dc) sh.getRange(row, PO_HEADERS.length + 1, 1, JSON_COLS).setValues([chunk_(JSON.stringify(d))]);
+    }
     if (!d || ['req_sign', 'signing', 'tech_specs'].indexOf(d.meta.status) === -1) continue;
     if (d.meta.status === 'tech_specs') {   // v1.9 — technical-specs stage: reminder + escalation
       const sp = d.meta.specs; if (!sp) continue;
