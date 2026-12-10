@@ -7,33 +7,14 @@
  */
 'use strict';
 const path = require('path'), assert = require('assert');
-const { webcrypto } = require('crypto');
 const { makeEnv } = require('./gas-mock');
-const subtle = webcrypto.subtle, te = new TextEncoder();
-
-/* same envelope as the browser (Index.html · sealSignature / authTag) */
-const ITER = 310000;
-const b64 = u => Buffer.from(u).toString('base64');
-const fromB64 = s => new Uint8Array(Buffer.from(s, 'base64'));
-const rand = n => webcrypto.getRandomValues(new Uint8Array(n));
-async function pinBase(pin) { return subtle.importKey('raw', te.encode(pin), 'PBKDF2', false, ['deriveKey', 'deriveBits']); }
-async function authTag(pin, saltB64, iter) { return b64(new Uint8Array(await subtle.deriveBits({ name: 'PBKDF2', salt: fromB64(saltB64), iterations: iter, hash: 'SHA-256' }, await pinBase(pin), 256))); }
-async function seal(dataUrl, pin) {
-  const salt = rand(16), iv = rand(12), aSalt = b64(rand(16));
-  const key = await subtle.deriveKey({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, await pinBase(pin), { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
-  const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(dataUrl)));
-  return { enc: { salt: b64(salt), iv: b64(iv), ct: b64(ct), iter: ITER }, auth: { salt: aSalt, tag: await authTag(pin, aSalt, ITER) } };
-}
-async function open(enc, pin) {
-  const key = await subtle.deriveKey({ name: 'PBKDF2', salt: fromB64(enc.salt), iterations: enc.iter, hash: 'SHA-256' }, await pinBase(pin), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-  return new TextDecoder().decode(await subtle.decrypt({ name: 'AES-GCM', iv: fromB64(enc.iv) }, key, fromB64(enc.ct)));
-}
+const { authTag, seal, open } = require('./sigkit');
 const IMG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const PDF = Buffer.from('%PDF-1.4\n% POFlow test document\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF').toString('base64');
 
 const OWNER = 'm.elmahdy@sr.edu.sa', REQ = 'requester@sr.edu.sa', MGR = 'it.manager@sr.edu.sa', PROC = 'procurement@sr.edu.sa';
 const S1 = 'warehouse.mgr@sr.edu.sa', S2 = 'proc.manager@sr.edu.sa', S3 = 'ceo.shared@sr.edu.sa', INF = 'company.mgr@sr.edu.sa', AUD = 'auditor@sr.edu.sa', DLG = 'deputy@sr.edu.sa';
-const PIN = { [MGR]: 'Mgr2026pin', [S1]: 'Sig1pass99', [S2]: 'Sig2pass99', [S3]: 'Sig3pass99', [DLG]: 'Dep2026pin' };
+const PIN = { [REQ]: 'Req2026pin', [MGR]: 'Mgr2026pin', [S1]: 'Sig1pass99', [S2]: 'Sig2pass99', [S3]: 'Sig3pass99', [DLG]: 'Dep2026pin' };
 
 let passed = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); passed++; console.log('  ✔ ' + msg); };
@@ -56,6 +37,15 @@ async function sign(env, email, id, pinOverride) {
   if (!un.ok) return un;
   const img = await open(un.enc, pin);           // decrypted in "the browser"
   return env.call(email, { action: 'sign', id, step: step.key, signerId: s.id, img, blur: '', tag: await authTag(pin, s.authSalt, s.iter), baseUpdatedAt: g.updatedAt });
+}
+/** v2.3: the preparer signs when submitting (same envelope as the browser). */
+async function submit(env, email, id) {
+  let sigs = env.call(email, { action: 'sigs' }).items;
+  if (!sigs.length) { await registerSig(env, email, 'أ. معد الطلب', 'منسق المشتريات بالإدارة'); sigs = env.call(email, { action: 'sigs' }).items; }
+  const s = sigs[0], pin = PIN[email], g = env.call(email, { action: 'get', id });
+  const un = env.call(email, { action: 'sigUnlock', id: s.id, tag: await authTag(pin, s.authSalt, s.iter), purpose: 'sign' });
+  const img = un.ok ? await open(un.enc, pin) : '';
+  return env.call(email, { action: 'submit', id, signerId: s.id, img, blur: '', tag: await authTag(pin, s.authSalt, s.iter), baseUpdatedAt: g.updatedAt });
 }
 function mailsTo(env, email, poId) { return env.state.mails.filter(m => String(m.to).split(',').includes(email) && (!poId || m.html.includes(poId))); }
 
@@ -102,7 +92,11 @@ const chain3 = [
     { desc: 'كابلات ألياف ضوئية', unit: 'لفة', qty: 20, price: 1250 }]);
   let g = env.call(REQ, { action: 'get', id: A });
   ok(g.totals.cons === 120000, 'consumables total = 120,000 SAR (DoA band 100k–500k)');
-  ok(env.call(REQ, { action: 'submit', id: A, baseUpdatedAt: g.updatedAt }).ok, 'requester submits for the department manager signature');
+  let sb = env.call(REQ, { action: 'submit', id: A, baseUpdatedAt: g.updatedAt });
+  ok(!sb.ok, 'submitting without the preparer signature is refused');
+  sb = await submit(env, REQ, A);
+  ok(sb.ok && sb.data.steps[0].phase === 'preparer' && sb.data.steps[0].state === 'signed' && sb.data.steps[1].state === 'current', 'preparer signs (PIN) and the request goes to the department manager (v2.3)');
+  ok(sb.data.steps[0].sig.scope === 'content' && sb.data.steps[0].sig.docHash === sb.docHash, 'preparer signature is bound to the request content hash');
   ok(mailsTo(env, MGR, A).length === 1, 'manager receives the signature request e-mail');
   let r = await sign(env, MGR, A, 'WrongPin123');
   ok(!r.ok && /غير صحيح/.test(r.msg), 'wrong PIN rejected and counted (' + r.msg + ')');
@@ -139,7 +133,7 @@ const chain3 = [
   ok(env.rows('Signed').length === 1, 'archive row written (Signed)');
   ok(env.call(PROC, { action: 'finalize', id: A, pdf: PDF }).already, 'finalisation is idempotent');
   let v = env.call(AUD, { action: 'verify', id: vt.id });
-  ok(v.found && v.valid && v.signers.length === 4, 'verification by code: valid, 4 signatures match');
+  ok(v.found && v.valid && v.signers.length === 5 && v.signers[0].title === 'معد الطلب', 'verification by code: valid, 5 signatures match (preparer + manager + 3 signers)');
   const pdfHash = require('crypto').createHash('sha256').update(Buffer.from(PDF, 'base64')).digest('hex');
   v = env.call(AUD, { action: 'verifyHash', hash: pdfHash });
   ok(v.found && v.valid, 'verification by PDF fingerprint: match');
@@ -152,7 +146,7 @@ const chain3 = [
   console.log('\nB · rejection at signer 2');
   const B = newPO(env, 'توريد أثاث مكتبي', [{ desc: 'مكاتب إدارية', unit: 'قطعة', qty: 30, price: 4000 }]);
   g = env.call(REQ, { action: 'get', id: B });
-  env.call(REQ, { action: 'submit', id: B, baseUpdatedAt: g.updatedAt });
+  await submit(env, REQ, B);
   await sign(env, MGR, B);
   g = env.call(PROC, { action: 'get', id: B });
   env.call(PROC, { action: 'route', id: B, serial: 'SRN/18/11/2026-002', procNote: '', targetDate: '2026-11-26', steps: chain3, start: true, baseUpdatedAt: g.updatedAt });
@@ -178,7 +172,7 @@ const chain3 = [
   console.log('\nC · return for completion, delegation, reminders, audit');
   const C = newPO(env, 'شراء أصول — خوادم', [], [{ desc: 'خادم تخزين', unit: 'جهاز', qty: 1, price: 45000 }]);
   g = env.call(REQ, { action: 'get', id: C });
-  env.call(REQ, { action: 'submit', id: C, baseUpdatedAt: g.updatedAt });
+  await submit(env, REQ, C);
   await sign(env, MGR, C);
   r = env.call(PROC, { action: 'return', id: C, note: 'يرجى إرفاق عرض السعر الرسمي' });
   ok(r.ok && r.data.meta.status === 'returned' && r.data.meta.version === '1.1' && !r.data.steps[0].sig, 'procurement returns the request: new version, signatures cleared');
@@ -186,7 +180,7 @@ const chain3 = [
   r = env.call(REQ, { action: 'upload', id: C, name: 'عرض-سعر.pdf', mime: 'application/pdf', b64: PDF, kind: 'quotation' });
   ok(r.ok && r.data.attachments.length === 1 && r.data.attachments[0].sha.length === 64, 'attachment stored in Drive with SHA-256');
   g = env.call(REQ, { action: 'get', id: C });
-  env.call(REQ, { action: 'submit', id: C, baseUpdatedAt: g.updatedAt });
+  await submit(env, REQ, C);
   await sign(env, MGR, C);
   ok(env.call(OWNER, { action: 'delegationSave', fromEmail: S1, toEmail: DLG, start: '2026-01-01', end: '2030-12-31', reason: 'إجازة' }).ok, 'admin records a dated delegation S1 → deputy');
   g = env.call(PROC, { action: 'get', id: C });
@@ -195,10 +189,10 @@ const chain3 = [
   ok(r.ok && r.data.steps.find(s => s.phase === 'chain').sig.onBehalfOf === S1, 'deputy signs on behalf of S1 (recorded as «بالنيابة عن»)');
   const D = newPO(env, 'مستلزمات مكتبية', [{ desc: 'ورق طباعة', unit: 'كرتون', qty: 50, price: 120 }]);
   g = env.call(REQ, { action: 'get', id: D });
-  env.call(REQ, { action: 'submit', id: D, baseUpdatedAt: g.updatedAt });
+  await submit(env, REQ, D);
   // age the current step by 2 days
   const row = env.sheet('POs').rows.findIndex(x => x[0] === D);
-  const d = JSON.parse(env.sheet('POs').rows[row].slice(23).join('')); d.steps[0].since = d.steps[0].notifiedAt = new Date(Date.now() - 5 * 864e5).toISOString();
+  const d = JSON.parse(env.sheet('POs').rows[row].slice(23).join('')); const cs = d.steps.find(x => x.state === 'current'); cs.since = cs.notifiedAt = new Date(Date.now() - 5 * 864e5).toISOString();
   const js = JSON.stringify(d); for (let i = 0; i < 6; i++) env.sheet('POs').rows[row][23 + i] = js.slice(i * 45000, (i + 1) * 45000);
   env.call(OWNER, { action: 'settingsSave', settings: { ESCALATE_EMAIL: 'cio@sr.edu.sa' } });
   const sent = env.remind();
@@ -211,7 +205,7 @@ const chain3 = [
   const TECH = 'it.specs@sr.edu.sa';
   ok(env.call(PROC, { action: 'toSpecs', id: 'x', email: TECH }).ok === false, 'referral requires an existing PO in review');
   const E = newPO(env, 'توريد أجهزة حاسب محمولة', [{ desc: 'حاسب محمول للموظفين', unit: 'جهاز', qty: 10, price: 4200 }, { desc: 'حقيبة حاسب', unit: 'قطعة', qty: 10, price: 150 }]);
-  g = env.call(REQ, { action: 'get', id: E }); env.call(REQ, { action: 'submit', id: E, baseUpdatedAt: g.updatedAt }); await sign(env, MGR, E);
+  g = env.call(REQ, { action: 'get', id: E }); await submit(env, REQ, E); await sign(env, MGR, E);
   const ch0 = env.call(PROC, { action: 'get', id: E }).data.meta.contentHash;
   ok(/غير مضاف/.test(env.call(PROC, { action: 'toSpecs', id: E, email: TECH }).error), 'the technical party must be a platform user');
   env.call(OWNER, { action: 'userSave', email: TECH, name: 'إدارة تقنية المعلومات', role: 'editor' });
@@ -235,5 +229,18 @@ const chain3 = [
   const vtE = env.call(S2, { action: 'vtoken', id: E }); env.call(S2, { action: 'finalize', id: E, pdf: PDF });
   v = env.call(AUD, { action: 'verify', id: vtE.id });
   ok(v.valid, 'verification valid for a PO with technical specs');
+  console.log('\nG · preparer signature (v2.3)');
+  const F = newPO(env, 'طلب لاختبار توقيع المعد', [{ desc: 'حبر طابعة', unit: 'علبة', qty: 4, price: 150 }]);
+  let f = await submit(env, REQ, F);
+  ok(f.ok && f.data.meta.status === 'req_sign' && mailsTo(env, MGR, F).length === 1, 'preparer signs → manager notified');
+  ok(!(await sign(env, REQ, F)).ok, 'the preparer cannot sign the manager step');
+  const sp = env.call(REQ, { action: 'sigs' }).items[0];
+  f = env.call(REQ, { action: 'unsign', id: F, step: 'prep-1', tag: await authTag(PIN[REQ], sp.authSalt, sp.iter) });
+  ok(f.ok && f.data.meta.status === 'draft' && !f.data.steps.some(x => x.phase === 'preparer'), 'preparer withdraws (PIN) before the manager acts → back to draft');
+  f = await submit(env, REQ, F); const mg = await sign(env, MGR, F);
+  ok(mg.ok && mg.data.meta.status === 'proc_review', 'resubmitted with a new preparer signature → manager signs → procurement');
+  f = env.call(REQ, { action: 'unsign', id: F, step: 'prep-1', tag: await authTag(PIN[REQ], sp.authSalt, sp.iter) });
+  ok(!f.ok, 'preparer cannot withdraw after the manager has signed');
+
   console.log('\n' + passed + ' checks passed ✔');
 })().catch(e => { console.error('\n✘ FAILED: ' + e.message); process.exit(1); });

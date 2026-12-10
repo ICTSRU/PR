@@ -6,6 +6,7 @@
 'use strict';
 const http = require('http'), path = require('path'), url = require('url');
 const { makeEnv } = require('./gas-mock');
+const kit = require('./sigkit');
 const env = makeEnv({ dir: path.join(__dirname, '..', 'apps-script') });
 const port = Number(process.argv[2]) || 8787;
 const SHIM = as => `<script>window.__AS=${JSON.stringify(as)};
@@ -26,6 +27,16 @@ http.createServer((req, res) => {
   if (u.pathname === '/__env') {          // test hook: direct server calls and state
     let b = ''; req.on('data', c => b += c); req.on('end', () => {
       const q = JSON.parse(b || '{}'); let out;
+      if (q.submitSigned) {   // v2.3: submit as the preparer with a real signature envelope (registers one if missing)
+        (async () => {
+          const pin = q.pin || 'Prep2026pin', IMG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+          let sigs = env.call(q.as, { action: 'sigs' }).items;
+          if (!sigs.length) { env.call(q.as, Object.assign({ action: 'sigAdd', name: 'أ. معد الطلب', position: 'منسق الإدارة', org: 'جامعة سليمان الراجحي' }, await kit.seal(IMG, pin))); sigs = env.call(q.as, { action: 'sigs' }).items; }
+          const s = sigs[0], g = env.call(q.as, { action: 'get', id: q.submitSigned });
+          return env.call(q.as, { action: 'submit', id: q.submitSigned, signerId: s.id, img: IMG, blur: '', tag: await kit.authTag(pin, s.authSalt, s.iter), baseUpdatedAt: g.updatedAt });
+        })().then(o => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); }, e => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ __error: e.message })); });
+        return;
+      }
       if (q.call) out = env.call(q.as, q.call);
       else if (q.rows) out = env.rows(q.rows);
       else if (q.mails) out = env.state.mails.map(m => ({ to: m.to, subject: m.subject, attachments: m.attachments }));

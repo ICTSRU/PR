@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- *  POFlow v2.2 — منصة أوامر الشراء
+ *  POFlow v2.3 — منصة أوامر الشراء
  *  Purchase Order Platform
  *  Built on SRU Secure Access Kit v1.4 — access limited to @sr.edu.sa accounts
  *  E-signature logic = the ICTD Policy Platform model (v3.4), applied to a sequential PO workflow:
@@ -29,7 +29,7 @@
 const APP_NAME       = 'منصة أوامر الشراء';
 const APP_NAME_EN    = 'Purchase Order Platform · POFlow';
 const APP_SHORT      = 'POFlow';
-const APP_VERSION    = '2.2';
+const APP_VERSION    = '2.3';
 const ALLOWED_DOMAIN = 'sr.edu.sa';
 const FAVICON_URL    = 'https://ictsru.github.io/ITOC/assets/itoc-logo.png';
 const TZ             = 'Asia/Riyadh';
@@ -740,6 +740,10 @@ function reqStep_(d, email, name) {
   const slots = []; if ((d.consumables || []).length) slots.push('cons.R'); if ((d.assets || []).length) slots.push('asset.R');
   return { key: 'req-1', phase: 'requester', kind: 'sign', email: email, name: name || '', title: 'المدير المعني — مدير إدارة الجهة الطالبة', raci: 'R', slots: slots.length ? slots : ['cons.R'], state: 'pending' };
 }
+/** v2.3: the preparer (معد الطلب) signs the request before it goes to the department manager. */
+function prepStep_(email, name) {
+  return { key: 'prep-1', phase: 'preparer', kind: 'sign', email: email, name: name || '', title: 'معد الطلب', raci: 'P', slots: ['prep'], state: 'pending' };
+}
 function submit_(email, role, p) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -748,14 +752,28 @@ function submit_(email, role, p) {
     if (['draft', 'returned'].indexOf(d.meta.status) === -1) throw new Error('الطلب ليس مسودة');
     const errs = validate_(d); if (errs.length) return { ok: false, error: errs.join(' · ') };
     if (p.baseUpdatedAt !== undefined && p.baseUpdatedAt !== L.updatedAt) return { ok: false, conflict: true, error: 'عُدّل الطلب بعد فتحه — أعد تحميله' };
-    d.steps = [reqStep_(d, d.steps[0].email, d.steps[0].name)];
-    d.steps[0].state = 'current'; d.steps[0].since = new Date().toISOString();
+    if (!p.signerId || !p.tag) throw new Error('وقّع الطلب بصفتك معدّه أولًا (التوقيع والرقم السري)');
+    const mgrStep = d.steps.filter(function (s) { return s.phase === 'requester'; })[0];
+    // preparer signature (same verification as every other step: own signature + PIN tag + content hash)
+    const sg = mySigRow_(email, p.signerId), img = sigImg_(p.img), blur = sigImg_(p.blur);
+    const v = verifySig_(sg, p.tag), h = contentHash_(d);
+    audit_log_(email, { action: 'prep-sign', poId: d.meta.id, version: d.meta.version, step: 'prep-1', detail: sg.name + ' · ' + h.slice(0, 16), result: v.ok ? 'success' : (v.locked ? 'locked' : 'failed') });
+    if (!v.ok) return v;
+    const prep = prepStep_(email, String(sg.name || ''));
+    prep.sig = { signerId: sg.id, signerName: String(sg.name || ''), position: String(sg.position || ''), by: email, onBehalfOf: '', at: new Date().toISOString(), docHash: h, scope: 'content' };
+    prep.state = 'signed';
+    d.steps = [prep, reqStep_(d, mgrStep.email, mgrStep.name)];
+    d.steps[1].state = 'current'; d.steps[1].since = new Date().toISOString();
     d.meta.status = 'req_sign';
-    hist_(d, email, 'submit', 'أُرسل لتوقيع ' + d.steps[0].email);
+    if (!d.meta.sigDisplay) d.meta.sigDisplay = displayDefault_();
+    if (img) vaultPut_(d.meta.id, d.meta.version, prep.key, sg.id, img, blur);
+    hist_(d, email, 'prep-sign', 'معد الطلب — ' + sg.name);
+    hist_(d, email, 'submit', 'أُرسل لتوقيع ' + d.steps[1].email);
+    project_(d);
     const at = persist_(d, email, { snapshot: true, reason: 'submitted' });
-    audit_log_(email, { action: 'submit', poId: d.meta.id, version: d.meta.version, detail: 'to ' + d.steps[0].email });
-    notifyStep_(d, d.steps[0], 'request');
-    return { ok: true, data: d, updatedAt: at };
+    audit_log_(email, { action: 'submit', poId: d.meta.id, version: d.meta.version, detail: 'to ' + d.steps[1].email });
+    notifyStep_(d, d.steps[1], 'request');
+    return { ok: true, data: d, updatedAt: at, docHash: h };
   } finally { lock.releaseLock(); }
 }
 function validate_(d) {
@@ -764,7 +782,8 @@ function validate_(d) {
   if (!m.subject) e.push('أدخل موضوع الطلب');
   if (!(d.consumables.length || d.assets.length)) e.push('أضف صنفًا واحدًا على الأقل');
   d.consumables.concat(d.assets).forEach(function (r, i) { if (!r.desc || !(r.qty > 0)) e.push('الصنف ' + (i + 1) + ': البيان والكمية مطلوبان'); });
-  if (!d.steps.length || !isAllowed_(d.steps[0].email)) e.push('أدخل البريد الجامعي لمدير إدارة الجهة الطالبة (الموقّع الأول)');
+  const mg = (d.steps || []).filter(function (s) { return s.phase === 'requester'; })[0];
+  if (!mg || !isAllowed_(mg.email)) e.push('أدخل البريد الجامعي لمدير إدارة الجهة الطالبة (الموقّع الأول)');
   return e;
 }
 function cancel_(email, role, p) {
@@ -828,7 +847,7 @@ function route_(email, role, p) {
     d.meta.serial = serial; d.meta.procNote = clean_(p.procNote, 2000);
     d.meta.targetDate = /^\d{4}-\d{2}-\d{2}$/.test(String(p.targetDate || '')) ? String(p.targetDate) : '';
     const chain = cleanSteps_(d, p.steps);
-    d.steps = d.steps.filter(function (s) { return s.phase === 'requester'; }).concat(chain);
+    d.steps = d.steps.filter(function (s) { return s.phase === 'preparer' || s.phase === 'requester'; }).concat(chain);
     d.meta.fullHash = fullHash_(d);
     hist_(d, email, 'route', chain.map(function (s) { return (s.kind === 'inform' ? '(يعلم) ' : '') + (s.name || s.email); }).join(' ← '));
     audit_log_(email, { action: 'route', poId: d.meta.id, version: d.meta.version, detail: chain.length + ' steps' });
@@ -851,7 +870,7 @@ function editSteps_(email, role, p) {
     const L = load_(p.id), d = L.d;
     if (d.meta.status !== 'signing') throw new Error('تعديل المسار بعد البدء متاح أثناء دورة التوقيعات فقط');
     const reason = clean_(p.reason, 500); if (!reason) throw new Error('سبب تعديل المسار مطلوب');
-    const done = d.steps.filter(function (s) { return s.phase === 'requester' || s.state === 'signed' || s.state === 'current'; });
+    const done = d.steps.filter(function (s) { return s.phase === 'preparer' || s.phase === 'requester' || s.state === 'signed' || s.state === 'current'; });
     const rest = cleanSteps_({ consumables: [], assets: [] }, p.steps);
     const before = d.steps.map(function (s) { return s.email; }).join(',');
     d.steps = done.concat(rest);
@@ -887,7 +906,7 @@ function fullHash_(d) {
   return sha_(canon_(o));
 }
 function hasSpecs_(d) { return (d.consumables || []).concat(d.assets || []).some(function (r) { return r.spec; }) || !!(d.meta.specs && d.meta.specs.general); }
-function stepHash_(d, s) { return s.phase === 'requester' ? contentHash_(d) : fullHash_(d); }
+function stepHash_(d, s) { return s.phase === 'requester' || s.phase === 'preparer' ? contentHash_(d) : fullHash_(d); }
 
 
 /* ======================= Technical specifications (v1.9) =======================
@@ -986,6 +1005,7 @@ function signStep_(email, role, p) {
     if (['req_sign', 'signing'].indexOf(d.meta.status) === -1) throw new Error('الطلب ليس في مرحلة توقيع (' + STATUS_AR[d.meta.status] + ')');
     const s = (d.steps || []).filter(function (x) { return x.key === p.step; })[0];
     if (!s) throw new Error('خطوة التوقيع غير موجودة');
+    if (s.phase === 'preparer') throw new Error('يوقّع معد الطلب عند إرساله');
     if (s.state !== 'current') throw new Error(s.state === 'signed' ? 'هذه الخطوة موقّعة مسبقًا' : 'ليس دور هذه الخطوة في التسلسل');
     const who = actorFor_(email, s);
     if (!who.ok) throw new Error('هذه الخطوة مخصّصة لتوقيع ' + s.email);
@@ -1049,14 +1069,22 @@ function unsignStep_(email, role, p) {
     if (norm_(s.sig.by) !== email) throw new Error('يزيل التوقيع صاحبه فقط');
     if (isFinal_(d.meta.id, d.meta.version)) throw new Error('صدرت النسخة النهائية — لا يمكن إزالة التوقيع');
     const later = d.steps.slice(i + 1).filter(function (x) { return x.kind === 'sign'; });
-    if (later.some(function (x) { return x.state === 'signed' || x.state === 'rejected'; }) || (s.phase === 'requester' && d.meta.status !== 'proc_review'))
+    if (later.some(function (x) { return x.state === 'signed' || x.state === 'rejected'; }) || (s.phase === 'requester' && d.meta.status !== 'proc_review') || (s.phase === 'preparer' && d.meta.status !== 'req_sign'))
       throw new Error('لا يمكن الإزالة بعد أن اتخذت الخطوة التالية إجراءً');
     const sg = mySigRow_(email, s.sig.signerId), v = verifySig_(sg, p.tag);
     audit_log_(email, { action: 'unsign', poId: d.meta.id, version: d.meta.version, step: s.key, result: v.ok ? 'success' : 'failed' });
     if (!v.ok) return v;
     later.forEach(function (x) { if (x.state === 'current') { x.state = 'pending'; delete x.since; } });
-    delete s.sig; s.state = 'current'; s.since = new Date().toISOString();
     try { vaultDel_(d.meta.id, d.meta.version, s.key); } catch (e) {}
+    if (s.phase === 'preparer') {        // withdraw the submission: back to draft, the manager's request is cancelled
+      d.steps = d.steps.filter(function (x) { return x.phase !== 'preparer'; });
+      d.meta.status = 'draft';
+      hist_(d, email, 'unsign', 'سحب توقيع معد الطلب — عاد الطلب مسودة');
+      const at0 = persist_(d, email, {});
+      notify_([later.length ? later[0].email : ''].filter(String), d, 'withdrawn', 'سُحب طلب التوقيع على أمر الشراء', { intro: 'سحب معد الطلب توقيعه وأعاد الطلب إلى المسودة للتعديل، ولم يعد مطلوبًا منكم التوقيع عليه حاليًا.' });
+      return { ok: true, data: d, updatedAt: at0 };
+    }
+    delete s.sig; s.state = 'current'; s.since = new Date().toISOString();
     d.meta.status = s.phase === 'requester' ? 'req_sign' : 'signing'; d.meta.approvedAt = '';
     hist_(d, email, 'unsign', s.title || '');
     const at = persist_(d, email, {});
@@ -1614,7 +1642,7 @@ function verifyReport_(r, how) {
   let d = null; try { if (row) d = readJson_(vs, row, VER_HEADERS.length + 1); } catch (e) {}
   const okFull = !!d && fullHash_(d) === r.fullHash, okContent = !!d && contentHash_(d) === r.contentHash;
   const signers = d ? d.steps.filter(function (s) { return s.kind === 'sign'; }).map(function (s) {
-    const g = s.sig || {}; const expect = s.phase === 'requester' ? r.contentHash : r.fullHash;
+    const g = s.sig || {}; const expect = s.phase === 'requester' || s.phase === 'preparer' ? r.contentHash : r.fullHash;
     return { title: s.title || '', signer: g.signerName || '', position: g.position || '', by: g.by || '', onBehalfOf: g.onBehalfOf || '', at: g.at || '', match: !!g.docHash && g.docHash === expect };
   }) : [];
   return { ok: true, found: true, how: how, valid: okFull && okContent && signers.length > 0 && signers.every(function (x) { return x.match; }),

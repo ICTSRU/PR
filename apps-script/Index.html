@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="version" content="2.2">
+<meta name="version" content="2.3">
 <title>منصة أوامر الشراء | POFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -255,6 +255,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 .f-serial td{border-bottom:1px solid #333;text-align:center;padding:3px;height:22px;font-family:Arial,sans-serif}
 .f-serial tr:last-child td{border-bottom:0}
 .f-meta td{border:1px solid #333;padding:3px 6px;height:24px}
+.f-prep .pp{display:flex;align-items:center;justify-content:space-between;gap:8px}.f-prep .sg{display:inline-flex;flex-direction:row;align-items:center;gap:6px;min-height:0;margin:0;font-size:8px;font-weight:400}.f-prep .sg img{max-height:24px;max-width:80px}.f-prep .sg .stp{font-size:7.5px;line-height:1.25}
 .f-meta .le{font-family:Arial,sans-serif;width:110px}.f-meta .la{text-align:right;width:90px;direction:rtl}.f-meta .va{direction:rtl;text-align:right;font-weight:700}
 .f-tbl{width:100%;border-collapse:collapse;margin-bottom:8px}
 .f-tbl td,.f-tbl th{border:1px solid #333;padding:2px 5px;height:21px}
@@ -332,7 +333,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 <main><div id="view"><div class="loading">جارٍ التحميل…</div></div></main>
 
 <footer class="sru-footer sru-tech-bg-dark no-print"><div class="in">
-  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v2.2</span></div>
+  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v2.3</span></div>
   <div class="toolbar">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> or Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItoc" alt="ITOC — IT Operations Center"></a>
@@ -376,7 +377,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 </dialog>
 
 <dialog id="dlgSign">
-  <div class="dlg-h"><i data-lucide="pen-line" class="icon"></i><span class="grow">توقيع أمر الشراء إلكترونيًا</span>
+  <div class="dlg-h"><i data-lucide="pen-line" class="icon"></i><span class="grow" id="sgTitle">توقيع أمر الشراء إلكترونيًا</span>
     <button class="btn sm" onclick="dlgSign.close()"><i data-lucide="x" class="icon"></i>إغلاق</button></div>
   <div class="dlg-b">
     <div id="sgInfo"></div>
@@ -384,7 +385,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
     <label class="f">الرقم السري للتوقيع<input type="password" id="sgPin" autocomplete="off" onkeydown="if(event.key==='Enter')signGo()"></label>
     <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="sgAgree" style="margin-top:5px;width:auto"> <span id="sgAgreeTx">أقرّ بأنني اطّلعت على أمر الشراء بإصداره الحالي ومرفقاته، وأوافق على توقيعه إلكترونيًا في الموضع المحدد لي. أي تعديل لاحق يتطلب إصدارًا جديدًا وتوقيعًا جديدًا.</span></label>
     <div class="hint">أول مرة؟ شاهد <a class="howto" target="_blank" rel="noopener">كيفية التوقيع</a>.</div>
-    <div class="toolbar"><button class="btn primary" id="sgGo" onclick="signGo()"><i data-lucide="check" class="icon"></i>توقيع</button><span id="sgMsg" class="req"></span></div>
+    <div class="toolbar"><button class="btn primary" id="sgGo" onclick="signGo()"><i data-lucide="check" class="icon"></i><span id="sgGoTx">توقيع</span></button><span id="sgMsg" class="req"></span></div>
   </div>
 </dialog>
 
@@ -438,7 +439,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 
 <script>
 /* =========================================================
-   POFlow v2.2 — Purchase Order Platform (منصة أوامر الشراء)
+   POFlow v2.3 — Purchase Order Platform (منصة أوامر الشراء)
    Single-page app served by Apps Script (BOOT injected by doGet). Every call goes to poApi(),
    which re-checks the @sr.edu.sa account and the role on the server.
    E-signatures follow the ICTD Policy Platform model (v3.4).
@@ -651,9 +652,9 @@ function renderEditor() {
   </div>
   ${editable ? `<div class="card toolbar" style="position:sticky;bottom:0;z-index:5">
     <button class="btn" onclick="saveDraft(false)"><i data-lucide="save" class="icon"></i>حفظ مسودة</button>
-    <button class="btn primary" onclick="saveDraft(true)"><i data-lucide="send" class="icon"></i>حفظ وإرسال لتوقيع مدير الإدارة</button>
+    <button class="btn primary" onclick="saveDraft(true)"><i data-lucide="pen-line" class="icon"></i>حفظ وتوقيع وإرسال لتوقيع مدير الإدارة</button>
     ${m.id ? `<button class="btn" onclick="go('po/${esc(m.id)}')"><i data-lucide="eye" class="icon"></i>معاينة المستند</button>` : ''}
-    <span class="hint">بعد توقيع مدير إدارة الجهة الطالبة يُحال الطلب تلقائيًا إلى إدارة المشتريات.</span></div>` : ''}`;
+    <span class="hint">توقّع أولًا بصفتك <b>معدّ الطلب</b> بتوقيعك المشفّر ورقمك السري، ثم يُرسل لتوقيع مدير الإدارة، وبعد توقيعه يُحال تلقائيًا إلى إدارة المشتريات.</span></div>` : ''}`;
   $$('[data-m]').forEach(el => el.oninput = el.onchange = () => { ED.meta[el.dataset.m] = el.value; });
   bindItems(); icons();
 }
@@ -704,8 +705,8 @@ async function saveDraft(andSubmit) {
     const r = await call(Object.assign({ action: 'save' }, edPayload()));
     ED = r.data; ED_BASE = r.updatedAt; LIST_AT = 0;
     if (andSubmit) {
-      const s = await call({ action: 'submit', id: ED.meta.id, baseUpdatedAt: ED_BASE });
-      toast('✔ أُرسل الطلب ' + ED.meta.id + ' لتوقيع مدير إدارة الجهة الطالبة'); go('po/' + s.data.meta.id); return;
+      if (location.hash !== '#edit/' + ED.meta.id) history.replaceState(null, '', '#edit/' + ED.meta.id);
+      return prepSign(ED, ED_BASE, () => renderEditor());
     }
     toast('✔ حُفظت المسودة ' + ED.meta.id);
     if (location.hash !== '#edit/' + ED.meta.id) history.replaceState(null, '', '#edit/' + ED.meta.id);
@@ -789,7 +790,7 @@ function renderPO() {
   if (!CUR.latest) acts.push(`<div class="banner info">تعرض نسخة أرشيفية (الإصدار ${esc(m.version)}). <a href="#po/${esc(m.id)}">فتح الإصدار الحالي</a></div>`);
   else {
     if (cur && stepMine(cur) && P.sign) acts.push(`<button class="btn ok" onclick="signStep('${cur.key}')"><i data-lucide="pen-line" class="icon"></i>توقيع${cur.email !== ME ? ' بالنيابة' : ''}</button><button class="btn danger" onclick="openReject('${cur.key}')"><i data-lucide="octagon-x" class="icon"></i>رفض</button>`);
-    if (['draft', 'returned'].includes(m.status) && isReq(d)) acts.push(`<a class="btn primary" href="#edit/${esc(m.id)}"><i data-lucide="pencil" class="icon"></i>تعديل</a><button class="btn primary" onclick="submitPO()"><i data-lucide="send" class="icon"></i>إرسال للتوقيع</button>`);
+    if (['draft', 'returned'].includes(m.status) && isReq(d)) acts.push(`<a class="btn primary" href="#edit/${esc(m.id)}"><i data-lucide="pencil" class="icon"></i>تعديل</a><button class="btn primary" onclick="submitPO()"><i data-lucide="pen-line" class="icon"></i>توقيع وإرسال لمدير الإدارة</button>`);
     const sp = m.specs || null, specMine = m.status === 'tech_specs' && sp && PRINC.includes(String(sp.email).toLowerCase());
     if (specMine || (m.status === 'tech_specs' && P.procurement)) acts.push(`<a class="btn primary" href="#specs/${esc(m.id)}"><i data-lucide="ruler" class="icon"></i>${specMine ? 'إدخال المواصفات الفنية' : 'عرض/إدخال المواصفات الفنية'}</a>`);
     if (m.status === 'tech_specs' && P.procurement) acts.push(`<button class="btn" onclick="recallSpecs()"><i data-lucide="undo-2" class="icon"></i>استرجاع من جهة المواصفات</button>`);
@@ -855,6 +856,7 @@ function canWithdraw(d, s) {
   if (!s.sig || s.sig.by !== ME) return false;
   const i = d.steps.indexOf(s), later = d.steps.slice(i + 1).filter(x => x.kind !== 'inform');
   if (later.some(x => x.state === 'signed' || x.state === 'rejected')) return false;
+  if (s.phase === 'preparer') return d.meta.status === 'req_sign';
   if (s.phase === 'requester') return d.meta.status === 'proc_review';
   return ['signing', 'approved'].includes(d.meta.status);
 }
@@ -869,7 +871,7 @@ function seqHtml(d) {
       <div class="tt">${(s.slots || []).map(slotAr).join('، ')}</div></div></div>`;
   }).join('') + '</div>';
 }
-function slotAr(k) { const [c, r] = k.split('.'); return ({ R: 'يعد', C: 'يقترح/يوصي', A: 'يعتمد', I: 'يعلم' })[r] + ' — ' + (c === 'cons' ? 'المستهلكات' : 'الأصول'); }
+function slotAr(k) { if (k === 'prep') return 'معد الطلب'; const [c, r] = k.split('.'); return ({ R: 'يعد', C: 'يقترح/يوصي', A: 'يعتمد', I: 'يعلم' })[r] + ' — ' + (c === 'cons' ? 'المستهلكات' : 'الأصول'); }
 function infoHtml(d) {
   const m = d.meta, t = CUR.totals || { cons: sum(d.consumables), asset: sum(d.assets), all: sum(d.consumables) + sum(d.assets) };
   const rows = [['مقدم الطلب', `${esc(m.requester || '')} <span class="en hint">${esc(m.requesterEmail)}</span>`], ['المورد', esc(m.supplier)], ['إجمالي المستهلكات', `<span class="num">${fmtN(t.cons)}</span>`],
@@ -878,7 +880,7 @@ function infoHtml(d) {
   return '<table class="reg"><tbody>' + rows.map(r => `<tr><td class="hint" style="width:38%">${r[0]}</td><td>${r[1]}</td></tr>`).join('') + '</tbody></table>' +
     (m.contentHash || m.fullHash ? `<div class="hint" style="margin-top:6px">بصمة المحتوى: <span class="mono">${esc(String(m.fullHash || m.contentHash).slice(0, 24))}…</span></div>` : '');
 }
-const ACT_AR = { 'to-specs': 'إحالة لإعداد المواصفات الفنية', 'specs-save': 'حفظ مسودة المواصفات', 'specs-done': 'اكتمال المواصفات الفنية', 'specs-recall': 'استرجاع من جهة المواصفات', create: 'إنشاء الطلب', edit: 'تعديل', submit: 'إرسال للتوقيع', sign: 'توقيع', 'to-procurement': 'إحالة للمشتريات', 'return': 'إعادة للاستكمال', route: 'تحديد مسار التوقيعات', start: 'بدء دورة التوقيعات',
+const ACT_AR = { 'prep-sign': 'توقيع معد الطلب', 'to-specs': 'إحالة لإعداد المواصفات الفنية', 'specs-save': 'حفظ مسودة المواصفات', 'specs-done': 'اكتمال المواصفات الفنية', 'specs-recall': 'استرجاع من جهة المواصفات', create: 'إنشاء الطلب', edit: 'تعديل', submit: 'إرسال للتوقيع', sign: 'توقيع', 'to-procurement': 'إحالة للمشتريات', 'return': 'إعادة للاستكمال', route: 'تحديد مسار التوقيعات', start: 'بدء دورة التوقيعات',
   'route-edit': 'تعديل المسار', reject: 'رفض', unsign: 'إزالة توقيع', revise: 'نسخة جديدة', approved: 'اكتمال التوقيعات', finalized: 'الاعتماد النهائي والأرشفة', cancel: 'إلغاء', attach: 'إرفاق مستند', detach: 'حذف مرفق' };
 function timelineHtml(d) {
   const h = (d.history || []).slice().reverse();
@@ -890,7 +892,7 @@ async function loadVersions() {
   } catch (e) { toast(e.message); }
 }
 function applyServer(r) { CUR.d = r.data; CUR.updatedAt = r.updatedAt; LIST_AT = 0; renderPO(); loadList(true).then(() => renderNav('po')); }
-async function submitPO() { try { const r = await call({ action: 'submit', id: CUR.d.meta.id, baseUpdatedAt: CUR.updatedAt }); applyServer(r); toast('✔ أُرسل لتوقيع مدير الإدارة'); } catch (e) { toast(e.message, 7000); } }
+async function submitPO() { prepSign(CUR.d, CUR.updatedAt); }
 function askNote(title, sub, okLabel) {
   return new Promise(res => { $('#ntTitle').textContent = title; $('#ntSub').textContent = sub || ''; $('#ntText').value = ''; $('#ntErr').textContent = ''; $('#ntOk').lastChild.textContent = okLabel || 'تأكيد';
     $('#ntOk').onclick = () => { const v = $('#ntText').value.trim(); if (!v) { $('#ntErr').textContent = 'هذا الحقل مطلوب'; return; } dlgNote.close(); res(v); };
@@ -1108,7 +1110,8 @@ function formPage(d, o) {
      <div class="f-serial"><div class="vt">تملى بواسطة المشتريات</div><table><tr><td><b>Serial Number</b></td></tr><tr><td>${esc((o.preview && $('#rtSerial') ? $('#rtSerial').value : m.serial) || 'SRN/DD/MM/YEAR')}</td></tr><tr><td class="mono" style="font-size:8px">${esc(m.id)} · v${esc(m.version)}</td></tr></table></div>
      <table class="f-meta"><tr><td class="le">Date:</td><td class="va">${esc(m.date)}</td><td class="la">التاريخ :</td></tr>
        <tr><td class="le">Requesting Dept.</td><td class="va">${esc(m.dept)}</td><td class="la">الجهة الطالبة :</td></tr>
-       <tr><td class="le">Budget Element:</td><td class="va">${esc(m.budget)}</td><td class="la">بند الميزانية :</td></tr></table>
+       <tr><td class="le">Budget Element:</td><td class="va">${esc(m.budget)}</td><td class="la">بند الميزانية :</td></tr>
+       ${prepRow(d, steps, o)}</table>
    </div>
    ${secHtml(d, steps, 'cons', 'consumables', 'Consumables / Services', 'المستهلكات أو الخدمات', o)}
    ${secHtml(d, steps, 'asset', 'assets', 'Assets', 'الأصول', o)}
@@ -1119,6 +1122,13 @@ function formPage(d, o) {
    ${o.wmk ? '<div class="f-wmk">نسخة معاينة</div>' : ''}</div>`;
 }
 const APP_SHORT = () => BOOT.short || 'POFlow';
+/* v2.3: معد الطلب / Prepared by — name + signature in the form header */
+function prepRow(d, steps, o) {
+  const p = (steps || []).find(s => s.phase === 'preparer');
+  const who = p ? (p.sig ? p.sig.signerName : p.name || p.email) : (d.meta.requester || '');
+  const sig = p && p.sig ? sigBox(d, p, o, false) : (['draft', 'returned'].includes(d.meta.status) ? '<span class="sg"><span class="pd">يوقّع عند الإرسال</span></span>' : '');
+  return `<tr class="f-prep"><td class="le">Prepared by:</td><td class="va"><div class="pp"><span>${esc(who)}</span>${sig}</div></td><td class="la">معد الطلب :</td></tr>`;
+}
 function previewSteps(d, rt) {
   let n = 1; return d.steps.filter(s => s.phase === 'requester').concat(rt.locked || [], rt.steps.map((s, i) => Object.assign({ key: 'p' + i, phase: 'chain', state: 'pending' }, s)))
     .map(s => Object.assign({}, s, { _n: s.kind === 'inform' ? 0 : n++ }));
@@ -1497,7 +1507,27 @@ function shrinkSig(url) {
 async function sigImageFor(id, pin) { return shrinkSig(await unlockMine(id, pin, 'sign')); }
 
 /* ---------- sign · reject · withdraw ---------- */
+/* v2.3: the preparer (معد الطلب) signs before the request is sent to the department manager */
+const AGREE_STEP = 'أقرّ بأنني اطّلعت على أمر الشراء بإصداره الحالي ومرفقاته، وأوافق على توقيعه إلكترونيًا في الموضع المحدد لي. أي تعديل لاحق يتطلب إصدارًا جديدًا وتوقيعًا جديدًا.';
+const AGREE_PREP = 'أقرّ بصفتي معدّ الطلب بصحة بياناته وأصنافه ومرفقاته، وأوافق على توقيعه إلكترونيًا وإرساله لتوقيع مدير إدارة الجهة الطالبة. أي تعديل لاحق يتطلب سحب الطلب وتوقيعه من جديد.';
+async function prepSign(d, base, onCancel) {
+  await loadMySigs(true);
+  if (!SIG.mine.length) { openSigs(); toast('سجّل توقيعك المشفّر أولًا من «توقيعاتي»، ثم عُد إلى الطلب واضغط «حفظ وتوقيع وإرسال» — حُفظت المسودة', 8000); return; }
+  const mg = (d.steps || []).find(x => x.phase === 'requester') || {};
+  SIG.mode = 'prep'; SIG.prep = { id: d.meta.id, base, onCancel };
+  $('#sgTitle').textContent = 'توقيع معد الطلب وإرساله';
+  $('#sgInfo').innerHTML = `<b class="en">${esc(d.meta.id || '')}</b> — ${esc(d.meta.subject || '')} · الإصدار ${esc(d.meta.version || '1.0')}<br>موضع التوقيع: <b>معد الطلب</b> (في رأس النموذج)
+    <div class="banner info" style="margin:8px 0 0"><i data-lucide="send" class="icon"></i><div>بعد توقيعك يُرسل الطلب فورًا لتوقيع مدير الإدارة${mg.email ? ': <b>' + esc(mg.name || mg.email) + '</b> <span class="en">' + esc(mg.email) + '</span>' : ''}.</div></div>`;
+  $('#sgAgreeTx').textContent = AGREE_PREP; $('#sgGoTx').textContent = 'توقيع وإرسال';
+  $('#sgSel').innerHTML = SIG.mine.map(x => `<option value="${x.id}" ${x.locked ? 'disabled' : ''}>${esc(x.name)}${x.position ? ' — ' + esc(x.position) : ''}${x.locked ? ' (مقفل مؤقتًا)' : ''}</option>`).join('');
+  $('#sgPin').value = ''; $('#sgAgree').checked = false; $('#sgMsg').textContent = ''; $('#sgGo').disabled = false;
+  dlgSign.showModal(); icons(); setTimeout(() => $('#sgPin').focus(), 50);
+}
+document.addEventListener('DOMContentLoaded', () => { const g = document.getElementById('dlgSign'); if (g) g.addEventListener('close', () => {
+  if (SIG.mode === 'prep') { const c = SIG.prep && SIG.prep.onCancel; SIG.mode = 'step'; toast('حُفظت المسودة — لم يُرسل الطلب لأنه لم يُوقَّع بعد', 5000); if (c) c(); }
+}); });
 async function signStep(key) {
+  SIG.mode = 'step'; $('#sgTitle').textContent = 'توقيع أمر الشراء إلكترونيًا'; $('#sgAgreeTx').textContent = AGREE_STEP; $('#sgGoTx').textContent = 'توقيع';
   await loadMySigs(true);
   if (!SIG.mine.length) { openSigs(); toast('أضف توقيعك المشفّر أولًا، ثم عُد إلى أمر الشراء ووقّع', 6000); return; }
   const d = CUR.d, s = d.steps.find(x => x.key === key); SIG.step = key;
@@ -1516,6 +1546,14 @@ async function signGo() {
     const img = await sigImageFor(id, pin);
     m.textContent = 'جارٍ التوقيع…';
     const blur = await makeBlur(img);
+    if (SIG.mode === 'prep') {
+      const r = await api({ action: 'submit', id: SIG.prep.id, signerId: id, img, blur, tag: await authTag(pin, s.authSalt, s.iter), baseUpdatedAt: SIG.prep.base });
+      if (!r.ok) { m.textContent = r.msg || r.error || 'تعذّر التوقيع'; if (r.locked) loadMySigs(true); return; }
+      SIG.mode = 'step'; dlgSign.close(); LIST_AT = 0;
+      toast('✔ وقّعتَ الطلب بصفتك معدّه، وأُرسل ' + r.data.meta.id + ' لتوقيع مدير إدارة الجهة الطالبة', 7000);
+      if (location.hash === '#po/' + r.data.meta.id && window.CUR) { applyServer(r); } else go('po/' + r.data.meta.id);
+      return;
+    }
     const r = await api({ action: 'sign', id: CUR.d.meta.id, step: SIG.step, signerId: id, img, blur, tag: await authTag(pin, s.authSalt, s.iter), baseUpdatedAt: CUR.updatedAt });
     if (!r.ok) { m.textContent = r.msg || r.error || 'تعذّر التوقيع'; if (r.locked) loadMySigs(true); return; }
     dlgSign.close(); applyServer(r);

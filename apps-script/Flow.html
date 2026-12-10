@@ -5,7 +5,7 @@
    POFLOW_FLOW.stage(d, f)  → state for a PO object d (meta/steps/items) and its final record f */
 (function () {
   var N = {
-    create:  { x: 230, y: 30,  w: 220, t: 'إنشاء أمر الشراء',        s: 'الجهة الطالبة · مسودة ومرفقات' },
+    create:  { x: 230, y: 30,  w: 220, t: 'إنشاء وتوقيع معد الطلب',  s: 'الجهة الطالبة · مسودة ومرفقات' },
     mgr:     { x: 230, y: 126, w: 220, t: 'توقيع مدير الإدارة',       s: 'يعد · بالرقم السري' },
     proc:    { x: 230, y: 222, w: 220, t: 'مراجعة إدارة المشتريات',   s: 'إحالة · إعادة · إلغاء · متابعة' },
     specs:   { x: 30,  y: 222, w: 170, t: 'المواصفات الفنية',          s: 'جهة فنية · مواصفات كل بند' },
@@ -93,7 +93,7 @@
     var m = (d && d.meta) || {}, steps = (d && d.steps) || [], st = { done: [], alert: [], live: [], off: [], sub: {} };
     var items = [].concat(d.consumables || [], d.assets || []);
     var specsDone = !!m.specs && m.status !== 'tech_specs' && (items.some(function (r) { return r.spec; }) || !!m.specs.general);
-    var signers = steps.filter(function (s) { return s.kind !== 'inform' && s.phase !== 'requester'; });
+    var signers = steps.filter(function (s) { return s.kind !== 'inform' && s.phase !== 'requester' && s.phase !== 'preparer'; });
     var signed = signers.filter(function (s) { return s.state === 'signed'; }).length;
     var add = function (a) { st.done = st.done.concat(a); };
     switch (m.status) {
@@ -139,7 +139,7 @@
     o.push('</ol>');
     return o.join('');
   }
-  var LABEL = { create: 'إنشاء أمر الشراء', mgr: 'توقيع مدير الإدارة', proc: 'مراجعة إدارة المشتريات', specs: 'المواصفات الفنية', route: 'تحديد مسار التوقيعات',
+  var LABEL = { create: 'إنشاء وتوقيع معد الطلب', mgr: 'توقيع مدير الإدارة', proc: 'مراجعة إدارة المشتريات', specs: 'المواصفات الفنية', route: 'تحديد مسار التوقيعات',
     sign: 'توقيع الموقّع التالي', final: 'الاعتماد النهائي', newver: 'إصدار جديد', ret: 'إعادة للاستكمال', cancel: 'إلغاء الطلب', archive: 'أرشفة وإرسال' };
   window.POFLOW_FLOW = { svg: svg, stage: stage, strip: strip, label: function (k) { return LABEL[k] || ''; } };
 })();
