@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- *  POFlow v2.9 — منصة طلبات الشراء
+ *  POFlow v3.0 — منصة طلبات الشراء
  *  Purchase Request Platform
  *  Built on SRU Secure Access Kit v1.4 — access limited to @sr.edu.sa accounts
  *  E-signature logic = the ICTD Policy Platform model (v3.4), applied to a sequential PO workflow:
@@ -29,7 +29,7 @@
 const APP_NAME       = 'منصة طلبات الشراء';
 const APP_NAME_EN    = 'Purchase Request Platform · POFlow';
 const APP_SHORT      = 'POFlow';
-const APP_VERSION    = '2.9';
+const APP_VERSION    = '3.0';
 const ALLOWED_DOMAIN = 'sr.edu.sa';
 const FAVICON_URL    = 'https://ictsru.github.io/ITOC/assets/itoc-logo.png';
 const TZ             = 'Asia/Riyadh';
@@ -677,7 +677,8 @@ function list_(email, role) {
       targetDate: d.meta.targetDate, updatedAt: String(r[PO_HEADERS.indexOf('updatedAt')]),
       specsDue: d.meta.status === 'tech_specs' && d.meta.specs ? d.meta.specs.due || '' : '', hasSpecs: hasSpecs_(d),
       current: cur ? { email: cur.email, name: cur.name || '', title: cur.title || '', since: cur.since || '', phase: cur.phase } : null,
-      mine: !!cur && pr.indexOf(norm_(cur.email)) > -1,
+      mine: (d.meta.status === 'tech_specs' ? (!!cur && pr.indexOf(norm_(cur.email)) > -1) : currents_(d).some(function (c) { return pr.indexOf(norm_(c.email)) > -1; })),
+      signMode: d.meta.signMode || 'sequential', currentAll: currents_(d).map(function (c) { return { email: c.email, name: c.name || '', title: c.title || '' }; }),
       steps: (d.steps || []).map(function (s) { return { email: s.email, name: s.name, title: s.title, state: s.state, phase: s.phase, at: s.sig ? s.sig.at : (s.rejectedAt || ''), since: s.since || '', kind: s.kind || 'sign' }; })
     });
   });
@@ -846,21 +847,23 @@ function route_(email, role, p) {
     if (p.baseUpdatedAt !== undefined && p.baseUpdatedAt !== L.updatedAt) return { ok: false, conflict: true, error: 'عُدّل الطلب بعد فتحه — أعد تحميله' };
     const serial = clean_(p.serial, 60); if (!serial) throw new Error('أدخل الرقم التسلسلي (Serial Number)');
     d.meta.serial = serial; d.meta.procNote = clean_(p.procNote, 2000);
+    d.meta.signMode = p.signMode === 'parallel' ? 'parallel' : 'sequential'; d.meta.approverLast = p.approverLast !== false;
     d.meta.targetDate = /^\d{4}-\d{2}-\d{2}$/.test(String(p.targetDate || '')) ? String(p.targetDate) : '';
     const chain = cleanSteps_(d, p.steps);
     d.steps = d.steps.filter(function (s) { return s.phase === 'preparer' || s.phase === 'requester'; }).concat(chain);
     d.meta.fullHash = fullHash_(d);
     hist_(d, email, 'route', chain.map(function (s) { return (s.kind === 'inform' ? '(يعلم) ' : '') + (s.name || s.email); }).join(' ← '));
     audit_log_(email, { action: 'route', poId: d.meta.id, version: d.meta.version, detail: chain.length + ' steps' });
+    let firsts = [];
     if (p.start) {
-      const first = nextSignStep_(d);
-      first.state = 'current'; first.since = new Date().toISOString();
+      firsts = advance_(d);
+      if (!firsts.length) throw new Error('أضف موقّعًا واحدًا على الأقل');
       d.meta.status = 'signing'; d.meta.routedAt = new Date().toISOString();
-      hist_(d, email, 'start', 'بدء دورة التوقيعات — ' + (first.name || first.email));
-      audit_log_(email, { action: 'start', poId: d.meta.id, version: d.meta.version, step: first.key, detail: first.email });
+      hist_(d, email, 'start', 'بدء دورة التوقيعات' + (parallel_(d) ? ' (متوازية)' : '') + ' — ' + firsts.map(function (f) { return f.name || f.email; }).join('، '));
+      audit_log_(email, { action: 'start', poId: d.meta.id, version: d.meta.version, step: firsts.map(function (f) { return f.key; }).join(','), detail: d.meta.signMode + ' · ' + firsts.map(function (f) { return f.email; }).join(',') });
     }
     const at = persist_(d, email, { snapshot: !!p.start, reason: p.start ? 'routed' : '' });
-    if (p.start) notifyStep_(d, current_(d), 'request');
+    firsts.forEach(function (f) { notifyStep_(d, f, 'request'); });
     return { ok: true, data: d, updatedAt: at };
   } finally { lock.releaseLock(); }
 }
@@ -884,6 +887,24 @@ function editSteps_(email, role, p) {
   } finally { lock.releaseLock(); }
 }
 function nextSignStep_(d) { return (d.steps || []).filter(function (s) { return s.phase === 'chain' && s.kind === 'sign' && s.state === 'pending'; })[0] || null; }
+/* v3.0: signing mode — 'sequential' (one after another) or 'parallel' (all signers at once, without waiting for
+   the previous one); with approverLast the approver (يعتمد, slot *.A) signs after every other signer. */
+function isApprover_(s) { return (s.slots || []).some(function (k) { return /\.A$/.test(k); }); }
+function parallel_(d) { return d.meta.signMode === 'parallel'; }
+function currents_(d) { return (d.steps || []).filter(function (s) { return s.state === 'current'; }); }
+/** Make the next step(s) current; returns the newly activated steps. */
+function advance_(d) {
+  const now = new Date().toISOString(), chainCur = (d.steps || []).filter(function (s) { return s.phase === 'chain' && s.kind === 'sign' && s.state === 'current'; });
+  if (chainCur.length) return [];
+  const pend = (d.steps || []).filter(function (s) { return s.phase === 'chain' && s.kind === 'sign' && s.state === 'pending'; });
+  if (!pend.length) return [];
+  let act;
+  if (!parallel_(d)) act = [pend[0]];
+  else if (d.meta.approverLast !== false) { const others = pend.filter(function (s) { return !isApprover_(s); }); act = others.length ? others : pend; }
+  else act = pend;
+  act.forEach(function (s) { s.state = 'current'; s.since = now; });
+  return act;
+}
 
 /* ----- hashes (signatures bind to content, not to who signs next) ----- */
 function canon_(v) {
@@ -1021,14 +1042,14 @@ function signStep_(email, role, p) {
     if (!d.meta.sigDisplay) d.meta.sigDisplay = displayDefault_();
     if (img) vaultPut_(d.meta.id, d.meta.version, s.key, sg.id, img, blur);
     hist_(d, email, 'sign', (s.title || '') + ' — ' + sg.name + (who.onBehalf ? ' (بالنيابة عن ' + who.onBehalf + ')' : ''));
-    let all = false, next = null;
+    let all = false, nexts = [];
     if (s.phase === 'requester') {
       d.meta.status = 'proc_review'; d.meta.submittedAt = new Date().toISOString(); d.meta.contentHash = h;
       hist_(d, 'system', 'to-procurement', 'أُحيل إلى إدارة المشتريات');
     } else {
-      next = nextSignStep_(d);
-      if (next) { next.state = 'current'; next.since = new Date().toISOString(); }
-      else { all = true; d.meta.status = 'approved'; d.meta.approvedAt = new Date().toISOString(); hist_(d, 'system', 'approved', 'اكتملت جميع التوقيعات'); }
+      nexts = advance_(d);
+      const open = (d.steps || []).some(function (x) { return x.phase === 'chain' && x.kind === 'sign' && (x.state === 'current' || x.state === 'pending'); });
+      if (!open) { all = true; d.meta.status = 'approved'; d.meta.approvedAt = new Date().toISOString(); hist_(d, 'system', 'approved', 'اكتملت جميع التوقيعات'); }
     }
     project_(d);
     const at = persist_(d, email, { snapshot: s.phase === 'requester' || all, reason: s.phase === 'requester' ? 'requester-signed' : (all ? 'approved' : '') });
@@ -1038,7 +1059,7 @@ function signStep_(email, role, p) {
       notify_([d.meta.requesterEmail], d, 'forwarded', 'أُحيل طلبكم إلى إدارة المشتريات', { intro: 'اكتمل توقيع الجهة الطالبة، وأُحيل الطلب تلقائيًا إلى إدارة المشتريات للمراجعة وتحديد مسار التوقيعات. ستصلكم رسالة عند أي إجراء.', rows: [['وقّعه', esc_(sg.name)]] });
     } else {
       notify_([d.meta.requesterEmail].concat(procEmails_()), d, 'step-signed', 'وُقّع طلب الشراء ' + d.meta.id + ' — ' + (s.title || s.name || ''), sg.name, true);
-      if (next) notifyStep_(d, next, 'request');
+      nexts.forEach(function (x) { notifyStep_(d, x, 'request'); });
     }
     return { ok: true, data: d, updatedAt: at, allSigned: all, docHash: h, phase: s.phase };
   } finally { lock.releaseLock(); }
@@ -1054,6 +1075,7 @@ function rejectStep_(email, role, p) {
     const reason = clean_(p.reason, 1500); if (reason.length < 3) throw new Error('سبب الرفض إلزامي');
     s.state = 'rejected'; s.rejectedAt = new Date().toISOString(); s.rejectedBy = email; s.reason = reason; s.onBehalfOf = who.onBehalf;
     d.meta.status = 'rejected'; d.meta.rejectedAt = s.rejectedAt;
+    (d.steps || []).forEach(function (x) { if (x !== s && x.state === 'current') { x.state = 'pending'; delete x.since; } });   // v3.0: parallel signers stop too
     hist_(d, email, 'reject', (s.title || s.name || '') + ' — ' + reason);
     const at = persist_(d, email, { snapshot: true, reason: 'rejected' });
     audit_log_(email, { action: 'reject', poId: d.meta.id, version: d.meta.version, step: s.key, detail: reason });
@@ -1069,7 +1091,9 @@ function unsignStep_(email, role, p) {
     if (!s || s.state !== 'signed') throw new Error('هذه الخطوة غير موقّعة');
     if (norm_(s.sig.by) !== email) throw new Error('يزيل التوقيع صاحبه فقط');
     if (isFinal_(d.meta.id, d.meta.version)) throw new Error('صدرت النسخة النهائية — لا يمكن إزالة التوقيع');
-    const later = d.steps.slice(i + 1).filter(function (x) { return x.kind === 'sign'; });
+    let later = d.steps.slice(i + 1).filter(function (x) { return x.kind === 'sign'; });
+    if (parallel_(d) && s.phase === 'chain')   // v3.0: in parallel mode only the approver group (if it signs last) comes «after»
+      later = d.meta.approverLast !== false && !isApprover_(s) ? d.steps.filter(function (x) { return x.phase === 'chain' && x.kind === 'sign' && isApprover_(x); }) : [];
     if (later.some(function (x) { return x.state === 'signed' || x.state === 'rejected'; }) || (s.phase === 'requester' && d.meta.status !== 'proc_review') || (s.phase === 'preparer' && d.meta.status !== 'req_sign'))
       throw new Error('لا يمكن الإزالة بعد أن اتخذت الخطوة التالية إجراءً');
     const sg = mySigRow_(email, s.sig.signerId), v = verifySig_(sg, p.tag);
@@ -1375,8 +1399,8 @@ function remindPending() {
       if (ch) sh.getRange(row, PO_HEADERS.length + 1, 1, JSON_COLS).setValues([chunk_(JSON.stringify(d))]);
       continue;
     }
-    const s = current_(d); if (!s) continue;
     let changed = false;
+    currents_(d).forEach(function (s) {
     const since = Date.parse(s.since || '') || now, last = Date.parse(s.notifiedAt || s.since || '') || now;
     if (now - last >= H * 36e5) { notifyStep_(d, s, 'reminder'); sent++; changed = true; }
     const late = (now - since >= D * 864e5) || (d.meta.targetDate && d.meta.targetDate < today);
@@ -1385,6 +1409,7 @@ function remindPending() {
       s.escalatedOn = today; sent++; changed = true;
       audit_log_('system', { action: 'escalate', poId: d.meta.id, version: d.meta.version, step: s.key, detail: esc });
     }
+    });
     if (changed) { const json = chunk_(JSON.stringify(d)); sh.getRange(row, PO_HEADERS.length + 1, 1, JSON_COLS).setValues([json]); }
   }
   return sent;

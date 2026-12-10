@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="version" content="2.9">
+<meta name="version" content="3.0">
 <title>منصة طلبات الشراء | POFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -156,7 +156,7 @@ table.items input{padding:4px 6px}
 .hmenu .hi span{display:flex;flex-direction:column;line-height:1.35}.hmenu .hi small{color:var(--muted);font-size:.74rem;font-weight:400}
 .helpnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.helpnav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;color:var(--accent);text-decoration:none;font-weight:600;font-size:.85rem;background:var(--surface)}
 .helpnav a.on{background:var(--accent);color:#fff;border-color:var(--accent)}html[data-theme=dark] .helpnav a.on{color:#1c1626}
-.hsec{scroll-margin-top:12px}#attCard table.reg th:nth-child(4),#attCard table.reg td:nth-child(4){display:none}#attCard .regwrap{overflow-x:auto}.att-late{margin-top:4px}.att-note{font-size:.78rem;color:var(--muted)}.stage-up{border-top:1px dashed var(--border);margin-top:10px;padding-top:4px}.settabs{margin-bottom:14px}.settabs .badge{position:static;margin-inline-start:4px}.faq details{border-bottom:1px solid var(--border);padding:8px 0}.faq summary{cursor:pointer;font-weight:700;color:var(--purple-dark)}.faq p{margin:6px 0 0;color:var(--ink)}
+.hsec{scroll-margin-top:12px}#attCard table.reg th:nth-child(4),#attCard table.reg td:nth-child(4){display:none}#attCard .regwrap{overflow-x:auto}.att-late{margin-top:4px}.sgmode{border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin:0 0 8px}.sgmode legend{font-weight:700;color:var(--purple-dark);padding:0 4px}.sgmode label{display:block;margin:4px 0;cursor:pointer}.sgmode input{width:auto}.att-note{font-size:.78rem;color:var(--muted)}.stage-up{border-top:1px dashed var(--border);margin-top:10px;padding-top:4px}.settabs{margin-bottom:14px}.settabs .badge{position:static;margin-inline-start:4px}.faq details{border-bottom:1px solid var(--border);padding:8px 0}.faq summary{cursor:pointer;font-weight:700;color:var(--purple-dark)}.faq p{margin:6px 0 0;color:var(--ink)}
 
 /* dialogs */
 dialog{border:0;border-radius:6px;padding:0;width:min(640px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--ink)}
@@ -339,7 +339,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 <main><div id="view"><div class="loading">جارٍ التحميل…</div></div></main>
 
 <footer class="sru-footer sru-tech-bg-dark no-print"><div class="in">
-  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v2.9</span></div>
+  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v3.0</span></div>
   <div class="toolbar">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> or Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItoc" alt="ITOC — IT Operations Center"></a>
@@ -455,7 +455,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 
 <script>
 /* =========================================================
-   POFlow v2.9 — Purchase Request Platform (منصة طلبات الشراء)
+   POFlow v3.0 — Purchase Request Platform (منصة طلبات الشراء)
    Single-page app served by Apps Script (BOOT injected by doGet). Every call goes to poApi(),
    which re-checks the @sr.edu.sa account and the role on the server.
    E-signatures follow the ICTD Policy Platform model (v3.4).
@@ -835,7 +835,7 @@ ROUTES.po = async function (arg) {
 function stepMine(s) { return s && PRINC.includes(String(s.email).toLowerCase()); }
 function isReq(d) { return d.meta.createdBy === ME || d.meta.requesterEmail === ME; }
 function renderPO() {
-  const d = CUR.d, m = d.meta, cur = d.steps.find(s => s.state === 'current'), rej = d.steps.find(s => s.state === 'rejected');
+  const d = CUR.d, m = d.meta, cur = d.steps.find(s => s.state === 'current' && stepMine(s)) || d.steps.find(s => s.state === 'current'), rej = d.steps.find(s => s.state === 'rejected');
   const mySigned = d.steps.filter(s => s.sig && s.sig.by === ME);
   const acts = [];
   if (!CUR.latest) acts.push(`<div class="banner info">تعرض نسخة أرشيفية (الإصدار ${esc(m.version)}). <a href="#po/${esc(m.id)}">فتح الإصدار الحالي</a></div>`);
@@ -871,7 +871,7 @@ function renderPO() {
      <div><div class="paperbox"><div class="paperfit printarea" id="paper">${formPage(d, { screen: true })}</div></div></div>
      <div class="side no-print">
        <div class="card"><div class="toolbar">${acts.join('')}</div>${modeSel}</div>
-       <div class="card"><h3 class="s" style="margin-top:0">تسلسل التوقيعات <span class="hint">(${d.steps.filter(s => s.sig).length} من ${d.steps.filter(s => s.kind !== 'inform').length})</span></h3>${seqHtml(d)}</div>
+       <div class="card"><h3 class="s" style="margin-top:0">تسلسل التوقيعات ${m.signMode === 'parallel' ? '<span class="st st-tech_specs">متوازٍ</span>' : ''} <span class="hint">(${d.steps.filter(s => s.sig).length} من ${d.steps.filter(s => s.kind !== 'inform').length})</span></h3>${seqHtml(d)}</div>
        <div class="card"><h3 class="s" style="margin-top:0">بيانات المعاملة</h3>${infoHtml(d)}</div>
        ${specsCard(d)}
        ${stageAttCard(d)}
@@ -884,8 +884,9 @@ function renderPO() {
 /* v2.2: «أين وصلت المعاملة؟» — compact stage strip + the full cycle map with the current stage highlighted */
 function flowCard(d) {
   if (!window.POFLOW_FLOW) return '';
-  const st = POFLOW_FLOW.stage(d, CUR.final), m = d.meta, cur = d.steps.find(s => s.state === 'current');
-  const who = m.status === 'signing' && cur ? `لدى <b>${esc(cur.name || cur.email)}</b> (${esc(cur.title || '')})${m.currentSince ? ' منذ ' + esc(fmtDT(m.currentSince)) : ''}`
+  const st = POFLOW_FLOW.stage(d, CUR.final), m = d.meta, curs = d.steps.filter(s => s.state === 'current'), cur = curs[0];
+  const who = m.status === 'signing' && curs.length > 1 ? `بانتظار <b>${curs.length}</b> موقّعين معًا: ${curs.map(c => esc(c.name || c.email)).join('، ')}`
+    : m.status === 'signing' && cur ? `لدى <b>${esc(cur.name || cur.email)}</b> (${esc(cur.title || '')})${cur.since ? ' منذ ' + esc(fmtDT(cur.since)) : ''}`
     : m.status === 'tech_specs' && m.specs ? `لدى <b>${esc(m.specs.name || m.specs.email)}</b> — المواصفات الفنية`
     : m.status === 'proc_review' ? 'لدى <b>إدارة المشتريات</b>' : m.status === 'req_sign' ? 'لدى <b>مدير إدارة الجهة الطالبة</b>'
     : ['draft', 'returned'].includes(m.status) ? 'لدى <b>الجهة الطالبة</b>' : m.status === 'rejected' ? 'لدى <b>الجهة الطالبة / المشتريات</b> لإنشاء إصدار جديد'
@@ -990,7 +991,13 @@ ROUTES.route = async function (id) {
     ${specsCard(d)}`}
     <div class="card"><h3 class="s" style="margin-top:0;display:flex;justify-content:space-between;align-items:center">قائمة الموقّعين بالترتيب
       ${running ? '' : '<button class="btn sm" onclick="RT.steps=suggestSteps(CUR.d);renderSteps()" title="اقتراح المسار من مصفوفة الصلاحيات حسب إجمالي كل جدول"><i data-lucide="wand-sparkles" class="icon"></i>اقتراح حسب مصفوفة الصلاحيات</button>'}</h3>
-      <div class="hint" style="margin-bottom:6px">يرسل النظام طلب التوقيع تلقائيًا للأول، ثم للتالي بعد كل توقيع دون تدخل يدوي. حدّد لكل موقّع موضع توقيعه في المستند (الجدول والعمود).</div>
+      ${running ? `<div class="banner info" style="margin-bottom:8px"><i data-lucide="${m.signMode === 'parallel' ? 'split' : 'list-ordered'}" class="icon"></i><div>طريقة التوقيع: <b>${m.signMode === 'parallel' ? 'متوازية — دون انتظار' : 'متسلسلة — بالترتيب'}</b>${m.signMode === 'parallel' && m.approverLast !== false ? ' · صاحب الاعتماد يوقّع بعد اكتمال الآخرين' : ''}</div></div>` : `
+      <fieldset class="sgmode"><legend>طريقة التوقيع</legend>
+        <label><input type="radio" name="sgMode" value="sequential" ${m.signMode !== 'parallel' ? 'checked' : ''} onchange="sgModeUi()"> <b>متسلسلة</b> <span class="hint">— يوقّع كل طرف بعد من قبله بالترتيب</span></label>
+        <label><input type="radio" name="sgMode" value="parallel" ${m.signMode === 'parallel' ? 'checked' : ''} onchange="sgModeUi()"> <b>متوازية</b> <span class="hint">— يصل الطلب للجميع معًا، ويوقّع كل طرف دون انتظار من قبله</span></label>
+        <label id="sgLastWrap" style="margin-inline-start:22px" ${m.signMode === 'parallel' ? '' : 'hidden'}><input type="checkbox" id="sgLast" ${m.approverLast !== false ? 'checked' : ''}> صاحب الاعتماد (يعتمد) يوقّع بعد اكتمال بقية التوقيعات</label>
+      </fieldset>`}
+      <div class="hint" style="margin-bottom:6px" id="sgModeHint">${m.signMode === 'parallel' ? 'يُرسل طلب التوقيع لجميع الموقّعين معًا، ويوقّع كل منهم متى شاء دون انتظار.' : 'يرسل النظام طلب التوقيع تلقائيًا للأول، ثم للتالي بعد كل توقيع دون تدخل يدوي.'} حدّد لكل موقّع موضع توقيعه في المستند (الجدول والعمود).</div>
       <div id="rtSteps"></div>
       <div class="toolbar"><button class="btn sm" onclick="RT.steps.push({kind:'sign',title:'',name:'',email:'',slots:[]});renderSteps()"><i data-lucide="plus" class="icon"></i>إضافة موقّع</button>
         <button class="btn sm" onclick="RT.steps.push({kind:'inform',title:'',name:'',email:'',slots:[CUR.d.consumables.length?'cons.I':'asset.I']});renderSteps()"><i data-lucide="bell-plus" class="icon"></i>إضافة «يعلم»</button></div>
@@ -1052,16 +1059,22 @@ function fillFromPosition(i) {
 }
 function mvStep(i, dlt) { const j = i + dlt; if (j < 0 || j >= RT.steps.length) return; [RT.steps[i], RT.steps[j]] = [RT.steps[j], RT.steps[i]]; renderSteps(); }
 function previewRoute() { const p = $('#paper'); if (p) { p.innerHTML = formPage(CUR.d, { screen: true, preview: RT }); fitPaper(); } }
+function sgModeUi() {
+  const par = ($('input[name=sgMode]:checked') || {}).value === 'parallel';
+  $('#sgLastWrap').hidden = !par;
+  $('#sgModeHint').firstChild.textContent = par ? 'يُرسل طلب التوقيع لجميع الموقّعين معًا، ويوقّع كل منهم متى شاء دون انتظار. ' : 'يرسل النظام طلب التوقيع تلقائيًا للأول، ثم للتالي بعد كل توقيع دون تدخل يدوي. ';
+}
 async function saveRoute(start) {
   const steps = RT.steps.map(s => ({ kind: s.kind, title: s.title, name: s.name, email: s.email.trim(), slots: s.slots }));
   try {
     let r;
     if (start === 'edit') { const reason = $('#rtReason').value.trim(); if (!reason) return toast('اكتب سبب تعديل المسار'); r = await call({ action: 'editSteps', id: CUR.d.meta.id, steps, reason }); }
     else {
-      if (start && !confirm('اعتماد المسار وبدء دورة التوقيعات؟ سيُرسل طلب التوقيع للموقّع الأول فورًا.')) return;
-      r = await call({ action: 'route', id: CUR.d.meta.id, serial: $('#rtSerial').value, targetDate: $('#rtTarget').value, procNote: $('#rtNote').value, steps, start: !!start, baseUpdatedAt: CUR.updatedAt });
+      const signMode = ($('input[name=sgMode]:checked') || {}).value === 'parallel' ? 'parallel' : 'sequential', approverLast = !$('#sgLast') || $('#sgLast').checked;
+      if (start && !confirm(signMode === 'parallel' ? 'اعتماد المسار وبدء دورة التوقيعات المتوازية؟ سيُرسل طلب التوقيع لجميع الموقّعين فورًا' + (approverLast ? ' (وصاحب الاعتماد بعد اكتمالهم).' : '.') : 'اعتماد المسار وبدء دورة التوقيعات؟ سيُرسل طلب التوقيع للموقّع الأول فورًا.')) return;
+      r = await call({ action: 'route', id: CUR.d.meta.id, serial: $('#rtSerial').value, targetDate: $('#rtTarget').value, procNote: $('#rtNote').value, steps, start: !!start, signMode, approverLast, baseUpdatedAt: CUR.updatedAt });
     }
-    LIST_AT = 0; toast(start === true ? '✔ بدأت دورة التوقيعات — أُرسل الطلب إلى ' + (r.data.steps.find(s => s.state === 'current') || {}).email : '✔ حُفظ المسار');
+    LIST_AT = 0; toast(start === true ? '✔ بدأت دورة التوقيعات — أُرسل الطلب إلى ' + r.data.steps.filter(s => s.state === 'current').map(s => s.name || s.email).join('، ') : '✔ حُفظ المسار', 7000);
     go('po/' + CUR.d.meta.id);
   } catch (e) { toast(e.message, 7000); }
 }
@@ -1440,6 +1453,7 @@ ROUTES.help = async function (sec) {
     <details><summary>نسيت الرقم السري؟</summary><p>لا يمكن استرجاعه لأنه لا يُحفظ في الخادم. احذف التوقيع من «توقيعاتي» وأضفه من جديد برقم سري جديد.</p></details>
     <details><summary>وقّعت بالخطأ، هل أستطيع التراجع؟</summary><p>نعم، «إزالة توقيعي» برقمك السري ما دام الموقّع التالي لم يتخذ إجراءً. ومعد الطلب يسحب توقيعه قبل توقيع مدير الإدارة فيعود الطلب مسودة.</p></details>
     <details><summary>ماذا يحدث عند الرفض؟</summary><p>تتوقف الدورة فورًا ويُبلَّغ المشتريات والجهة الطالبة بالسبب، ثم يُنشأ إصدار جديد معدّل ويُعاد مساره، ويبقى الإصدار المرفوض في سجل النسخ.</p></details>
+    <details><summary>هل يجب انتظار الموقّع السابق؟</summary><p>حسب طريقة التوقيع التي تحددها المشتريات عند اعتماد المسار: «متسلسلة» يوقّع كل طرف بعد من قبله، و«متوازية» يصل الطلب للجميع معًا ويوقّع كل طرف دون انتظار؛ ويمكن أن يبقى صاحب الاعتماد (يعتمد) آخر من يوقّع.</p></details>
     <details><summary>سأكون في إجازة، من يوقّع عني؟</summary><p>يفعّل مدير النظام تفويضًا مؤقتًا محدد المدة، ويظهر التوقيع في المستند «بالنيابة عن».</p></details>
     <details><summary>كيف أتأكد أن ملف PDF معتمد وأصلي؟</summary><p>من صفحة «التحقق» برمز التحقق أو بمسح رمز QR في شهادة التوقيع، أو برفع الملف نفسه لمطابقة بصمته.</p></details>
     <details><summary>لماذا لا أرى طلبًا معيّنًا؟</summary><p>تُعرض لكل مستخدم الطلبات التي أنشأها أو المطلوب منه إجراء عليها أو شارك فيها، وتطّلع المشتريات ومن لديه صلاحية المشاهدة على الجميع.</p></details></div>`;

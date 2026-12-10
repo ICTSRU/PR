@@ -105,7 +105,7 @@
       case 'cancelled': add(m.submittedAt ? ['create', 'mgr', 'proc'] : ['create']); st.alert.push('cancel'); break;
       case 'signing':
         add(upTo('sign').concat(['suggest'])); st.cur = 'sign'; st.live.push('remind');
-        st.sub.sign = 'التوقيع ' + (signed + 1) + ' من ' + signers.length; break;
+        st.sub.sign = m.signMode === 'parallel' ? 'متوازٍ · وُقّع ' + signed + ' من ' + signers.length : 'التوقيع ' + (signed + 1) + ' من ' + signers.length; break;
       case 'rejected':
         add(upTo('decide').concat(['suggest'])); st.alert.push('reject'); st.cur = 'newver';
         st.sub.sign = 'وُقّع ' + signed + ' من ' + signers.length; break;
