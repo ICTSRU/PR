@@ -230,6 +230,11 @@ const chain3 = [
   const vtE = env.call(S2, { action: 'vtoken', id: E }); env.call(S2, { action: 'finalize', id: E, pdf: PDF });
   v = env.call(AUD, { action: 'verify', id: vtE.id });
   ok(v.valid, 'verification valid for a PO with technical specs');
+  console.log('\nK · links (v3.3)');
+  const mm = env.state.mails.filter(m => /PR-\d{4}-\d{4}/.test(m.subject || '') && m.html.includes('?po='));
+  ok(mm.length && mm.every(m => m.html.includes('AKfycbyri6uknwOxquUaXBhE5Q4oqDUuaTYWMlqpRkDewHwl7PUeWGrCJUTuJxmbWGqv7FC6/exec?po=')), 'every e-mail links to the real Web App /exec URL (not getService().getUrl())');
+  ok(env.sandbox.appUrl_() === env.sandbox.WEB_APP_URL || /\/exec$/.test(env.sandbox.appUrl_()), 'appUrl_() returns a valid /exec URL');
+
   console.log('\nJ · documents to sign (v3.1)');
   const PDFB64 = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF').toString('base64');
   ok(!env.call(REQ, { action: 'docAdd', id: A, title: 'x', mime: 'application/pdf', b64: PDFB64, signers: [{ email: S1 }] }).ok, 'only procurement can add a document to sign');

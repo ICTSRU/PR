@@ -5,6 +5,10 @@
 
 ---
 
+## [v3.3] — 2026-12-13
+### تغيّر · Changed
+- v3.3 — e-mail/QR/button links now use the real Web App /exec URL (WEB_APP_URL / Settings › APP_URL) instead of ScriptApp.getService().getUrl(), which produced a broken /a/sr.edu.sa/… link («Sorry, unable to open the file»)
+
 ## [v3.2] — 2026-12-10
 ### تغيّر · Changed
 - «تتبّع طلبك» (صفحة كيفية التوقيع وصفحة المساعدة): أصبح قائمة منسدلة بسهم تعرض جميع طلبات الشراء المتاحة للمستخدم (رقم الطلب — الموضوع · الجهة)، مرتبة من الأحدث ومجمّعة حسب الحالة مع عددها، بدل كتابة الرقم يدويًا. لا تظهر إلا الطلبات التي يحق للمستخدم الاطلاع عليها.

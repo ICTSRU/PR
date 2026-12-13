@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- *  POFlow v3.2 — منصة طلبات الشراء
+ *  POFlow v3.3 — منصة طلبات الشراء
  *  Purchase Request Platform
  *  Built on SRU Secure Access Kit v1.4 — access limited to @sr.edu.sa accounts
  *  E-signature logic = the ICTD Policy Platform model (v3.4), applied to a sequential PO workflow:
@@ -29,7 +29,7 @@
 const APP_NAME       = 'منصة طلبات الشراء';
 const APP_NAME_EN    = 'Purchase Request Platform · POFlow';
 const APP_SHORT      = 'POFlow';
-const APP_VERSION    = '3.2';
+const APP_VERSION    = '3.3';
 const ALLOWED_DOMAIN = 'sr.edu.sa';
 const FAVICON_URL    = 'https://ictsru.github.io/ITOC/assets/itoc-logo.png';
 const TZ             = 'Asia/Riyadh';
@@ -118,6 +118,7 @@ const DEFAULT_SETTINGS = {
   REMIND_HOURS: '24',              // reminder to the current signer after N hours without action
   ESCALATE_DAYS: '3',              // escalate after N days on one step (or when the target date passes)
   TARGET_DAYS: '5',                // default target for completing approvals (days after routing)
+  APP_URL: '',                     // v3.3: public Web App /exec URL for links (empty = the pinned WEB_APP_URL)
   CURRENCY: 'SAR',
   COMPANY_AR: 'شركة سليمان بن عبدالعزيز الراجحي للتعليم والتنمية',
   COMPANY_EN: 'Sulaiman Bin Abdul Aziz Al-Rajhi Educational and Development Company',
@@ -162,7 +163,7 @@ function doGet(e) {
     let reqs = [];   // v3.2: the requests this user may see, for the «تتبّع طلبك» drop-down
     try { reqs = list_(email, userInfo_(email).role).map(function (x) { return { id: x.id, subject: x.subject, status: x.status, st: STATUS_AR[x.status] || x.status, dept: x.dept }; }).sort(function (a, b) { return a.id < b.id ? 1 : -1; }).slice(0, 500); } catch (err) {}
     const hh = HtmlService.createHtmlOutputFromFile('HowTo').getContent()
-      .replace('</head>', function () { return '<script>window.BOOT={params:' + safeJson_(uiPrefs_(p)) + ',appUrl:' + safeJson_(ScriptApp.getService().getUrl() || '') + ',requests:' + safeJson_(reqs) + '};</script>' + include('I18n') + include('Flow') + '</head>'; });
+      .replace('</head>', function () { return '<script>window.BOOT={params:' + safeJson_(uiPrefs_(p)) + ',appUrl:' + safeJson_(appUrl_() || '') + ',requests:' + safeJson_(reqs) + '};</script>' + include('I18n') + include('Flow') + '</head>'; });
     const h = HtmlService.createHtmlOutput(hh).setTitle('كيفية التوقيع | ' + APP_SHORT).addMetaTag('viewport', 'width=device-width, initial-scale=1');
     if (FAVICON_URL) h.setFaviconUrl(FAVICON_URL);
     return h;
@@ -173,7 +174,7 @@ function doGet(e) {
   const boot = {
     gas: true, app: APP_NAME, appEn: APP_NAME_EN, short: APP_SHORT, version: APP_VERSION,
     user: email, name: info.name, role: info.role, roleAr: ROLE_AR[info.role], perms: perms_(info.role),
-    principals: principals_(email), baseUrl: ScriptApp.getService().getUrl(), params: params,
+    principals: principals_(email), baseUrl: appUrl_(), params: params,
     statusAr: STATUS_AR, settings: publicSettings_(),
     pendingRequests: perms_(info.role).admin ? accessRequests_().filter(function (x) { return x.status === 'pending'; }).length : 0,
     sheetUrl: perms_(info.role).admin ? sheetUrl_() : '', folderUrl: perms_(info.role).admin && ROOT_FOLDER_ID ? 'https://drive.google.com/drive/folders/' + ROOT_FOLDER_ID : ''
@@ -427,7 +428,7 @@ function onOpen() {
       .addItem('رابط المنصة', 'showWebAppUrl').addToUi();
   } catch (e) {}
 }
-function showWebAppUrl() { const u = ScriptApp.getService().getUrl(); try { SpreadsheetApp.getUi().alert(u); } catch (e) {} return u; }
+function showWebAppUrl() { const u = appUrl_() + '\n(getService: ' + ScriptApp.getService().getUrl() + ')'; try { SpreadsheetApp.getUi().alert(u); } catch (e) {} return u; }
 
 /* =============================== Settings =============================== */
 
@@ -524,7 +525,7 @@ function requestAccess(p) {
     const now = new Date(), rid = Utilities.getUuid().slice(0, 8);
     sheet_(SH_ACCREQ).appendRow([rid, now.toISOString(), fmt_(now, 'yyyy-MM-dd'), fmt_(now, 'HH:mm:ss'), email, name, role, reason, 'pending', '', '', '']);
     audit_log_(email, { action: 'access-request', detail: role + ' · ' + reason });
-    const url = ScriptApp.getService().getUrl() + '?page=users';
+    const url = appUrl_() + '?page=users';
     const mail = buildMail_({ type: 'access', title: 'طلب صلاحية دخول إلى منصة طلبات الشراء', intro: 'طلب المستخدم التالي صلاحية الدخول إلى المنصة. يمكنكم الموافقة مع اختيار الصلاحية، أو الرفض مع ذكر السبب، من شاشة «المستخدمون والصلاحيات».',
       box: { label: 'سبب الطلب', text: reason, tone: 'brand' }, cta: { label: 'مراجعة الطلب في «المستخدمون والصلاحيات»', url: url },
       codes: [{ label: 'البريد الجامعي', value: email }], foot: 'الاسم: ' + name + ' · الصلاحية المطلوبة: ' + ROLE_AR[role] + ' · ' + fmt_(now, 'yyyy-MM-dd HH:mm') });
@@ -541,7 +542,7 @@ function accessDecide_(email, p) {
   if (approve) userSave_(email, { email: r.email, name: r.name, role: role, active: true, procurement: !!p.procurement, notes: 'طلب دخول ' + r.date });
   sh.getRange(i + 2, 9, 1, 4).setValues([[approve ? 'approved' : 'rejected', email, new Date().toISOString(), note]]);
   audit_log_(email, { action: approve ? 'access-approve' : 'access-reject', detail: r.email + (approve ? ' → ' + role : '') + (note ? ' · ' + note : '') });
-  const url = ScriptApp.getService().getUrl();
+  const url = appUrl_();
   const roleTx = ROLE_AR[role === 'editor' && p.procurement ? 'editor_proc' : role];
   const dm = approve
     ? buildMail_({ type: 'access-ok', title: 'تمت الموافقة على صلاحية الدخول', intro: 'مرحبًا ' + r.name + '،\nتمت الموافقة على طلبكم، ويمكنكم الآن الدخول إلى منصة طلبات الشراء بحسابكم الجامعي من الرابط نفسه.', box: { label: 'الصلاحية الممنوحة', text: roleTx, tone: 'ok' }, cta: { label: 'الدخول إلى المنصة', url: url }, link2: { label: 'كيفية التوقيع', url: url + '?page=howto' } })
@@ -973,7 +974,7 @@ function notifySpecs_(d, kind) {
            ' يُرجى إدخال المواصفات الفنية لكل بند (' + n + ' بنود) وإرفاق ما يلزم، ثم إرسالها؛ وتعود المعاملة تلقائيًا إلى إدارة المشتريات لتحديد مصفوفة الموافقات.',
     rows: [['أحاله', ltr_(sp.requestedBy)], sp.due ? ['الموعد المطلوب', '<b style="color:#9a5b00">' + ltr_(sp.due) + '</b>'] : null].filter(Boolean),
     box: sp.note ? { label: 'ملاحظة إدارة المشتريات', text: sp.note, tone: 'info' } : null,
-    cta: { label: 'إدخال المواصفات الفنية', url: ScriptApp.getService().getUrl() + '?page=specs&po=' + encodeURIComponent(d.meta.id) }
+    cta: { label: 'إدخال المواصفات الفنية', url: appUrl_() + '?page=specs&po=' + encodeURIComponent(d.meta.id) }
   });
 }
 /** The technical party saves (draft) or submits the specs. p.cons / p.asset = arrays of spec text by item index. */
@@ -1002,7 +1003,7 @@ function specsSave_(email, role, p) {
         intro: 'أدخلت جهة إعداد المواصفات الفنية مواصفات جميع البنود، وعادت المعاملة إلى إدارة المشتريات لتحديد مصفوفة الموافقات وبدء دورة التوقيعات.',
         rows: [['أعدّها', '<b>' + esc_(sp.name || email) + '</b> ' + ltr_(email)], ['تاريخ الإنجاز', ltr_(fmtWhen_(sp.doneAt))]],
         box: sp.general ? { label: 'ملاحظات فنية عامة', text: sp.general, tone: 'ok' } : null,
-        cta: { label: 'تحديد مصفوفة الموافقات', url: ScriptApp.getService().getUrl() + '?page=route&po=' + encodeURIComponent(d.meta.id) } });
+        cta: { label: 'تحديد مصفوفة الموافقات', url: appUrl_() + '?page=route&po=' + encodeURIComponent(d.meta.id) } });
       notify_([d.meta.requesterEmail], d, 'specs-done', 'اكتملت المواصفات الفنية لطلبكم', '', true);
     }
     return { ok: true, data: d, updatedAt: at };
@@ -1339,7 +1340,18 @@ function procEmails_() {
   usersList_().forEach(function (u) { if (u.active && u.procurement) s.push(u.email); });
   return s.filter(function (x, i, a) { return a.indexOf(x) === i; });
 }
-function poUrl_(id) { return ScriptApp.getService().getUrl() + '?po=' + encodeURIComponent(id); }
+/** v3.3: the public Web App URL used in every link (e-mails, QR, buttons).
+ *  ScriptApp.getService().getUrl() can return an internal/legacy deployment ID that opens
+ *  «Sorry, unable to open the file at this time» — so the real /exec URL is pinned here
+ *  (override from Settings › APP_URL if the deployment ever changes). */
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyri6uknwOxquUaXBhE5Q4oqDUuaTYWMlqpRkDewHwl7PUeWGrCJUTuJxmbWGqv7FC6/exec';
+function appUrl_() {
+  let u = '';
+  try { u = String(setting_('APP_URL') || '').trim(); } catch (e) {}
+  if (!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(u)) u = WEB_APP_URL;
+  return u;
+}
+function poUrl_(id) { return appUrl_() + '?po=' + encodeURIComponent(id); }
 function esc_(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 /* ======================= E-mail template (v1.8) =======================
  *  One professional, branded layout for every notification: brand bar (SRU · ICTD), platform band, status strip
@@ -1381,7 +1393,7 @@ function fmtWhen_(iso) { try { return fmt_(new Date(iso), 'yyyy-MM-dd · HH:mm')
 function buildMail_(o) {
   const T = MAIL_TYPES_[o.type] || { tone: 'brand', badge: '', cta: 'فتح المنصة' }, tn = TONES_[T.tone];
   const F = 'font-family:Tahoma,\'Segoe UI\',Arial,sans-serif;', d = o.d, text = [];
-  const ctaUrl = (o.cta && o.cta.url) || (d ? poUrl_(d.meta.id) : ScriptApp.getService().getUrl()), ctaLabel = (o.cta && o.cta.label) || T.cta;
+  const ctaUrl = (o.cta && o.cta.url) || (d ? poUrl_(d.meta.id) : appUrl_()), ctaLabel = (o.cta && o.cta.label) || T.cta;
   let h = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc_(o.title) + '</title></head>' +
     '<body style="margin:0;padding:0;background:#f2eff7">' +
     '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc_((o.intro || o.title).slice(0, 140)) + '</div>' +
@@ -1485,7 +1497,7 @@ function notifyStep_(d, s, type) {
            d.meta.targetDate ? ['الموعد المستهدف', '<b style="color:#9a5b00">' + ltr_(d.meta.targetDate) + '</b>'] : null].filter(Boolean),
     box: d.meta.procNote && s.phase !== 'requester' ? { label: 'توجيه إدارة المشتريات', text: d.meta.procNote, tone: 'brand' } : null,
     foot: 'تحتاج إلى توقيعك المشفّر ورقمك السري. أول مرة؟ سجّل توقيعك من «توقيعاتي» داخل المنصة، أو افتح «كيفية التوقيع».',
-    link2: { label: 'كيفية التوقيع', url: ScriptApp.getService().getUrl() + '?page=howto' }
+    link2: { label: 'كيفية التوقيع', url: appUrl_() + '?page=howto' }
   });
 }
 function delegatesOf_(email) {
@@ -1771,7 +1783,7 @@ function finalInfo_(id, version) {
 }
 function isFinal_(id, version) { return !!finalInfo_(id, version); }
 function verifyId_(id, ver, h) { const x = sha_('verify|' + String(id).toUpperCase() + '|' + ver + '|' + h + '|' + pepper_()).slice(0, 12).toUpperCase(); return x.slice(0, 4) + '-' + x.slice(4, 8) + '-' + x.slice(8, 12); }
-function verifyUrl_(vid) { return ScriptApp.getService().getUrl() + '?verify=' + encodeURIComponent(vid); }
+function verifyUrl_(vid) { return appUrl_() + '?verify=' + encodeURIComponent(vid); }
 function vtoken_(email, role, p) {
   const L = load_(p.id), d = L.d;
   if (d.meta.status !== 'approved') throw new Error('لم تكتمل التوقيعات بعد');
