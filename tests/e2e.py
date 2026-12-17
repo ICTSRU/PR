@@ -352,7 +352,7 @@ with sync_playwright() as p:
     en = page_as(br, PROC, 'dash')
     en.click('#btnLang'); en.wait_for_function("document.documentElement.dir==='ltr'")
     nav = en.inner_text('#nav')
-    ok('Dashboard' in nav and 'Procurement inbox' in nav and not any('\u0600' <= ch <= '\u06ff' for ch in nav), 'English: the toggle switches the UI to English (LTR, nav fully translated)')
+    ok('Request Status' in nav and 'Procurement inbox' in nav and not any('\u0600' <= ch <= '\u06ff' for ch in nav), 'English: the toggle switches the UI to English (LTR, nav fully translated)')
     en.goto(f'{BASE}/?as={PROC}#po/{po3}'); en.reload(); en.wait_for_selector('.fpage', timeout=20000); en.wait_for_timeout(600)
     ok(en.evaluate("document.documentElement.lang")=='en' and 'الجهة الطالبة' in en.inner_text('.fpage'), 'English is remembered, and the official bilingual form stays unchanged')
     left = en.evaluate(r"""() => { const AR=/[\u0600-\u06FF]/;
@@ -365,7 +365,7 @@ with sync_playwright() as p:
     ok(bg == 'rgb(18, 14, 25)' and paper == 'rgb(255, 255, 255)', 'dark mode: dark page, the official paper stays white')
     en.screenshot(path=f'{OUT}/17-english-dark.png')
     en.click('#btnLang'); en.wait_for_function("document.documentElement.dir==='rtl'"); en.wait_for_timeout(400)
-    ok('لوحة التحكم' in en.inner_text('#nav') and en.evaluate("document.documentElement.dataset.theme")=='dark', 'back to Arabic (RTL restored), dark mode kept')
+    ok('حالة الطلبات' in en.inner_text('#nav') and en.evaluate("document.documentElement.dataset.theme")=='dark', 'back to Arabic (RTL restored), dark mode kept')
     en.screenshot(path=f'{OUT}/18-arabic-dark.png')
     en.click('#btnTheme'); en.wait_for_function("document.documentElement.dataset.theme==='light'")
     en.context.close()

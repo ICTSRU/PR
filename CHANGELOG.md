@@ -5,6 +5,10 @@
 
 ---
 
+## [v3.4] — 2026-12-17
+### تغيّر · Changed
+- v3.4 — «لوحة التحكم» renamed «حالة الطلبات» (Request Status) in the menu, page title, English translation and docs
+
 ## [v3.3] — 2026-12-13
 ### تغيّر · Changed
 - v3.3 — e-mail/QR/button links now use the real Web App /exec URL (WEB_APP_URL / Settings › APP_URL) instead of ScriptApp.getService().getUrl(), which produced a broken /a/sr.edu.sa/… link («Sorry, unable to open the file»)
