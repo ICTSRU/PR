@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="version" content="3.6">
+<meta name="version" content="3.7">
 <title>منصة طلبات الشراء | POFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -107,6 +107,7 @@ table.reg tr.click{cursor:pointer}table.reg tr.click:hover td{background:#faf8fd
 .bar .vl{position:absolute;top:0;font-size:.78rem;color:var(--ink);font-family:Arial,sans-serif;white-space:nowrap}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
 .filters label.f{min-width:140px}
+.filters label.f>:is(input,select),.filters>.btn{height:36px;box-sizing:border-box}
 .empty{padding:22px;text-align:center;color:var(--muted)}
 .loading{padding:40px;text-align:center;color:var(--muted)}
 .banner{border-radius:var(--radius);padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start}
@@ -347,7 +348,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 <main><div id="view"><div class="loading">جارٍ التحميل…</div></div></main>
 
 <footer class="sru-footer sru-tech-bg-dark no-print"><div class="in">
-  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v3.6</span></div>
+  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v3.7</span></div>
   <div class="toolbar">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> or Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItoc" alt="ITOC — IT Operations Center"></a>
@@ -463,7 +464,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 
 <script>
 /* =========================================================
-   POFlow v3.6 — Purchase Request Platform (منصة طلبات الشراء)
+   POFlow v3.7 — Purchase Request Platform (منصة طلبات الشراء)
    Single-page app served by Apps Script (BOOT injected by doGet). Every call goes to poApi(),
    which re-checks the @sr.edu.sa account and the role on the server.
    E-signatures follow the ICTD Policy Platform model (v3.4).
@@ -574,10 +575,9 @@ const groupBy = (arr, f) => arr.reduce((m, x) => { const k = f(x); (m[k] = m[k] 
 /* =====================================================================
    1 · Dashboard
    ===================================================================== */
-const DF = { from: '', to: '', dept: '', status: '', owner: '' };
+const DF = { from: '', to: '', dept: '', status: '' };
 ROUTES.dash = async function () {
   const depts = [...new Set(LIST.map(x => x.dept).filter(Boolean))].sort();
-  const owners = [...new Set(LIST.filter(x => x.current).map(x => x.current.email))].sort();
   $('#view').innerHTML = `<h2 class="t"><i data-lucide="layout-dashboard" class="icon"></i>حالة الطلبات <span class="hint">— ${P.viewAll ? 'جميع طلبات الشراء' : 'الطلبات المتاحة لك'}</span>
      <span style="flex:1"></span><button class="btn sm" onclick="loadList(true).then(route)"><i data-lucide="refresh-cw" class="icon"></i>تحديث</button></h2>
    <div class="filters card">
@@ -585,22 +585,20 @@ ROUTES.dash = async function () {
      <label class="f">إلى تاريخ<input type="date" id="fTo" value="${DF.to}"></label>
      <label class="f">الجهة الطالبة<select id="fDept"><option value="">الكل</option>${depts.map(d => `<option ${d === DF.dept ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></label>
      <label class="f">الحالة<select id="fSt"><option value="">الكل</option>${Object.keys(SA).map(s => `<option value="${s}" ${s === DF.status ? 'selected' : ''}>${esc(SA[s])}</option>`).join('')}</select></label>
-     <label class="f">المسؤول الحالي<select id="fOw"><option value="">الكل</option>${owners.map(o => `<option ${o === DF.owner ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
      <button class="btn" onclick="Object.keys(DF).forEach(k=>DF[k]='');route()"><i data-lucide="x" class="icon"></i>مسح</button>
    </div><div id="dashBody"></div>`;
-  ['#fFrom', '#fTo', '#fDept', '#fSt', '#fOw'].forEach((s, i) => $(s).onchange = e => { DF[['from', 'to', 'dept', 'status', 'owner'][i]] = e.target.value; dashBody(); });
+  ['#fFrom', '#fTo', '#fDept', '#fSt'].forEach((s, i) => $(s).onchange = e => { DF[['from', 'to', 'dept', 'status'][i]] = e.target.value; dashBody(); });
   dashBody();
 };
 function dashFiltered() {
   return LIST.filter(x => (!DF.from || (x.createdAt || '').slice(0, 10) >= DF.from) && (!DF.to || (x.createdAt || '').slice(0, 10) <= DF.to) &&
-    (!DF.dept || x.dept === DF.dept) && (!DF.status || x.status === DF.status) && (!DF.owner || (x.current && x.current.email === DF.owner)));
+    (!DF.dept || x.dept === DF.dept) && (!DF.status || x.status === DF.status));
 }
 function dashBody() {
   const L = dashFiltered(), c = s => L.filter(x => s.includes(x.status)).length;
   const late = L.filter(overdue).length;
   const tile = (k, ic, lb, v, cls, flt) => `<div class="tile ${cls || ''}" onclick="${flt ? `DF.status='${flt}';route()` : ''}"><div class="k"><i data-lucide="${ic}" class="icon"></i>${lb}</div><div class="v">${v}</div></div>`;
-  const pend = Object.entries(groupBy(L.filter(x => x.current), x => (x.current.name || x.current.email))).map(([l, a]) => ({ l, v: a.length })).sort((a, b) => b.v - a.v).slice(0, 10);
-  const byStatus = Object.keys(SA).map(s => ({ l: SA[s], v: c([s]) })).filter(r => r.v);
+  /* v3.7: «الطلبات حسب الحالة» و«الطلبات المنتظرة لدى كل موقّع» حُذفتا من «حالة الطلبات» (البطاقات أعلاه تغطي الحالات) */
   $('#dashBody').innerHTML = `<div class="tiles">
     ${tile('t', 'files', 'إجمالي طلبات الشراء', L.length)}
     ${tile('n', 'file-plus-2', 'جديدة (مسودة / توقيع الجهة)', c(['draft', 'req_sign', 'returned']), 'info')}
@@ -610,10 +608,6 @@ function dashBody() {
     ${tile('a', 'badge-check', 'مكتملة ومعتمدة', c(['approved']), 'ok', 'approved')}
     ${tile('r', 'octagon-x', 'مرفوضة', c(['rejected']), 'bad', 'rejected')}
     ${tile('l', 'alarm-clock', 'متأخرة عن المدة المستهدفة', late, 'bad')}
-  </div>
-  <div class="grid g2">
-    <div class="card"><h3 class="s" style="margin-top:0">الطلبات حسب الحالة</h3>${bars(byStatus)}</div>
-    <div class="card"><h3 class="s" style="margin-top:0">الطلبات المنتظرة لدى كل موقّع</h3>${bars(pend)}</div>
   </div>
   <div class="card"><h3 class="s" style="margin-top:0">أحدث الطلبات</h3>${poTable(L.slice().sort((a, b) => String(b.updatedAt).localeCompare(a.updatedAt)).slice(0, 12))}</div>`;
   icons();

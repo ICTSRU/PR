@@ -5,6 +5,10 @@
 
 ---
 
+## [v3.7] — 2026-12-17
+### تغيّر · Changed
+- v3.7 — «حالة الطلبات»: removed the two bar charts «الطلبات حسب الحالة» and «الطلبات المنتظرة لدى كل موقّع» (status tiles + latest requests remain); removed the «المسؤول الحالي» (current owner) filter
+
 ## [v3.6] — 2026-12-17
 ### تغيّر · Changed
 - v3.6 — platform icon (POFlow): SVG + PNG 32/64/180/192/512 in assets/, browser-tab favicon for the login page and the Apps Script app, apple-touch-icon, manifest.webmanifest (install to home screen), and the icon in the header
