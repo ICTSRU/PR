@@ -5,6 +5,10 @@
 
 ---
 
+## [v3.8] — 2026-12-17
+### تغيّر · Changed
+- v3.8 — «حالة الطلبات»: tile numbers aligned on one line (value pinned to the bottom of each tile, whatever the label length)
+
 ## [v3.7] — 2026-12-17
 ### تغيّر · Changed
 - v3.7 — «حالة الطلبات»: removed the two bar charts «الطلبات حسب الحالة» and «الطلبات المنتظرة لدى كل موقّع» (status tiles + latest requests remain); removed the «المسؤول الحالي» (current owner) filter
