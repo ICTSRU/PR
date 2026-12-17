@@ -5,6 +5,10 @@
 
 ---
 
+## [v3.5] — 2026-12-17
+### تغيّر · Changed
+- v3.5 — «بيانات الطلب»: all fields aligned on one line per row (labels on top, boxes on a common bottom line; hints kept inline with their label)
+
 ## [v3.4] — 2026-12-17
 ### تغيّر · Changed
 - v3.4 — «لوحة التحكم» renamed «حالة الطلبات» (Request Status) in the menu, page title, English translation and docs
