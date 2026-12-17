@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#501e8c"/><stop offset="1" stop-color="#0a6eaa"/>
+    </linearGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efe9f8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- network nodes (SRU Tech Background motif) -->
+  <g stroke="#ffffff" stroke-opacity=".22" stroke-width="5" fill="#ffffff" fill-opacity=".35">
+    <path d="M48 120 L120 64 M392 452 L470 404 M440 96 L476 168" fill="none"/>
+    <circle cx="48" cy="120" r="9"/><circle cx="120" cy="64" r="9"/>
+    <circle cx="392" cy="452" r="9"/><circle cx="470" cy="404" r="9"/>
+    <circle cx="440" cy="96" r="9"/><circle cx="476" cy="168" r="9"/>
+  </g>
+  <!-- document -->
+  <path d="M150 96 H306 L378 168 V400 a24 24 0 0 1 -24 24 H150 a24 24 0 0 1 -24 -24 V120 a24 24 0 0 1 24 -24 Z" fill="url(#pg)"/>
+  <path d="M306 96 V148 a20 20 0 0 0 20 20 H378 Z" fill="#c9b6e6"/>
+  <!-- item lines -->
+  <g stroke="#501e8c" stroke-width="16" stroke-linecap="round">
+    <path d="M170 200 H260"/><path d="M170 244 H330"/><path d="M170 288 H300"/>
+  </g>
+  <!-- signature stroke -->
+  <path d="M168 358 c18 -34 34 -34 36 -6 c2 22 18 22 30 0 c10 -18 22 -18 28 0 c6 16 20 14 34 2" fill="none" stroke="#0a6eaa" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- approval badge -->
+  <circle cx="372" cy="380" r="70" fill="#1f9d63" stroke="#ffffff" stroke-width="14"/>
+  <path d="M340 382 l22 22 l44 -46" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

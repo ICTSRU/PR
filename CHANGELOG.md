@@ -5,6 +5,10 @@
 
 ---
 
+## [v3.6] — 2026-12-17
+### تغيّر · Changed
+- v3.6 — platform icon (POFlow): SVG + PNG 32/64/180/192/512 in assets/, browser-tab favicon for the login page and the Apps Script app, apple-touch-icon, manifest.webmanifest (install to home screen), and the icon in the header
+
 ## [v3.5] — 2026-12-17
 ### تغيّر · Changed
 - v3.5 — «بيانات الطلب»: all fields aligned on one line per row (labels on top, boxes on a common bottom line; hints kept inline with their label)

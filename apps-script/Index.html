@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="version" content="3.5">
+<meta name="version" content="3.6">
 <title>منصة طلبات الشراء | POFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -37,6 +37,8 @@ header.hero{color:#fff}
 header.hero .in{max-width:1360px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 header.hero .mark{width:50px;height:50px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
 header.hero .mark svg{width:30px;height:30px}
+header.hero .mark.app-icon{background:none;box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:12px;overflow:hidden}
+header.hero .mark.app-icon svg{width:50px;height:50px;display:block}
 header.hero h1{margin:0;font-size:1.3rem;line-height:1.3}
 header.hero .sub{font-size:.82rem;color:#d9cdee}
 header.hero .grow{flex:1;min-width:200px}
@@ -329,7 +331,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 </div></div>
 
 <header class="hero sru-tech-bg no-print"><div class="in">
-  <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h5"/><path d="M8 17c1.5-1.5 2.5 1 4 0s2-2 4-.5"/></svg></div>
+  <div class="mark app-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="POFlow"><defs><linearGradient id="pfBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#501e8c"/><stop offset="1" stop-color="#0a6eaa"/></linearGradient><linearGradient id="pfPg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efe9f8"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#pfBg)"/><g stroke="#ffffff" stroke-opacity=".22" stroke-width="5" fill="#ffffff" fill-opacity=".35"><path d="M48 120 L120 64 M392 452 L470 404 M440 96 L476 168" fill="none"/><circle cx="48" cy="120" r="9"/><circle cx="120" cy="64" r="9"/><circle cx="392" cy="452" r="9"/><circle cx="470" cy="404" r="9"/><circle cx="440" cy="96" r="9"/><circle cx="476" cy="168" r="9"/></g><path d="M150 96 H306 L378 168 V400 a24 24 0 0 1 -24 24 H150 a24 24 0 0 1 -24 -24 V120 a24 24 0 0 1 24 -24 Z" fill="url(#pfPg)"/><path d="M306 96 V148 a20 20 0 0 0 20 20 H378 Z" fill="#c9b6e6"/><g stroke="#501e8c" stroke-width="16" stroke-linecap="round"><path d="M170 200 H260"/><path d="M170 244 H330"/><path d="M170 288 H300"/></g><path d="M168 358 c18 -34 34 -34 36 -6 c2 22 18 22 30 0 c10 -18 22 -18 28 0 c6 16 20 14 34 2" fill="none" stroke="#0a6eaa" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="372" cy="380" r="70" fill="#1f9d63" stroke="#ffffff" stroke-width="14"/><path d="M340 382 l22 22 l44 -46" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="grow"><h1>منصة طلبات الشراء</h1>
     <div class="sub en">Purchase Request Platform · POFlow</div></div>
   <div class="who">
@@ -345,7 +347,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 <main><div id="view"><div class="loading">جارٍ التحميل…</div></div></main>
 
 <footer class="sru-footer sru-tech-bg-dark no-print"><div class="in">
-  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v3.5</span></div>
+  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v3.6</span></div>
   <div class="toolbar">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> or Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItoc" alt="ITOC — IT Operations Center"></a>
@@ -461,7 +463,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 
 <script>
 /* =========================================================
-   POFlow v3.5 — Purchase Request Platform (منصة طلبات الشراء)
+   POFlow v3.6 — Purchase Request Platform (منصة طلبات الشراء)
    Single-page app served by Apps Script (BOOT injected by doGet). Every call goes to poApi(),
    which re-checks the @sr.edu.sa account and the role on the server.
    E-signatures follow the ICTD Policy Platform model (v3.4).
