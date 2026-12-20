@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- *  POFlow v3.9 — منصة طلبات الشراء
+ *  POFlow v4.0 — منصة طلبات الشراء
  *  Purchase Request Platform
  *  Built on SRU Secure Access Kit v1.4 — access limited to @sr.edu.sa accounts
  *  E-signature logic = the ICTD Policy Platform model (v3.4), applied to a sequential PO workflow:
@@ -29,7 +29,7 @@
 const APP_NAME       = 'منصة طلبات الشراء';
 const APP_NAME_EN    = 'Purchase Request Platform · POFlow';
 const APP_SHORT      = 'POFlow';
-const APP_VERSION    = '3.9';
+const APP_VERSION    = '4.0';
 const ALLOWED_DOMAIN = 'sr.edu.sa';
 const FAVICON_URL    = 'https://ictsru.github.io/PR/assets/poflow-icon-64.png';   // v3.6: platform icon
 const TZ             = 'Asia/Riyadh';
@@ -119,7 +119,7 @@ const DEFAULT_SETTINGS = {
   ESCALATE_DAYS: '3',              // escalate after N days on one step (or when the target date passes)
   TARGET_DAYS: '5',                // default target for completing approvals (days after routing)
   APP_URL: '',
-  UI_DEFAULT: 'min',               // v3.9: default UI for users who have not chosen — 'min' (simplified) | 'classic' (v3.8)                     // v3.3: public Web App /exec URL for links (empty = the pinned WEB_APP_URL)
+  UI_DEFAULT: 'classic',           // v4.0: default UI for users who have not chosen — 'classic' (v3.8 look, default again) | 'min' (simplified)                     // v3.3: public Web App /exec URL for links (empty = the pinned WEB_APP_URL)
   CURRENCY: 'SAR',
   COMPANY_AR: 'شركة سليمان بن عبدالعزيز الراجحي للتعليم والتنمية',
   COMPANY_EN: 'Sulaiman Bin Abdul Aziz Al-Rajhi Educational and Development Company',
@@ -446,7 +446,7 @@ function setting_(k) { return settingsAll_()[k]; }
 function settingJson_(k, dflt) { try { return JSON.parse(setting_(k)); } catch (e) { return dflt; } }
 function publicSettings_() {
   const s = settingsAll_();
-  return { CURRENCY: s.CURRENCY, COMPANY_AR: s.COMPANY_AR, COMPANY_EN: s.COMPANY_EN, TARGET_DAYS: s.TARGET_DAYS, UI_DEFAULT: s.UI_DEFAULT === 'classic' ? 'classic' : 'min',
+  return { CURRENCY: s.CURRENCY, COMPANY_AR: s.COMPANY_AR, COMPANY_EN: s.COMPANY_EN, TARGET_DAYS: s.TARGET_DAYS, UI_DEFAULT: s.UI_DEFAULT === 'min' ? 'min' : 'classic',
            DOA: settingJson_('DOA', DEFAULT_DOA), POSITIONS: settingJson_('POSITIONS', []), DEPTS: settingJson_('DEPTS', []),
            BUDGETS: settingJson_('BUDGETS', []), sigDefault: displayDefault_() };
 }

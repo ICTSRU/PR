@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="version" content="3.9">
+<meta name="version" content="4.0">
 <title>منصة طلبات الشراء | POFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -419,9 +419,9 @@ table.dm-t tbody tr.sel{background:var(--purple-light)}
 </style>
 </head>
 <body>
-<script>/* v3.9: pick the UI before first paint — ?ui= (URL) › user's own choice › simplified */
+<script>/* v3.9: pick the UI before first paint — ?ui= (URL) › user's own choice › classic (v4.0: the v3.8 look is the default again) */
 (function () { var m = ''; try { m = (window.BOOT && BOOT.params && BOOT.params.ui) || localStorage.getItem('poflow_ui') || ''; } catch (e) {}
-  document.documentElement.setAttribute('data-ui', m === 'classic' ? 'classic' : 'min'); })();</script>
+  document.documentElement.setAttribute('data-ui', m === 'min' ? 'min' : 'classic'); })();</script>
 <div class="ui-min-only no-print" id="minTop">
   <div class="mn-line"></div>
   <header class="mn-hdr"><div class="in">
@@ -455,7 +455,7 @@ table.dm-t tbody tr.sel{background:var(--purple-light)}
 <main><div id="view"><div class="loading">جارٍ التحميل…</div></div></main>
 
 <footer class="sru-footer sru-tech-bg-dark no-print"><div class="in">
-  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v3.9</span></div>
+  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v4.0</span></div>
   <div class="toolbar">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> or Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItoc" alt="ITOC — IT Operations Center"></a>
@@ -590,7 +590,7 @@ table.dm-t tbody tr.sel{background:var(--purple-light)}
 
 <script>
 /* =========================================================
-   POFlow v3.9 — Purchase Request Platform (منصة طلبات الشراء)
+   POFlow v4.0 — Purchase Request Platform (منصة طلبات الشراء)
    Single-page app served by Apps Script (BOOT injected by doGet). Every call goes to poApi(),
    which re-checks the @sr.edu.sa account and the role on the server.
    E-signatures follow the ICTD Policy Platform model (v3.4).
@@ -645,11 +645,11 @@ const SET_TABS = [
 ];
 const isSetTab = k => SET_TABS.some(t => t[0] === k);
 /* ---------- v3.9: simplified UI (Modern Minimalist) with a one-click way back to the classic v3.8 UI ----------
-   choice order: ?ui=classic|min (URL) › the user's own choice (this browser) › Settings › UI_DEFAULT › simplified */
+   choice order: ?ui=classic|min (URL) › the user's own choice (this browser) › Settings › UI_DEFAULT › classic (v4.0) */
 const NAV_MIN = { dash: 'حالة الطلبات', sign: 'التوقيعات', archive: 'الأرشيف' };
-const isMin = () => document.documentElement.getAttribute('data-ui') !== 'classic';
+const isMin = () => document.documentElement.getAttribute('data-ui') === 'min';
 function uiChoice() { try { return (BOOT.params && BOOT.params.ui) || localStorage.getItem('poflow_ui') || ''; } catch (e) { return ''; } }
-function applyUI(m) { document.documentElement.setAttribute('data-ui', m === 'classic' ? 'classic' : 'min'); }
+function applyUI(m) { document.documentElement.setAttribute('data-ui', m === 'min' ? 'min' : 'classic'); }
 function setUI(m) {
   try { localStorage.setItem('poflow_ui', m); } catch (e) {}
   if (BOOT.params) delete BOOT.params.ui;
@@ -1757,7 +1757,7 @@ ROUTES.settings = async function () {
   <div class="card"><h3 class="s" style="margin-top:0">مصفوفة الصلاحيات (مسارات العمل) <span class="hint">— JSON: لكل فئة شرائح بحد أعلى max (null = بلا حد)، والقوائم C (يقترح/يوصي) وA (يعتمد) وI (يعلم)</span></h3>
     <textarea id="sDoa" class="mono" style="min-height:260px;direction:ltr;text-align:left">${esc(JSON.stringify(js('DOA'), null, 2))}</textarea></div>
   <div class="card"><h3 class="s" style="margin-top:0">واجهة المنصة</h3><div class="grid g3">
-    <label class="f">الواجهة الافتراضية للمستخدمين<select data-set="UI_DEFAULT"><option value="min" ${s.UI_DEFAULT !== 'classic' ? 'selected' : ''}>المبسّطة (الإصدار 3.9)</option><option value="classic" ${s.UI_DEFAULT === 'classic' ? 'selected' : ''}>الكلاسيكية (الإصدار 3.8)</option></select></label>
+    <label class="f">الواجهة الافتراضية للمستخدمين<select data-set="UI_DEFAULT"><option value="classic" ${s.UI_DEFAULT !== 'min' ? 'selected' : ''}>الكلاسيكية (الإصدار 3.8)</option><option value="min" ${s.UI_DEFAULT === 'min' ? 'selected' : ''}>المبسّطة (الإصدار 3.9)</option></select></label>
     <div class="f" style="grid-column:span 2"><span class="hint">تسري على من لم يختر واجهته بنفسه. يستطيع كل مستخدم التبديل في أي وقت: «قائمة المستخدم › الواجهة الكلاسيكية» أو زر «الواجهة المبسّطة» أعلى الصفحة الكلاسيكية. ويمكن فرض واجهة عبر الرابط: <span class="en">?ui=classic</span> أو <span class="en">?ui=min</span>.</span></div>
   </div></div>
   <div class="card toolbar"><button class="btn primary" onclick="saveSettings()"><i data-lucide="save" class="icon"></i>حفظ الإعدادات</button><span class="hint">تسري خلال 5 دقائق (ذاكرة مؤقتة).</span></div>`;
@@ -2298,7 +2298,7 @@ SET_TABS.forEach(([k]) => { const f = ROUTES[k]; if (!f) return; ROUTES[k] = asy
   $('#mnName').textContent = BOOT.name || ME.split('@')[0]; $('#mnAv').textContent = (ME || '?').charAt(0).toUpperCase();
   $('#umMail').textContent = ME; $('#umRole').textContent = BOOT.roleAr || '';
   if (!P.sign) $('#umSigs').hidden = true; if (!P.create) $('#mnNew').hidden = true;
-  if (!uiChoice()) applyUI(SET.UI_DEFAULT === 'classic' ? 'classic' : 'min');
+  if (!uiChoice()) applyUI(SET.UI_DEFAULT === 'min' ? 'min' : 'classic');
   wirePad();
   const p = BOOT.params || {};
   if (p.po && p.page && ROUTES[p.page] && !location.hash) history.replaceState(null, '', '#' + p.page + '/' + p.po);

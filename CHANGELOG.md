@@ -5,6 +5,10 @@
 
 ---
 
+## [v4.0] — 2026-12-20
+### تغيّر · Changed
+- v4.0 — back to the v3.8 look by default: «الواجهة الكلاسيكية» is the default UI again (Settings › UI_DEFAULT = classic); the simplified UI stays available on demand — «الواجهة المبسّطة» button on the header, Settings › «واجهة المنصة», or the link ?ui=min
+
 ## [v3.9] — 2026-12-20
 ### تغيّر · Changed
 - v3.9 — simplified UI «Modern Minimalist» (design option 1): one white header bar (SRU logo, text-only nav, one primary «طلب شراء جديد» button, user menu holding notifications / my signatures / settings / help / language / theme); «حالة الطلبات» rebuilt — 8 tiles → status tabs with counts (zero tabs muted, «متأخرة» only when needed), search + filters on demand, 5-column table, details panel on row click (serial, owner, open, PDF preview), auto-refresh every minute; phone layout; slim footer. Way back to v3.8 at any time: user menu › «الواجهة الكلاسيكية (الإصدار 3.8)» (remembered per browser), «الواجهة المبسّطة» button on the classic header, Settings › «واجهة المنصة» (default for everyone: UI_DEFAULT), or the link ?ui=classic; branch release/v3.8 for a full code rollback

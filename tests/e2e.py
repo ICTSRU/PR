@@ -48,7 +48,7 @@ def page_as(browser, email, hash_='', ui='classic', vp=None):
     ctx = browser.new_context(viewport=vp or {'width': 1400, 'height': 1000}, locale='ar-SA', accept_downloads=True)
     ctx.route('**/*', router)
     # v3.9: the A–C checks drive the classic v3.8 UI (same buttons as before); block D drives the simplified UI
-    if ui == 'classic': ctx.add_init_script("try{if(!sessionStorage.getItem('__ui')){localStorage.setItem('poflow_ui','classic');sessionStorage.setItem('__ui','1')}}catch(e){}")
+    if ui in ('classic', 'min'): ctx.add_init_script("try{if(!sessionStorage.getItem('__ui')){localStorage.setItem('poflow_ui','%s');sessionStorage.setItem('__ui','1')}}catch(e){}" % ui)
     pg = ctx.new_page()
     pg.on('dialog', lambda d: d.accept())
     pg.on('pageerror', lambda e: print('    [pageerror]', email, e))
@@ -428,6 +428,9 @@ with sync_playwright() as p:
     mn.goto(f'{BASE}/?as={OWNER}&ui=classic#dash'); mn.wait_for_selector('.tiles', timeout=20000)
     ok(mn.is_visible('header.hero'), 'URL ?ui=classic forces the classic UI')
     mn.context.close()
+    dflt = page_as(br, OWNER, 'dash', ui=None); dflt.wait_for_selector('.tiles', timeout=20000)
+    ok(dflt.is_visible('header.hero') and not dflt.is_visible('#minTop'), 'v4.0: with no choice made, the platform opens in the classic v3.8 UI (default)')
+    dflt.context.close()
     ph = page_as(br, OWNER, 'dash', ui='min', vp={'width': 390, 'height': 844}); ph.wait_for_selector('#dmTabs .dm-tab')
     ok(ph.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), 'simplified page fits a 390px phone without sideways scrolling')
     ph.screenshot(path=f'{OUT}/35-min-phone.png', full_page=True)
