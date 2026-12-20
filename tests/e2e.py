@@ -400,7 +400,9 @@ with sync_playwright() as p:
     pr = page_as(br, PROC, 'dash'); pr.wait_for_selector('#nav a')
     ok('وارد المشتريات' in pr.inner_text('#nav'), 'procurement (Editor + procurement) keeps its full menu')
     ad = page_as(br, OWNER, 'dash'); ad.wait_for_selector('#nav a')
-    ok('الإعدادات' in ad.inner_text('#nav') and 'التقارير' in ad.inner_text('#nav'), 'Admin keeps the full menu')
+    an = [t.strip() for t in ad.locator('#nav a').all_inner_texts()]
+    ok('طلباتي' not in an and not any('صندوق التوقيعات' in t for t in an) and 'الإعدادات' in an and any('التقارير' in t for t in an), f'Admin menu without «طلباتي» and «صندوق التوقيعات والمهام» ({" · ".join(an)})')
+    ad.screenshot(path=f'{OUT}/34-admin-menu.png', clip={'x': 0, 'y': 0, 'width': 1400, 'height': 260})
     pr.context.close(); ad.context.close()
     br.close()
 print(f'\n{passed} browser checks passed ✔')

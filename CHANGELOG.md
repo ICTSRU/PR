@@ -5,6 +5,10 @@
 
 ---
 
+## [v4.3] — 2026-12-20
+### تغيّر · Changed
+- v4.3 — Admin menu: «طلباتي» and «صندوق التوقيعات والمهام» removed from the Admin (مدير النظام) menu; both pages still open from their links and e-mails
+
 ## [v4.2] — 2026-12-20
 ### تغيّر · Changed
 - v4.2 — Editor menu: a user with the Editor role (not procurement) sees only «حالة الطلبات» and «طلب شراء جديد»; Admin, procurement and Viewer menus unchanged; other pages still open from their links (e-mails, request page), so signing is unaffected
