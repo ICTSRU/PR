@@ -5,6 +5,10 @@
 
 ---
 
+## [v4.1] — 2026-12-20
+### تغيّر · Changed
+- v4.1 — the simplified UI (v3.9) is removed from the code for good: classic v3.8 interface only (header, «حالة الطلبات», settings, translations and tests as in v3.8; the UI_DEFAULT setting and ?ui= link are gone)
+
 ## [v4.0] — 2026-12-20
 ### تغيّر · Changed
 - v4.0 — back to the v3.8 look by default: «الواجهة الكلاسيكية» is the default UI again (Settings › UI_DEFAULT = classic); the simplified UI stays available on demand — «الواجهة المبسّطة» button on the header, Settings › «واجهة المنصة», or the link ?ui=min

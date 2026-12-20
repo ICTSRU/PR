@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- *  POFlow v4.0 — منصة طلبات الشراء
+ *  POFlow v4.1 — منصة طلبات الشراء
  *  Purchase Request Platform
  *  Built on SRU Secure Access Kit v1.4 — access limited to @sr.edu.sa accounts
  *  E-signature logic = the ICTD Policy Platform model (v3.4), applied to a sequential PO workflow:
@@ -29,7 +29,7 @@
 const APP_NAME       = 'منصة طلبات الشراء';
 const APP_NAME_EN    = 'Purchase Request Platform · POFlow';
 const APP_SHORT      = 'POFlow';
-const APP_VERSION    = '4.0';
+const APP_VERSION    = '4.1';
 const ALLOWED_DOMAIN = 'sr.edu.sa';
 const FAVICON_URL    = 'https://ictsru.github.io/PR/assets/poflow-icon-64.png';   // v3.6: platform icon
 const TZ             = 'Asia/Riyadh';
@@ -118,8 +118,7 @@ const DEFAULT_SETTINGS = {
   REMIND_HOURS: '24',              // reminder to the current signer after N hours without action
   ESCALATE_DAYS: '3',              // escalate after N days on one step (or when the target date passes)
   TARGET_DAYS: '5',                // default target for completing approvals (days after routing)
-  APP_URL: '',
-  UI_DEFAULT: 'classic',           // v4.0: default UI for users who have not chosen — 'classic' (v3.8 look, default again) | 'min' (simplified)                     // v3.3: public Web App /exec URL for links (empty = the pinned WEB_APP_URL)
+  APP_URL: '',                     // v3.3: public Web App /exec URL for links (empty = the pinned WEB_APP_URL)
   CURRENCY: 'SAR',
   COMPANY_AR: 'شركة سليمان بن عبدالعزيز الراجحي للتعليم والتنمية',
   COMPANY_EN: 'Sulaiman Bin Abdul Aziz Al-Rajhi Educational and Development Company',
@@ -172,7 +171,6 @@ function doGet(e) {
   const info = userInfo_(email);
   const params = {};
   ['po', 'page', 'verify', 'version', 'lang', 'theme'].forEach(function (k) { if (p[k] != null) params[k] = String(p[k]).slice(0, 60); });
-  if (/^(min|classic)$/.test(p.ui || '')) params.ui = p.ui;   // v3.9: ?ui=classic|min forces the interface
   const boot = {
     gas: true, app: APP_NAME, appEn: APP_NAME_EN, short: APP_SHORT, version: APP_VERSION,
     user: email, name: info.name, role: info.role, roleAr: ROLE_AR[info.role], perms: perms_(info.role),
@@ -446,7 +444,7 @@ function setting_(k) { return settingsAll_()[k]; }
 function settingJson_(k, dflt) { try { return JSON.parse(setting_(k)); } catch (e) { return dflt; } }
 function publicSettings_() {
   const s = settingsAll_();
-  return { CURRENCY: s.CURRENCY, COMPANY_AR: s.COMPANY_AR, COMPANY_EN: s.COMPANY_EN, TARGET_DAYS: s.TARGET_DAYS, UI_DEFAULT: s.UI_DEFAULT === 'min' ? 'min' : 'classic',
+  return { CURRENCY: s.CURRENCY, COMPANY_AR: s.COMPANY_AR, COMPANY_EN: s.COMPANY_EN, TARGET_DAYS: s.TARGET_DAYS,
            DOA: settingJson_('DOA', DEFAULT_DOA), POSITIONS: settingJson_('POSITIONS', []), DEPTS: settingJson_('DEPTS', []),
            BUDGETS: settingJson_('BUDGETS', []), sigDefault: displayDefault_() };
 }
@@ -1859,7 +1857,7 @@ function verifyByHash_(email, hash) {
 /* =============================== Helpers =============================== */
 
 /** v2.1: UI language / theme passed on from the login page (?lang=en|ar&theme=dark|light). */
-function uiPrefs_(p) { const o = {}; if (/^(ar|en)$/.test(p.lang || '')) o.lang = p.lang; if (/^(dark|light)$/.test(p.theme || '')) o.theme = p.theme; if (/^(min|classic)$/.test(p.ui || '')) o.ui = p.ui; return o; }
+function uiPrefs_(p) { const o = {}; if (/^(ar|en)$/.test(p.lang || '')) o.lang = p.lang; if (/^(dark|light)$/.test(p.theme || '')) o.theme = p.theme; return o; }
 function include(name) { return HtmlService.createHtmlOutputFromFile(name).getContent(); }
 function safeJson_(o) { return JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); }
 function norm_(s) { return String(s || '').trim().toLowerCase(); }
