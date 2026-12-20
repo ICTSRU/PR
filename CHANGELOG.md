@@ -5,6 +5,10 @@
 
 ---
 
+## [v4.2] — 2026-12-20
+### تغيّر · Changed
+- v4.2 — Editor menu: a user with the Editor role (not procurement) sees only «حالة الطلبات» and «طلب شراء جديد»; Admin, procurement and Viewer menus unchanged; other pages still open from their links (e-mails, request page), so signing is unaffected
+
 ## [v4.1] — 2026-12-20
 ### تغيّر · Changed
 - v4.1 — the simplified UI (v3.9) is removed from the code for good: classic v3.8 interface only (header, «حالة الطلبات», settings, translations and tests as in v3.8; the UI_DEFAULT setting and ?ui= link are gone)

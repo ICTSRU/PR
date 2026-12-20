@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="version" content="4.1">
+<meta name="version" content="4.2">
 <title>منصة طلبات الشراء | POFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -350,7 +350,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 <main><div id="view"><div class="loading">جارٍ التحميل…</div></div></main>
 
 <footer class="sru-footer sru-tech-bg-dark no-print"><div class="in">
-  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v4.1</span></div>
+  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v4.2</span></div>
   <div class="toolbar">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> or Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItoc" alt="ITOC — IT Operations Center"></a>
@@ -466,7 +466,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 
 <script>
 /* =========================================================
-   POFlow v4.1 — Purchase Request Platform (منصة طلبات الشراء)
+   POFlow v4.2 — Purchase Request Platform (منصة طلبات الشراء)
    Single-page app served by Apps Script (BOOT injected by doGet). Every call goes to poApi(),
    which re-checks the @sr.edu.sa account and the role on the server.
    E-signatures follow the ICTD Policy Platform model (v3.4).
@@ -512,6 +512,10 @@ const NAV = [
   ['reports', 'chart-column', 'التقارير', () => P.viewAll],
   ['settings', 'settings', 'الإعدادات', () => true]
 ];
+/* v4.2: an Editor (محرر — not procurement) sees only «حالة الطلبات» and «طلب شراء جديد» in the menu.
+   The other pages stay reachable from their links (e-mail «فتح الطلب وتوقيعه», the request page), so signing is unaffected. */
+const NAV_EDITOR = ['dash', 'new'];
+const navOn = n => n[3]() && (BOOT.role !== 'editor' || NAV_EDITOR.includes(n[0]));
 /* v2.6: «التحقق» و«سجل التدقيق» و«المستخدمون والصلاحيات» أصبحت تبويبات داخل صفحة الإعدادات (كل تبويب حسب الصلاحية) */
 const SET_TABS = [
   ['settings', 'sliders-horizontal', 'الإعدادات العامة', () => P.admin],
@@ -527,7 +531,7 @@ function setTabsHtml(k) {
 function renderNav(k) {
   const cnt = { inbox: LIST.filter(x => x.status === 'proc_review').length, sign: LIST.filter(x => x.mine).length, settings: P.admin ? BOOT.pendingRequests || 0 : 0 };
   if (isSetTab(k)) k = 'settings';
-  $('#nav').innerHTML = NAV.filter(n => n[3]()).map(n => `<a href="#${n[0]}" class="${n[0] === k ? 'on' : ''}"><i data-lucide="${n[1]}" class="icon"></i>${n[2]}${cnt[n[0]] ? ` <span class="badge">${cnt[n[0]]}</span>` : ''}</a>`).join('');
+  $('#nav').innerHTML = NAV.filter(navOn).map(n => `<a href="#${n[0]}" class="${n[0] === k ? 'on' : ''}"><i data-lucide="${n[1]}" class="icon"></i>${n[2]}${cnt[n[0]] ? ` <span class="badge">${cnt[n[0]]}</span>` : ''}</a>`).join('');
   icons();
 }
 let LIST = [], LIST_AT = 0;
