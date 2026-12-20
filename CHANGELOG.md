@@ -5,6 +5,10 @@
 
 ---
 
+## [v4.4] — 2026-12-20
+### تغيّر · Changed
+- v4.4 — PDF preview: with «تضمين المرفقات» ticked the attachments now appear in the preview itself (each PDF page and image after the form pages, labelled «مرفق n: name»), not only in the downloaded PDF; preview errors are shown instead of a stuck «جارٍ إضافة المرفق…»
+
 ## [v4.3] — 2026-12-20
 ### تغيّر · Changed
 - v4.3 — Admin menu: «طلباتي» and «صندوق التوقيعات والمهام» removed from the Admin (مدير النظام) menu; both pages still open from their links and e-mails

@@ -34,6 +34,8 @@ LIBS = {
     'qrcode.min.js': ('qrcode-generator/qrcode.js', 'application/javascript'),
     'lucide.min.js': ('lucide/dist/umd/lucide.min.js', 'application/javascript'),
     'pdf-lib.min.js': ('pdf-lib/dist/pdf-lib.min.js', 'application/javascript'),
+    '/pdf.min.js': ('pdfjs-dist/build/pdf.min.js', 'application/javascript'),
+    '/pdf.worker.min.js': ('pdfjs-dist/build/pdf.worker.min.js', 'application/javascript'),
 }
 def router(route):
     u = route.request.url
@@ -187,6 +189,31 @@ with sync_playwright() as p:
     n = d.locator('#pvPages .pvpg').count()
     ok(n >= 3, f'dashboard «معاينة» shows the official form + DoA + certificate ({n} pages)')
     d.screenshot(path=f'{OUT}/11-preview.png')
+    # v4.4 — «تضمين المرفقات»: the attachments appear in the preview itself, not only in the downloaded PDF
+    d.evaluate("""async () => {
+      await loadPdfLib();
+      const doc = await PDFLib.PDFDocument.create(), font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+      doc.addPage([595, 842]).drawText('Quotation - test attachment page 1', { x: 60, y: 760, size: 22, font });
+      doc.addPage([595, 842]).drawText('page 2', { x: 60, y: 760, size: 22, font });
+      const pdfB64 = toB64(await doc.save());
+      const cv = document.createElement('canvas'); cv.width = 300; cv.height = 200; const cx = cv.getContext('2d'); cx.fillStyle = '#0a6eaa'; cx.fillRect(0, 0, 300, 200);
+      const pngB64 = cv.toDataURL('image/png').split(',')[1];
+      window.__realCall = call;
+      window.call = async q => q.action === 'attachment' ? { b64: q.attId === 'tA' ? pdfB64 : pngB64 } : window.__realCall(q);
+      PV.d = JSON.parse(JSON.stringify(PV.d));
+      PV.d.attachments = [{ id: 'tA', name: 'quote.pdf', mime: 'application/pdf' }, { id: 'tB', name: 'photo.png', mime: 'image/png' }];
+      $('#pvAtt').checked = true;
+      try { await pvRender(); } finally { window.call = window.__realCall; }
+    }""")
+    att = d.locator('#pvPages .pvpg.att')
+    caps = ' | '.join(att.locator('figcaption').all_inner_texts())
+    ok(att.count() == 3 and 'quote.pdf' in caps and 'photo.png' in caps, f'«تضمين المرفقات» shows the attachments in the preview: 2 PDF pages + 1 image ({att.count()})')
+    ink = d.evaluate("""() => { const i = document.querySelector('#pvPages .pvpg.att img'), c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+      const x = c.getContext('2d'); x.drawImage(i, 0, 0); const px = x.getImageData(0, 0, c.width, Math.round(c.height * .2)).data; let n = 0;
+      for (let k = 0; k < px.length; k += 4) if (px[k] < 128) n++; return n; }""")
+    ok(ink > 200, f'PDF attachment page is drawn with its text, not blank ({ink} dark pixels)')
+    d.evaluate("document.querySelectorAll('#pvPages .pvpg.att')[1].scrollIntoView({block: 'start'})"); d.wait_for_timeout(300); d.screenshot(path=f'{OUT}/35-preview-attachments.png')
+    d.evaluate("PV.d.attachments = []; $('#pvAtt').checked = false; pvRender()"); d.wait_for_selector('#pvPages .pvpg:not(.att) img', timeout=120000)
     with d.expect_download() as dl: d.click('#pvDl')
     pth = dl.value.path(); data = open(pth, 'rb').read()
     ok(data[:5] == b'%PDF-', 'preview PDF downloads (' + dl.value.suggested_filename + ')')

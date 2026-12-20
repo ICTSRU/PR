@@ -1247,5 +1247,11 @@
 "✔ وقّعت المستند — اكتملت جميع توقيعاته": "✔ You signed the document — all signatures are complete",
 "✔ وقّعتَ الطلب بصفتك معدّه، وأُرسل": "✔ You signed as the preparer, and",
 "✖ مرفوض": "✖ Rejected",
-"📄 صدرت النسخة النهائية وأُرسلت إلى": "📄 The final copy was issued and sent to"
+"📄 صدرت النسخة النهائية وأُرسلت إلى": "📄 The final copy was issued and sent to",
+"جارٍ عرض المرفق": "Rendering attachment",
+"مرفق": "Attachment",
+"تعذّر إنشاء المعاينة:": "Could not build the preview:",
+"في المعاينة — المرفق مضمَّن في ملف PDF عند التنزيل.": "in the preview — it is included in the downloaded PDF.",
+"تعذّر عرض": "Could not show",
+"بعد صفحات النموذج — تظهر أدناه وفي ملف PDF عند التنزيل": "after the form pages — shown below and in the downloaded PDF"
 }

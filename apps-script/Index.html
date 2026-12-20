@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="version" content="4.3">
+<meta name="version" content="4.4">
 <title>منصة طلبات الشراء | POFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -187,6 +187,7 @@ dialog.wide{width:min(980px,97vw);max-height:94vh}
 .pvbody{background:#e9e5f0;padding:14px;max-height:calc(94vh - 110px);overflow:auto;display:flex;flex-direction:column;align-items:center;gap:14px}
 .pvpg{margin:0;width:min(794px,100%)}.pvpg img{width:100%;display:block;background:#fff;box-shadow:0 4px 18px rgba(36,20,54,.18)}
 .pvpg figcaption{text-align:center;font-size:.78rem;color:var(--muted);margin-top:4px}
+.pvpg.att img{outline:2px solid var(--blue);outline-offset:-2px}.pvpg.att figcaption{color:var(--blue);font-weight:600}
 .pvatt{display:flex;align-items:center;gap:5px;font-size:.82rem;background:rgba(255,255,255,.14);border-radius:4px;padding:2px 8px;cursor:pointer}.pvatt input{width:auto}
 @media (max-width:700px){#dlgPdf .dlg-h{flex-wrap:wrap}}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--purple-dark);color:#fff;padding:10px 18px;border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:999;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw}
@@ -350,7 +351,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 <main><div id="view"><div class="loading">جارٍ التحميل…</div></div></main>
 
 <footer class="sru-footer sru-tech-bg-dark no-print"><div class="in">
-  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v4.3</span></div>
+  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v4.4</span></div>
   <div class="toolbar">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> or Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItoc" alt="ITOC — IT Operations Center"></a>
@@ -466,7 +467,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 
 <script>
 /* =========================================================
-   POFlow v4.3 — Purchase Request Platform (منصة طلبات الشراء)
+   POFlow v4.4 — Purchase Request Platform (منصة طلبات الشراء)
    Single-page app served by Apps Script (BOOT injected by doGet). Every call goes to poApi(),
    which re-checks the @sr.edu.sa account and the role on the server.
    E-signatures follow the ICTD Policy Platform model (v3.4).
@@ -1974,7 +1975,7 @@ async function generatePdfB64(preview, vt) { return (await renderPdf(CUR.d, { pr
 function loadPdfLib() { return window.PDFLib ? Promise.resolve() : loadScript(CDN + '/pdf-lib/1.17.1/pdf-lib.min.js'); }
 async function mergeAttachments(b64, d, onStep) {
   await loadPdfLib();
-  const out = await PDFLib.PDFDocument.load(fromB64(b64)), added = [], skipped = [];
+  const out = await PDFLib.PDFDocument.load(fromB64(b64)), added = [], skipped = [], parts = [];   // v4.4: parts → shown in the preview too
   const signedAtts = (d.attachments || []).filter(a => !a.late);   // v2.9: stage documents are not part of the signed file
   for (const [k, a] of signedAtts.entries()) {
     if (!/^(application\/pdf|image\/(png|jpeg))$/.test(a.mime)) { skipped.push(a.name); continue; }
@@ -1988,12 +1989,30 @@ async function mergeAttachments(b64, d, onStep) {
         const img = a.mime === 'image/png' ? await out.embedPng(bytes) : await out.embedJpg(bytes), W = 595.28, H = 841.89, sc = Math.min(1, (W - 40) / img.width, (H - 40) / img.height);
         out.addPage([W, H]).drawImage(img, { x: (W - img.width * sc) / 2, y: (H - img.height * sc) / 2, width: img.width * sc, height: img.height * sc });
       }
-      added.push(a.name);
+      added.push(a.name); parts.push({ name: a.name, mime: a.mime, bytes });
     } catch (e) { skipped.push(a.name); }
   }
-  return { b64: toB64(await out.save()), added, skipped };
+  return { b64: toB64(await out.save()), added, skipped, parts };
 }
 
+/* v4.4: draw attachment pages for the on-screen preview (pdf.js) — the merged PDF itself is built by pdf-lib above */
+const PDFJS_V = '3.11.174';
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve();
+  return loadScript(CDN + '/pdf.js/' + PDFJS_V + '/pdf.min.js').then(() => { pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + '/pdf.js/' + PDFJS_V + '/pdf.worker.min.js'; });
+}
+async function pdfToImages(bytes, maxPages) {
+  await loadPdfJs();
+  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(bytes).slice(), isEvalSupported: false }).promise, images = [];
+  for (let i = 1; i <= Math.min(doc.numPages, maxPages || 25); i++) {
+    const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 1.5 }), c = document.createElement('canvas');
+    c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+    images.push(c.toDataURL('image/jpeg', 0.85));
+  }
+  return { images, total: doc.numPages };
+}
 /* ---------- v1.6: «معاينة PDF» from the dashboard, the lists and the PO page ---------- */
 const PV = { d: null, b64: '', name: '', final: null, busy: false };
 async function previewPO(id) {
@@ -2017,17 +2036,33 @@ async function previewPO(id) {
 async function pvRender() {
   const d = PV.d; pvButtons(false);
   const box = $('#pvPages'); box.innerHTML = '<div class="loading" id="pvProg">جارٍ إنشاء الصفحات…</div>';
-  let vt = null;
-  if (PV.final) { try { vt = await call({ action: 'vtoken', id: d.meta.id }); } catch (e) { vt = null; } }
-  const r = await renderPdf(d, { preview: !PV.final, vt, onPage: (i, n) => { const p = $('#pvProg'); if (p) p.textContent = 'جارٍ إنشاء الصفحة ' + i + ' من ' + n + '…'; } });
-  PV.b64 = r.b64; PV.name = d.meta.id + '-v' + d.meta.version + (PV.final ? '' : '-preview') + '.pdf';
-  let note = '';
-  if ($('#pvAtt').checked) {
-    const m = await mergeAttachments(r.b64, d, (i, n, nm) => { const p = $('#pvProg'); if (p) p.textContent = 'جارٍ إضافة المرفق ' + i + ' من ' + n + ': ' + nm; });
-    PV.b64 = m.b64; PV.name = PV.name.replace('.pdf', '-with-attachments.pdf');
-    note = `<div class="banner info no-print">أُضيفت ${m.added.length} مرفقات إلى نهاية ملف PDF${m.added.length ? ': ' + m.added.map(esc).join('، ') : ''}${m.skipped.length ? ' · لم يُضمَّن: ' + m.skipped.map(esc).join('، ') : ''}.</div>`;
-  }
-  box.innerHTML = note + r.images.map((u, i) => `<figure class="pvpg"><img src="${u}" alt="صفحة ${i + 1}"><figcaption>صفحة ${i + 1} من ${r.images.length}</figcaption></figure>`).join('');
+  const prog = t => { const p = $('#pvProg'); if (p) p.textContent = t; };
+  const fig = (u, cap, cls) => `<figure class="pvpg ${cls || ''}"><img src="${u}" alt="${esc(cap)}"><figcaption>${esc(cap)}</figcaption></figure>`;
+  try {
+    let vt = null;
+    if (PV.final) { try { vt = await call({ action: 'vtoken', id: d.meta.id }); } catch (e) { vt = null; } }
+    const r = await renderPdf(d, { preview: !PV.final, vt, onPage: (i, n) => prog('جارٍ إنشاء الصفحة ' + i + ' من ' + n + '…') });
+    PV.b64 = r.b64; PV.name = d.meta.id + '-v' + d.meta.version + (PV.final ? '' : '-preview') + '.pdf';
+    let note = '', attHtml = '';
+    if ($('#pvAtt').checked) {
+      const m = await mergeAttachments(r.b64, d, (i, n, nm) => prog('جارٍ إضافة المرفق ' + i + ' من ' + n + ': ' + nm));
+      PV.b64 = m.b64; PV.name = PV.name.replace('.pdf', '-with-attachments.pdf');
+      /* v4.4: the attachments now appear in the preview too (before: only in the downloaded PDF) */
+      for (const [k, a] of m.parts.entries()) {
+        prog('جارٍ عرض المرفق ' + (k + 1) + ' من ' + m.parts.length + ': ' + a.name);
+        const head = 'مرفق ' + (k + 1) + ': ' + a.name;
+        if (a.mime === 'application/pdf') {
+          try {
+            const im = await pdfToImages(a.bytes, 25);
+            attHtml += im.images.map((u, j) => fig(u, head + ' — صفحة ' + (j + 1) + ' من ' + im.total, 'att')).join('');
+            if (im.total > im.images.length) attHtml += `<div class="banner info">يعرض أول ${im.images.length} صفحة من «${esc(a.name)}» — بقية الصفحات موجودة في ملف PDF عند التنزيل.</div>`;
+          } catch (e) { attHtml += `<div class="banner warn">تعذّر عرض «${esc(a.name)}» في المعاينة — المرفق مضمَّن في ملف PDF عند التنزيل.</div>`; }
+        } else attHtml += fig('data:' + a.mime + ';base64,' + toB64(a.bytes), head, 'att');
+      }
+      note = `<div class="banner info no-print">أُضيفت ${m.added.length} مرفقات بعد صفحات النموذج — تظهر أدناه وفي ملف PDF عند التنزيل${m.added.length ? ': ' + m.added.map(esc).join('، ') : ''}${m.skipped.length ? ' · لم يُضمَّن: ' + m.skipped.map(esc).join('، ') : ''}.</div>`;
+    }
+    box.innerHTML = note + r.images.map((u, i) => fig(u, 'صفحة ' + (i + 1) + ' من ' + r.images.length)).join('') + attHtml;
+  } catch (e) { box.innerHTML = `<div class="banner bad">تعذّر إنشاء المعاينة: ${esc(e.message || e)}</div>`; }
   pvButtons(true); icons();
 }
 function pvButtons(on) { ['#pvDl', '#pvOpen', '#pvAtt', '#pvGo'].forEach(q => { const b = $(q); if (b) b.disabled = !on; }); }

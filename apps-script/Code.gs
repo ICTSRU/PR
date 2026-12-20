@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- *  POFlow v4.3 — منصة طلبات الشراء
+ *  POFlow v4.4 — منصة طلبات الشراء
  *  Purchase Request Platform
  *  Built on SRU Secure Access Kit v1.4 — access limited to @sr.edu.sa accounts
  *  E-signature logic = the ICTD Policy Platform model (v3.4), applied to a sequential PO workflow:
@@ -29,7 +29,7 @@
 const APP_NAME       = 'منصة طلبات الشراء';
 const APP_NAME_EN    = 'Purchase Request Platform · POFlow';
 const APP_SHORT      = 'POFlow';
-const APP_VERSION    = '4.3';
+const APP_VERSION    = '4.4';
 const ALLOWED_DOMAIN = 'sr.edu.sa';
 const FAVICON_URL    = 'https://ictsru.github.io/PR/assets/poflow-icon-64.png';   // v3.6: platform icon
 const TZ             = 'Asia/Riyadh';
