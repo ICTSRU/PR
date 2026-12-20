@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="version" content="3.8">
+<meta name="version" content="3.9">
 <title>منصة طلبات الشراء | POFlow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -318,6 +318,97 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 .vbox .vid{font-family:Consolas,monospace;font-size:17px;font-weight:700;color:#1d7a46;letter-spacing:1px}
 .fdoc-host{position:absolute;left:-10000px;top:0;width:794px}
 .blurred{filter:blur(0)}
+/* ===== v3.9: simplified UI «Modern Minimalist» (html[data-ui=min]); classic v3.8 UI = html[data-ui=classic] ===== */
+.ui-min-only{display:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html[data-ui=min] .ui-min-only{display:block}
+html[data-ui=min] .sru-brandbar,html[data-ui=min] header.hero,html[data-ui=min] nav.tabs,html[data-ui=min] footer.sru-footer{display:none!important}
+html[data-ui=min] body{background:var(--surface)}
+.mn-line{height:4px;background:linear-gradient(90deg,#501e8c,#0a6eaa)}
+.mn-hdr{background:var(--surface);border-bottom:1px solid var(--border)}
+.mn-hdr .in{max-width:1360px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.mn-brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}
+.mn-brand img{height:40px;width:auto}
+html[data-theme=dark] .mn-brand img{background:#fff;border-radius:4px;padding:2px 4px}
+.mn-sep{width:1px;height:28px;background:var(--border)}
+.mn-title{font-weight:800;font-size:1.05rem;white-space:nowrap}
+.mn-nav{display:flex;gap:20px;flex-wrap:wrap;flex:1;align-items:center}
+.mn-nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem;padding:8px 0;border-bottom:2px solid transparent;white-space:nowrap}
+.mn-nav a:hover{color:var(--ink)}
+.mn-nav a.on{color:var(--ink);border-bottom-color:var(--accent)}
+.mn-nav .cnt{color:var(--bad);font-family:Arial,sans-serif;font-size:.85rem;margin-inline-start:3px}
+.mn-new{white-space:nowrap}
+.mn-user{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);font:600 .9rem "Cairo",Tahoma,sans-serif;cursor:pointer;min-height:44px;padding:0 4px;position:relative}
+.mn-av{width:32px;height:32px;border-radius:50%;background:var(--purple-light);color:var(--accent);display:grid;place-items:center;font-weight:800}
+html[data-theme=dark] .mn-av{background:var(--surface-2)}
+.mn-user .badge{position:absolute;top:4px;inset-inline-start:24px}
+.umenu .um-sep{height:1px;background:var(--border);margin:4px 0}
+.umenu .nh small{display:block;color:var(--muted);font-weight:400;font-size:.78rem}
+.mn-ftr{border-top:1px solid var(--border);margin-top:24px}
+.mn-ftr .in{max-width:1360px;margin:0 auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.mn-ftr img{height:24px;width:auto;vertical-align:middle;margin-inline-start:8px}
+html[data-theme=dark] .mn-ftr img{background:#fff;border-radius:3px;padding:1px 3px}
+/* dashboard (min) */
+.dm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 10px}
+.dm-head h2{margin:0;font-size:1.7rem;font-weight:800;color:var(--ink)}
+.dm-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin-bottom:14px}
+.dm-tabs{display:flex;gap:20px;flex-wrap:wrap}
+.dm-tab{font:600 .95rem "Cairo",Tahoma,sans-serif;background:none;border:0;border-bottom:2px solid transparent;padding:8px 2px;color:var(--muted);cursor:pointer;min-height:44px}
+.dm-tab:hover{color:var(--ink)}
+.dm-tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.dm-tab.zero{opacity:.7}
+.dm-tab.late{color:var(--bad)}
+.dm-tab .n{font-family:Arial,sans-serif;margin-inline-start:4px}
+.dm-tools{display:flex;gap:8px;align-items:center;padding-bottom:6px}
+.dm-tools input{width:250px;height:40px}
+.dm-tools .btn{height:40px}
+.dm-flt{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;background:var(--surface-2);border-radius:8px;padding:12px 14px;margin-bottom:14px}
+.dm-flt label.f{min-width:150px}
+.dm-flt :is(input,select){height:38px}
+.dm-body{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.dm-main{flex:999 1 560px;min-width:0}
+.dm-side{flex:1 1 280px;max-width:340px;border:1px solid var(--border);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px;background:var(--surface)}
+.dm-side h3{margin:0;font-size:1.1rem;font-weight:800;line-height:1.45}
+.dm-side dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.9rem}
+.dm-side dt{color:var(--muted)}.dm-side dd{margin:0}
+.dm-side .acts{display:flex;gap:8px;flex-wrap:wrap}.dm-side .acts .btn{flex:1;justify-content:center}
+.dm-side .x{background:none;border:0;color:var(--muted);cursor:pointer;width:36px;height:36px;display:grid;place-items:center}
+table.dm-t{width:100%;border-collapse:separate;border-spacing:0}
+table.dm-t th{background:none;color:var(--muted);font-weight:600;font-size:.82rem;text-align:start;padding:8px 10px;border-bottom:1px solid var(--border)}
+table.dm-t td{padding:12px 10px;border-bottom:1px solid var(--border);vertical-align:top;font-size:.93rem}
+table.dm-t tbody tr{cursor:pointer}
+table.dm-t tbody tr:hover td{background:var(--surface-2)}
+table.dm-t tbody tr.sel td{background:var(--purple-light)}
+html[data-theme=dark] table.dm-t tbody tr.sel td{background:var(--surface-2)}
+table.dm-t tbody tr:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.dm-id{font-family:Arial,sans-serif;font-size:.8rem;color:var(--muted)}
+.dm-sub{font-weight:600}
+.dm-st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dm-st i{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+.dm-late{color:var(--bad);font-size:.8rem;font-weight:700}
+.dm-foot{margin:12px 0 0;font-size:.88rem;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.nowrap{white-space:nowrap}
+.umenu{max-height:min(88vh,660px)}
+html[data-theme] .mn-nav a{color:var(--muted)}html[data-theme] .mn-nav a:hover,html[data-theme] .mn-nav a.on{color:var(--ink)}html[data-theme] a.mn-brand{color:var(--ink)}
+.umenu .hi span.badge{display:inline-grid;width:auto;flex-direction:row;vertical-align:middle;margin-inline-start:4px}
+table.dm-t tbody tr.sel{background:var(--purple-light)}
+@media (max-width:720px){
+  .mn-hdr .in{gap:10px}.mn-brand{flex:1}.mn-title{display:none}#mnName{display:none}
+  .mn-user{order:1}.mn-new{order:2;flex-basis:100%;justify-content:center}
+  .mn-nav{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap;gap:18px}
+  .dm-tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;gap:16px}.dm-tab{white-space:nowrap}
+  .dm-tools{width:100%}.dm-tools label{flex:1}.dm-tools input{width:100%}
+  table.dm-t thead{display:none}
+  table.dm-t,table.dm-t tbody{display:block}
+  table.dm-t tbody tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 4px;border-bottom:1px solid var(--border)}
+  table.dm-t td{display:block;padding:0;border:0;background:none!important}
+  table.dm-t td:nth-child(1){grid-column:1;grid-row:1}
+  table.dm-t td:nth-child(3){grid-column:2;grid-row:1;text-align:end;font-weight:700}
+  table.dm-t td:nth-child(2){grid-column:1;grid-row:2;font-size:.82rem;color:var(--muted)}
+  table.dm-t td:nth-child(4){grid-column:1;grid-row:3}
+  table.dm-t td:nth-child(5){grid-column:2;grid-row:3;text-align:end;font-size:.8rem}
+  .dm-side{max-width:none}
+}
 @media print{
   body *{visibility:hidden}
   .printarea,.printarea *{visibility:visible}
@@ -328,6 +419,19 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 </style>
 </head>
 <body>
+<script>/* v3.9: pick the UI before first paint — ?ui= (URL) › user's own choice › simplified */
+(function () { var m = ''; try { m = (window.BOOT && BOOT.params && BOOT.params.ui) || localStorage.getItem('poflow_ui') || ''; } catch (e) {}
+  document.documentElement.setAttribute('data-ui', m === 'classic' ? 'classic' : 'min'); })();</script>
+<div class="ui-min-only no-print" id="minTop">
+  <div class="mn-line"></div>
+  <header class="mn-hdr"><div class="in">
+    <a class="mn-brand" href="#dash"><img id="lgSruMin" alt="جامعة سليمان الراجحي | Sulaiman Alrajhi University"><span class="mn-sep"></span><span class="mn-title">طلبات الشراء</span></a>
+    <nav class="mn-nav" id="navMin" aria-label="القائمة الرئيسية"></nav>
+    <a class="btn primary mn-new" id="mnNew" href="#new"><i data-lucide="plus" class="icon"></i>طلب شراء جديد</a>
+    <button class="mn-user" id="btnUser" onclick="toggleUserMenu()" aria-haspopup="menu" aria-expanded="false" aria-label="قائمة المستخدم: الإشعارات، توقيعاتي، المساعدة، الإعدادات، اللغة، الوضع الليلي، الواجهة الكلاسيكية">
+      <span class="mn-av en" id="mnAv" aria-hidden="true">·</span><span id="mnName" class="en"></span><span class="badge" id="mnBell" hidden>0</span><i data-lucide="chevron-down" class="icon" style="width:14px;height:14px"></i></button>
+  </div></header>
+</div>
 <div class="sru-brandbar no-print"><div class="in">
   <img id="lgSru" alt="جامعة سليمان الراجحي | Sulaiman Alrajhi University">
   <img id="lgIctd" alt="الإدارة التنفيذية للاتصالات وتقنية المعلومات">
@@ -342,6 +446,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
     <button class="hbtn" id="btnSigs" onclick="openSigs()" title="توقيعاتي المشفّرة في سجل توقيعات المنصة"><i data-lucide="signature" class="icon"></i>توقيعاتي</button>
     <button class="hbtn lt" id="btnLang" data-i18n-toggle onclick="I18N.toggleLang()"></button><button class="hbtn" id="btnTheme" data-theme-toggle onclick="I18N.toggleTheme()"></button>
     <span style="position:relative"><button class="hbtn" id="btnBell" onclick="toggleNotif()" title="الإشعارات"><i data-lucide="bell" class="icon"></i><span class="badge" id="bellN" hidden>0</span></button></span>
+    <button class="hbtn" id="btnUiMin" onclick="setUI('min')" title="العودة إلى الواجهة المبسّطة (الإصدار 3.9)"><i data-lucide="sparkles" class="icon"></i>الواجهة المبسّطة</button>
     <span class="chip-u"><span class="en" id="meMail"></span> · <b id="meRole"></b></span>
   </div>
 </div></header>
@@ -350,13 +455,32 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 <main><div id="view"><div class="loading">جارٍ التحميل…</div></div></main>
 
 <footer class="sru-footer sru-tech-bg-dark no-print"><div class="in">
-  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v3.8</span></div>
+  <div>مركز العمليات التقنية <b class="en">ITOC</b> — الإدارة التنفيذية للاتصالات وتقنية المعلومات — جامعة سليمان الراجحي © 2026 · الإصدار <span class="ver en" id="appVer">v3.9</span></div>
   <div class="toolbar">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> or Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItoc" alt="ITOC — IT Operations Center"></a>
   </div>
 </div></footer>
+<footer class="mn-ftr ui-min-only no-print"><div class="in">
+  <span>الدعم الفني: اتصل على <b>*</b> أو راسل <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></span>
+  <span>مركز العمليات التقنية <b class="en">ITOC</b> · الإصدار <span class="en" id="appVerMin"></span><a href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener"><img id="lgItocMin" alt="ITOC — IT Operations Center"></a></span>
+</div></footer>
 <div class="notif" id="notif" hidden role="dialog" aria-label="الإشعارات"></div>
+<div class="notif hmenu umenu" id="userMenu" hidden role="menu" aria-label="قائمة المستخدم">
+  <div class="nh"><span><b class="en" id="umMail"></b><small id="umRole"></small></span></div>
+  <div class="nl">
+    <a class="hi" role="menuitem" href="javascript:void 0" onclick="closeUserMenu();toggleNotif()"><i data-lucide="bell" class="icon"></i><span><b>الإشعارات <span class="badge" id="umBell" hidden>0</span></b><small>آخر ما وصلك من الطلبات</small></span></a>
+    <a class="hi" role="menuitem" id="umSigs" href="javascript:void 0" onclick="closeUserMenu();openSigs()"><i data-lucide="signature" class="icon"></i><span><b>توقيعاتي</b><small>توقيعاتك المشفّرة في سجل التوقيعات</small></span></a>
+    <a class="hi" role="menuitem" href="#settings" onclick="closeUserMenu()"><i data-lucide="settings" class="icon"></i><span><b>الإعدادات</b><small>الإعدادات والمستخدمون وسجل التدقيق والتحقق</small></span></a>
+    <div class="um-sep"></div>
+    <a class="hi howto" role="menuitem" target="_blank" rel="noopener" onclick="closeUserMenu()"><i data-lucide="circle-play" class="icon"></i><span><b>كيفية التوقيع</b><small>فيديو وخطوات التوقيع</small></span></a>
+    <a class="hi" role="menuitem" href="#help/workflow" onclick="closeUserMenu()"><i data-lucide="life-buoy" class="icon"></i><span><b>المساعدة</b><small>سير العمل، دورة الطلب، تتبّع طلب، أسئلة شائعة</small></span></a>
+    <div class="um-sep"></div>
+    <a class="hi" role="menuitem" href="javascript:void 0" onclick="closeUserMenu();I18N.toggleLang()"><i data-lucide="languages" class="icon"></i><span><b>English / العربية</b><small>تبديل لغة الواجهة</small></span></a>
+    <a class="hi" role="menuitem" href="javascript:void 0" onclick="closeUserMenu();I18N.toggleTheme()"><i data-lucide="moon" class="icon"></i><span><b>الوضع الليلي / النهاري</b><small>تبديل ألوان الواجهة</small></span></a>
+    <a class="hi" role="menuitem" id="umClassic" href="javascript:void 0" onclick="setUI('classic')"><i data-lucide="history" class="icon"></i><span><b>الواجهة الكلاسيكية (الإصدار 3.8)</b><small>العودة إلى الشكل السابق — يمكنك الرجوع في أي وقت</small></span></a>
+  </div>
+</div>
 <div class="notif hmenu" id="helpMenu" hidden role="menu" aria-label="المساعدة">
   <div class="nh"><span><i data-lucide="life-buoy" class="icon"></i> المساعدة</span></div>
   <div class="nl">
@@ -466,7 +590,7 @@ html[dir=ltr] [data-bidi]{unicode-bidi:plaintext;text-align:left}
 
 <script>
 /* =========================================================
-   POFlow v3.8 — Purchase Request Platform (منصة طلبات الشراء)
+   POFlow v3.9 — Purchase Request Platform (منصة طلبات الشراء)
    Single-page app served by Apps Script (BOOT injected by doGet). Every call goes to poApi(),
    which re-checks the @sr.edu.sa account and the role on the server.
    E-signatures follow the ICTD Policy Platform model (v3.4).
@@ -520,6 +644,31 @@ const SET_TABS = [
   ['verify', 'shield-check', 'التحقق', () => true]
 ];
 const isSetTab = k => SET_TABS.some(t => t[0] === k);
+/* ---------- v3.9: simplified UI (Modern Minimalist) with a one-click way back to the classic v3.8 UI ----------
+   choice order: ?ui=classic|min (URL) › the user's own choice (this browser) › Settings › UI_DEFAULT › simplified */
+const NAV_MIN = { dash: 'حالة الطلبات', sign: 'التوقيعات', archive: 'الأرشيف' };
+const isMin = () => document.documentElement.getAttribute('data-ui') !== 'classic';
+function uiChoice() { try { return (BOOT.params && BOOT.params.ui) || localStorage.getItem('poflow_ui') || ''; } catch (e) { return ''; } }
+function applyUI(m) { document.documentElement.setAttribute('data-ui', m === 'classic' ? 'classic' : 'min'); }
+function setUI(m) {
+  try { localStorage.setItem('poflow_ui', m); } catch (e) {}
+  if (BOOT.params) delete BOOT.params.ui;
+  closeUserMenu(); $('#notif').hidden = true; closeHelp(); applyUI(m); route();
+  toast(m === 'classic' ? 'الواجهة الكلاسيكية (الإصدار 3.8) — للعودة: زر «الواجهة المبسّطة» أعلى الصفحة' : 'الواجهة المبسّطة (الإصدار 3.9) — للعودة: قائمة المستخدم › الواجهة الكلاسيكية', 5000);
+}
+function setBell(n) { [['#bellN'], ['#mnBell'], ['#umBell']].forEach(([q]) => { const b = $(q); if (b) { b.hidden = !n; b.textContent = n; } }); }
+function toggleUserMenu() {
+  const m = $('#userMenu'), b = $('#btnUser');
+  if (!m.hidden) return closeUserMenu();
+  $('#notif').hidden = true; m.hidden = false; b.setAttribute('aria-expanded', 'true');
+  const r = b.getBoundingClientRect(), w = m.offsetWidth || 340;
+  m.style.top = Math.round(r.bottom + 6) + 'px'; m.style.left = Math.round(Math.min(Math.max(8, r.left), innerWidth - w - 8)) + 'px';
+  icons(); const f = m.querySelector('.hi:not([hidden])'); if (f) f.focus();
+}
+function closeUserMenu() { const m = $('#userMenu'); if (m) m.hidden = true; const b = $('#btnUser'); if (b) b.setAttribute('aria-expanded', 'false'); }
+document.addEventListener('click', e => { const m = $('#userMenu'); if (!m || m.hidden) return; const p = e.composedPath ? e.composedPath() : [e.target]; if (!p.some(el => el && (el.id === 'userMenu' || el.id === 'btnUser'))) closeUserMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = $('#userMenu'); if (m && !m.hidden) { closeUserMenu(); $('#btnUser').focus(); } } });
+window.addEventListener('resize', closeUserMenu);
 function setTabsHtml(k) {
   const t = SET_TABS.filter(x => x[3]());
   return `<nav class="helpnav settabs no-print" aria-label="أقسام الإعدادات">${t.map(x => `<a href="#${x[0]}" class="${x[0] === k ? 'on' : ''}"><i data-lucide="${x[1]}" class="icon"></i> ${x[2]}${x[0] === 'users' && BOOT.pendingRequests ? ` <span class="badge">${BOOT.pendingRequests}</span>` : ''}</a>`).join('')}</nav>`;
@@ -528,6 +677,8 @@ function renderNav(k) {
   const cnt = { inbox: LIST.filter(x => x.status === 'proc_review').length, sign: LIST.filter(x => x.mine).length, settings: P.admin ? BOOT.pendingRequests || 0 : 0 };
   if (isSetTab(k)) k = 'settings';
   $('#nav').innerHTML = NAV.filter(n => n[3]()).map(n => `<a href="#${n[0]}" class="${n[0] === k ? 'on' : ''}"><i data-lucide="${n[1]}" class="icon"></i>${n[2]}${cnt[n[0]] ? ` <span class="badge">${cnt[n[0]]}</span>` : ''}</a>`).join('');
+  /* v3.9 simplified header: text links only; «طلب شراء جديد» is the one primary button, «الإعدادات» moves to the user menu */
+  $('#navMin').innerHTML = NAV.filter(n => n[3]() && n[0] !== 'new' && n[0] !== 'settings').map(n => `<a href="#${n[0]}" class="${n[0] === k ? 'on' : ''}" ${n[0] === k ? 'aria-current="page"' : ''}>${NAV_MIN[n[0]] || n[2]}${cnt[n[0]] ? `<span class="cnt">${cnt[n[0]]}</span>` : ''}</a>`).join('');
   icons();
 }
 let LIST = [], LIST_AT = 0;
@@ -578,7 +729,75 @@ const groupBy = (arr, f) => arr.reduce((m, x) => { const k = f(x); (m[k] = m[k] 
    1 · Dashboard
    ===================================================================== */
 const DF = { from: '', to: '', dept: '', status: '' };
+/* v3.9 «حالة الطلبات» — simplified: status tabs (were 8 tiles) · search · filters on demand · 5 columns · details panel on click */
+const DM = { tab: 'all', q: '', from: '', to: '', dept: '', sel: '', flt: false, limit: 50 };
+const DM_TABS = [
+  ['all', 'الكل', () => true],
+  ['new', 'جديدة', x => ['draft', 'req_sign', 'returned'].includes(x.status)],
+  ['proc', 'لدى المشتريات', x => x.status === 'proc_review'],
+  ['tech', 'المواصفات الفنية', x => x.status === 'tech_specs'],
+  ['sign', 'قيد التوقيع', x => x.status === 'signing'],
+  ['ok', 'معتمدة', x => x.status === 'approved'],
+  ['no', 'مرفوضة', x => x.status === 'rejected'],
+  ['late', 'متأخرة', x => overdue(x)]
+];
+const DM_DOT = { draft: '#8a7d99', cancelled: '#8a7d99', req_sign: '#b26a00', returned: '#b26a00', tech_specs: '#b26a00', signing: '#b26a00', proc_review: '#0a6eaa', approved: '#1f7a4d', rejected: '#b4231b' };
+function dmBase() {
+  const q = DM.q.trim().toLowerCase();
+  return LIST.filter(x => (!q || [x.id, x.serial, x.subject, x.dept].join(' ').toLowerCase().includes(q)) &&
+    (!DM.from || (x.createdAt || '').slice(0, 10) >= DM.from) && (!DM.to || (x.createdAt || '').slice(0, 10) <= DM.to) && (!DM.dept || x.dept === DM.dept));
+}
+function dashMin() {
+  const depts = [...new Set(LIST.map(x => x.dept).filter(Boolean))].sort();
+  $('#view').innerHTML = `<div class="dm">
+   <div class="dm-head"><h2>حالة الطلبات</h2></div>
+   <div class="dm-bar"><div class="dm-tabs" role="tablist" aria-label="تصفية حسب الحالة" id="dmTabs"></div>
+     <div class="dm-tools"><label><span class="sr-only">بحث</span><input type="search" id="dmQ" placeholder="بحث برقم الطلب أو الموضوع أو الجهة" value="${esc(DM.q)}"></label>
+       <button class="btn" id="dmFb" aria-expanded="${DM.flt}" aria-controls="dmFlt" onclick="DM.flt=!DM.flt;$('#dmFlt').hidden=!DM.flt;this.setAttribute('aria-expanded',DM.flt)"><i data-lucide="sliders-horizontal" class="icon"></i>تصفية</button></div></div>
+   <div class="dm-flt" id="dmFlt" ${DM.flt ? '' : 'hidden'}>
+     <label class="f">من تاريخ<input type="date" id="dmFrom" value="${esc(DM.from)}"></label>
+     <label class="f">إلى تاريخ<input type="date" id="dmTo" value="${esc(DM.to)}"></label>
+     <label class="f">الجهة الطالبة<select id="dmDept"><option value="">الكل</option>${depts.map(d => `<option ${d === DM.dept ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></label>
+     <button class="btn" onclick="Object.assign(DM,{from:'',to:'',dept:'',q:''});dashMin()"><i data-lucide="x" class="icon"></i>مسح</button></div>
+   <div class="dm-body"><div class="dm-main" id="dmList"></div><aside class="dm-side" id="dmSide" aria-label="تفاصيل الطلب" hidden></aside></div></div>`;
+  $('#dmQ').oninput = e => { DM.q = e.target.value; DM.limit = 50; dmRender(); };
+  [['#dmFrom', 'from'], ['#dmTo', 'to'], ['#dmDept', 'dept']].forEach(([q, k]) => $(q).onchange = e => { DM[k] = e.target.value; dmRender(); });
+  dmRender(); icons();
+}
+function dmPick(id) { DM.sel = DM.sel === id ? '' : id; dmRender(); if (DM.sel && innerWidth < 900) { const sd = $('#dmSide'); if (sd) sd.scrollIntoView({ block: 'nearest' }); } }
+function dmRender() {
+  if (!$('#dmList')) return;
+  const base = dmBase(), tab = DM_TABS.find(t => t[0] === DM.tab) || DM_TABS[0];
+  $('#dmTabs').innerHTML = DM_TABS.map(([k, l, f]) => { const n = base.filter(f).length; if ((k === 'late' || k === 'tech') && !n && DM.tab !== k) return '';
+    return `<button class="dm-tab ${n ? '' : 'zero'} ${k === 'late' ? 'late' : ''}" role="tab" aria-selected="${k === DM.tab}" onclick="DM.tab='${k}';DM.limit=50;dmRender()">${l}<span class="n">${n}</span></button>`; }).join('');
+  const L = base.filter(tab[2]).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  const rows = L.slice(0, DM.limit);
+  $('#dmList').innerHTML = !L.length ? `<div class="empty">${LIST.length ? 'لا توجد طلبات مطابقة.' : 'لا توجد طلبات بعد.'}</div>` :
+    `<div style="overflow-x:auto"><table class="dm-t"><thead><tr><th scope="col" style="width:38%">الطلب</th><th scope="col" style="width:22%">الجهة الطالبة</th><th scope="col" class="num" style="width:14%">المبلغ</th><th scope="col" style="width:14%">الحالة</th><th scope="col" style="width:12%">آخر تحديث</th></tr></thead><tbody>` +
+    rows.map(x => `<tr class="${x.id === DM.sel ? 'sel' : ''}" tabindex="0" data-id="${esc(x.id)}" aria-selected="${x.id === DM.sel}" onclick="dmPick('${esc(x.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();dmPick('${esc(x.id)}')}">
+      <td><div class="dm-id">${esc(x.id)}</div><div class="dm-sub">${esc(x.subject)}</div>${x.docsMine && x.docsMine.length ? `<div class="hint">مستند للتوقيع: ${esc(x.docsMine.join('، '))}</div>` : ''}</td>
+      <td>${esc(x.dept)}</td><td class="num nowrap">${fmtN(x.total)} <span class="hint">${esc(x.currency)}</span></td>
+      <td><span class="dm-st"><i style="background:${DM_DOT[x.status] || '#8a7d99'}" aria-hidden="true"></i>${esc(SA[x.status] || x.status)}</span>${overdue(x) ? '<div class="dm-late">متأخر</div>' : ''}</td>
+      <td class="hint nowrap">${esc(fmtD(x.updatedAt))}</td></tr>`).join('') + '</tbody></table></div>' +
+    `<div class="dm-foot"><span>يعرض <b>${rows.length}</b> من <b>${L.length}</b></span>${L.length > rows.length ? `<button class="btn sm" onclick="DM.limit+=50;dmRender()">عرض المزيد</button>` : ''}</div>`;
+  const x = DM.sel && LIST.find(z => z.id === DM.sel), sd = $('#dmSide');
+  if (!x) { sd.hidden = true; return; }
+  sd.hidden = false;
+  sd.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><span class="dm-id">${esc(x.id)} · v${esc(x.version)}</span><button class="x" onclick="dmPick('${esc(x.id)}')" aria-label="إغلاق التفاصيل"><i data-lucide="x" class="icon"></i></button></div>
+    <h3>${esc(x.subject)}</h3>
+    <dl><dt>الحالة</dt><dd><b>${esc(SA[x.status] || x.status)}</b>${overdue(x) ? ' · <span class="dm-late">متأخر</span>' : ''}</dd>
+      <dt>لدى</dt><dd>${x.current ? esc(x.current.name || x.current.email) + (x.current.title ? `<div class="hint">${esc(x.current.title)}</div>` : '') : '—'}</dd>
+      <dt>المبلغ</dt><dd class="nowrap">${fmtN(x.total)} ${esc(x.currency)}</dd>
+      <dt>الجهة الطالبة</dt><dd>${esc(x.dept)}</dd>
+      <dt>الرقم التسلسلي</dt><dd class="en">${esc(x.serial || '—')}</dd>
+      <dt>آخر تحديث</dt><dd>${esc(fmtDT(x.updatedAt))}</dd></dl>
+    <div class="acts"><button class="btn primary" onclick="go('po/${esc(x.id)}')"><i data-lucide="external-link" class="icon"></i>فتح الطلب</button><button class="btn" onclick="previewPO('${esc(x.id)}')"><i data-lucide="file-search" class="icon"></i>معاينة PDF</button></div>`;
+  icons();
+}
+/* the list refreshes by itself every minute while «حالة الطلبات» is open (replaces the manual «تحديث» button) */
+setInterval(() => { if (isMin() && $('#dmList') && !document.hidden) loadList(true).then(dmRender).catch(() => {}); }, 60000);
 ROUTES.dash = async function () {
+  if (isMin()) return dashMin();
   const depts = [...new Set(LIST.map(x => x.dept).filter(Boolean))].sort();
   $('#view').innerHTML = `<h2 class="t"><i data-lucide="layout-dashboard" class="icon"></i>حالة الطلبات <span class="hint">— ${P.viewAll ? 'جميع طلبات الشراء' : 'الطلبات المتاحة لك'}</span>
      <span style="flex:1"></span><button class="btn sm" onclick="loadList(true).then(route)"><i data-lucide="refresh-cw" class="icon"></i>تحديث</button></h2>
@@ -1537,6 +1756,10 @@ ROUTES.settings = async function () {
     <tr><td><input data-p="${pos.length}" data-k="title" placeholder="مسمى جديد"></td><td><input data-p="${pos.length}" data-k="name"></td><td><input data-p="${pos.length}" data-k="email" dir="ltr"></td></tr></tbody></table></div>
   <div class="card"><h3 class="s" style="margin-top:0">مصفوفة الصلاحيات (مسارات العمل) <span class="hint">— JSON: لكل فئة شرائح بحد أعلى max (null = بلا حد)، والقوائم C (يقترح/يوصي) وA (يعتمد) وI (يعلم)</span></h3>
     <textarea id="sDoa" class="mono" style="min-height:260px;direction:ltr;text-align:left">${esc(JSON.stringify(js('DOA'), null, 2))}</textarea></div>
+  <div class="card"><h3 class="s" style="margin-top:0">واجهة المنصة</h3><div class="grid g3">
+    <label class="f">الواجهة الافتراضية للمستخدمين<select data-set="UI_DEFAULT"><option value="min" ${s.UI_DEFAULT !== 'classic' ? 'selected' : ''}>المبسّطة (الإصدار 3.9)</option><option value="classic" ${s.UI_DEFAULT === 'classic' ? 'selected' : ''}>الكلاسيكية (الإصدار 3.8)</option></select></label>
+    <div class="f" style="grid-column:span 2"><span class="hint">تسري على من لم يختر واجهته بنفسه. يستطيع كل مستخدم التبديل في أي وقت: «قائمة المستخدم › الواجهة الكلاسيكية» أو زر «الواجهة المبسّطة» أعلى الصفحة الكلاسيكية. ويمكن فرض واجهة عبر الرابط: <span class="en">?ui=classic</span> أو <span class="en">?ui=min</span>.</span></div>
+  </div></div>
   <div class="card toolbar"><button class="btn primary" onclick="saveSettings()"><i data-lucide="save" class="icon"></i>حفظ الإعدادات</button><span class="hint">تسري خلال 5 دقائق (ذاكرة مؤقتة).</span></div>`;
   icons();
 };
@@ -1546,7 +1769,7 @@ async function saveSettings() {
     st.BUDGETS = $('#sBud').value.split('\n').map(x => x.trim()).filter(Boolean);
     const pos = []; $$('[data-p]').forEach(el => { const i = el.dataset.p; pos[i] = pos[i] || {}; pos[i][el.dataset.k] = el.value.trim(); }); st.POSITIONS = pos.filter(p => p && p.title);
     try { st.DOA = JSON.parse($('#sDoa').value); } catch (e) { return toast('صيغة مصفوفة الصلاحيات (JSON) غير صحيحة'); }
-    await call({ action: 'settingsSave', settings: st }); Object.assign(SET, { DOA: st.DOA, POSITIONS: st.POSITIONS, BUDGETS: st.BUDGETS, CURRENCY: st.CURRENCY, COMPANY_AR: st.COMPANY_AR, COMPANY_EN: st.COMPANY_EN, TARGET_DAYS: st.TARGET_DAYS });
+    await call({ action: 'settingsSave', settings: st }); Object.assign(SET, { DOA: st.DOA, POSITIONS: st.POSITIONS, BUDGETS: st.BUDGETS, CURRENCY: st.CURRENCY, COMPANY_AR: st.COMPANY_AR, COMPANY_EN: st.COMPANY_EN, TARGET_DAYS: st.TARGET_DAYS, UI_DEFAULT: st.UI_DEFAULT });
     toast('✔ حُفظت الإعدادات');
   } catch (e) { toast(e.message); }
 }
@@ -1556,7 +1779,7 @@ async function remindNow() { try { const r = await call({ action: 'remindNow' })
    10 · Notifications
    ===================================================================== */
 let NOTIF = [];
-async function loadNotif() { try { NOTIF = (await call({ action: 'notifications' })).items || []; const n = NOTIF.filter(x => !x.read).length; $('#bellN').hidden = !n; $('#bellN').textContent = n; } catch (e) {} }
+async function loadNotif() { try { NOTIF = (await call({ action: 'notifications' })).items || []; setBell(NOTIF.filter(x => !x.read).length); } catch (e) {} }
 /* v2.4: Help menu (header) */
 function toggleHelp() {
   const m = $('#helpMenu'), b = $('#btnHelp');
@@ -1613,7 +1836,7 @@ function trackOptions() {
 }
 /** v2.0: the panel lives at page level (the header band clips overflow) and is anchored under the bell. */
 function placeNotif() {
-  const n = $('#notif'), b = $('#btnBell').getBoundingClientRect(), w = n.offsetWidth || 380;
+  const n = $('#notif'), b = (isMin() ? $('#btnUser') : $('#btnBell')).getBoundingClientRect(), w = n.offsetWidth || 380;
   n.style.top = Math.round(b.bottom + 8) + 'px';
   n.style.left = Math.round(Math.min(Math.max(8, b.left), window.innerWidth - w - 8)) + 'px';
 }
@@ -1632,13 +1855,13 @@ async function toggleNotif() {
 async function openNotif(nid, poId) {
   $('#notif').hidden = true;
   const x = NOTIF.find(z => z.nid === nid);
-  if (x && !x.read) { x.read = true; try { await call({ action: 'markRead', ids: [nid] }); } catch (e) {} const u = NOTIF.filter(z => !z.read).length; $('#bellN').hidden = !u; $('#bellN').textContent = u; }
+  if (x && !x.read) { x.read = true; try { await call({ action: 'markRead', ids: [nid] }); } catch (e) {} setBell(NOTIF.filter(z => !z.read).length); }
   if (poId) go('po/' + poId);
 }
 window.addEventListener('resize', () => { if (!$('#notif').hidden) placeNotif(); });
 window.addEventListener('scroll', () => { if (!$('#notif').hidden) placeNotif(); }, { passive: true });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#notif').hidden = true; });
-async function markAll() { try { await call({ action: 'markRead', all: true }); NOTIF.forEach(x => x.read = true); $('#bellN').hidden = true; renderNotif(); } catch (e) { toast(e.message); } }
+async function markAll() { try { await call({ action: 'markRead', all: true }); NOTIF.forEach(x => x.read = true); setBell(0); renderNotif(); } catch (e) { toast(e.message); } }
 
 /* =====================================================================
    11 · E-signatures — this platform's own encrypted register (policy-platform model)
@@ -2069,6 +2292,13 @@ SET_TABS.forEach(([k]) => { const f = ROUTES[k]; if (!f) return; ROUTES[k] = asy
   $('#meMail').textContent = ME; $('#meRole').textContent = BOOT.roleAr || ''; $('#appVer').textContent = 'v' + (BOOT.version || '1.0');
   $('#btnHowto').href = howtoUrl(); $$('.howto').forEach(a => a.href = howtoUrl());
   if (!P.sign) $('#btnSigs').hidden = true;
+  /* v3.9 simplified header/footer/user menu */
+  try { $('#lgSruMin').src = ITOC_LOGOS.sru; $('#lgItocMin').src = ITOC_LOGOS.itoc; } catch (e) {}
+  $('#appVerMin').textContent = 'v' + (BOOT.version || '1.0');
+  $('#mnName').textContent = BOOT.name || ME.split('@')[0]; $('#mnAv').textContent = (ME || '?').charAt(0).toUpperCase();
+  $('#umMail').textContent = ME; $('#umRole').textContent = BOOT.roleAr || '';
+  if (!P.sign) $('#umSigs').hidden = true; if (!P.create) $('#mnNew').hidden = true;
+  if (!uiChoice()) applyUI(SET.UI_DEFAULT === 'classic' ? 'classic' : 'min');
   wirePad();
   const p = BOOT.params || {};
   if (p.po && p.page && ROUTES[p.page] && !location.hash) history.replaceState(null, '', '#' + p.page + '/' + p.po);
@@ -2077,7 +2307,7 @@ SET_TABS.forEach(([k]) => { const f = ROUTES[k]; if (!f) return; ROUTES[k] = asy
   else if (p.page && ROUTES[p.page] && !location.hash) history.replaceState(null, '', '#' + p.page);
   loadDepartments().finally(route); loadNotif(); setInterval(loadNotif, 120000);
   if (P.sign) loadMySigs(true);
-  document.addEventListener('click', e => { const n = $('#notif'); if (n.hidden) return; const path = e.composedPath ? e.composedPath() : [e.target]; if (!path.some(el => el && (el.id === 'notif' || el.id === 'btnBell'))) n.hidden = true; });
+  document.addEventListener('click', e => { const n = $('#notif'); if (n.hidden) return; const path = e.composedPath ? e.composedPath() : [e.target]; if (!path.some(el => el && (el.id === 'notif' || el.id === 'btnBell' || el.id === 'userMenu'))) n.hidden = true; });
 })();
 </script>
 </body>

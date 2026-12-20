@@ -5,6 +5,10 @@
 
 ---
 
+## [v3.9] — 2026-12-20
+### تغيّر · Changed
+- v3.9 — simplified UI «Modern Minimalist» (design option 1): one white header bar (SRU logo, text-only nav, one primary «طلب شراء جديد» button, user menu holding notifications / my signatures / settings / help / language / theme); «حالة الطلبات» rebuilt — 8 tiles → status tabs with counts (zero tabs muted, «متأخرة» only when needed), search + filters on demand, 5-column table, details panel on row click (serial, owner, open, PDF preview), auto-refresh every minute; phone layout; slim footer. Way back to v3.8 at any time: user menu › «الواجهة الكلاسيكية (الإصدار 3.8)» (remembered per browser), «الواجهة المبسّطة» button on the classic header, Settings › «واجهة المنصة» (default for everyone: UI_DEFAULT), or the link ?ui=classic; git tag v3.8 for a full code rollback
+
 ## [v3.8] — 2026-12-17
 ### تغيّر · Changed
 - v3.8 — «حالة الطلبات»: tile numbers aligned on one line (value pinned to the bottom of each tile, whatever the label length)
