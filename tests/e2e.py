@@ -56,8 +56,17 @@ def page_as(browser, email, hash_=''):
     pg.wait_for_selector('#view h2', timeout=20000)
     return pg
 
+EN_SHOTS = os.environ.get('EN_SHOTS') == '1'   # v4.6: also capture English screenshots (for the English guide video)
+def en_shot(pg, name, **kw):
+    if not EN_SHOTS: return
+    # translate the live page in place (no re-render, so open dialogs and typed form data stay), then switch back
+    pg.evaluate("window.__route = route; window.route = function () {}; I18N.setLang('en')"); pg.wait_for_timeout(500)
+    pg.screenshot(path=f'{OUT}/en-{name}.png', **kw)
+    pg.evaluate("I18N.setLang('ar'); window.route = window.__route; 0"); pg.wait_for_timeout(300)
+
 def register_sig(pg, name, pos):
     pg.click('#btnSigs'); pg.wait_for_selector('#dlgSigs[open]')
+    if not getattr(pg, '_en_sig', False): pg._en_sig = True; en_shot(pg, '40-sig-register')
     pg.fill('#msName', name); pg.fill('#msPos', pos)
     pg.set_input_files('#msFile', SIGIMG)
     pg.wait_for_function("document.querySelector('#msPrev').style.display==='block'")
@@ -107,11 +116,11 @@ with sync_playwright() as p:
         for k, v in zip(('desc', 'unit', 'qty', 'price'), r): rq.fill(f'#tb-consumables input[data-i="{i}"][data-k="{k}"]', v)
     ok('79,200.00' in rq.inner_text('#tot-consumables'), 'live total 79,200.00 SAR')
     ok('الرئيس التنفيذي للخدمات المشتركة' in rq.inner_text('#doa-consumables'), 'DoA hint shows the 50k–100k route')
-    rq.screenshot(path=f'{OUT}/01-new-po.png', full_page=True)
+    rq.screenshot(path=f'{OUT}/01-new-po.png', full_page=True); en_shot(rq, '01-new-po', full_page=True)
     rq.click('text=حفظ وتوقيع وإرسال لتوقيع مدير الإدارة')
     rq.wait_for_selector('#dlgSign[open]', timeout=20000)
     ok('معد الطلب' in rq.inner_text('#sgTitle') and MGR in rq.inner_text('#sgInfo'), 'saving opens the preparer signature dialog (sends to ' + MGR + ' after signing)')
-    rq.fill('#sgPin', PIN); rq.check('#sgAgree'); rq.screenshot(path=f'{OUT}/20-preparer-sign.png'); rq.click('#sgGo')
+    rq.fill('#sgPin', PIN); rq.check('#sgAgree'); rq.screenshot(path=f'{OUT}/20-preparer-sign.png'); en_shot(rq, '20-preparer-sign'); rq.click('#sgGo')
     rq.wait_for_selector('.st-req_sign', timeout=60000)
     rq.wait_for_selector('.f-prep .stp', timeout=20000)
     ok('ريم الحربي' in rq.inner_text('.f-prep'), 'the official form shows «معد الطلب / Prepared by» with the e-signature stamp')
@@ -145,7 +154,7 @@ with sync_playwright() as p:
     pr.screenshot(path=f'{OUT}/28-sign-mode.png', full_page=False)
     pr.check('input[name=sgMode][value=sequential]')
     pr.fill('#rtNote', 'يُعتمد الشراء المباشر وفق عرض السعر الأقل والمطابق فنيًا.')
-    pr.screenshot(path=f'{OUT}/02-route.png', full_page=True)
+    pr.screenshot(path=f'{OUT}/02-route.png', full_page=True); en_shot(pr, '02-route', full_page=True)
     pr.click('text=اعتماد المسار وبدء دورة التوقيعات')
     pr.wait_for_selector('.st-signing', timeout=20000)
     ok(True, 'procurement started the sequential cycle')
@@ -162,12 +171,12 @@ with sync_playwright() as p:
         if i < 2:
             sp.wait_for_function(f"document.querySelector('.seq').textContent.includes('{['أ. فهد العتيبي','أ. سارة الزهراني'][i]}')")
             ok(True, f'signer {i+1} signed in the UI → next signer notified')
-            if i == 1: sp.screenshot(path=f'{OUT}/03-po-signing.png', full_page=True)
+            if i == 1: sp.screenshot(path=f'{OUT}/03-po-signing.png', full_page=True); en_shot(sp, '03-po-signing', full_page=True)
             sp.context.close()
         else:
             sp.wait_for_selector('.banner.ok', timeout=120000)
             ok('نسخة نهائية معتمدة' in sp.inner_text('#view'), 'last signature → final PDF rendered in the browser and archived')
-            sp.screenshot(path=f'{OUT}/04-po-approved.png', full_page=True)
+            sp.screenshot(path=f'{OUT}/04-po-approved.png', full_page=True); en_shot(sp, '04-po-approved', full_page=True)
             last = sp
     signed = env({'rows': 'Signed'})
     ok(len(signed) == 1 and signed[0][0] == po, 'Signed archive row written')
@@ -180,15 +189,15 @@ with sync_playwright() as p:
     vid = signed[0][11]
     last.goto(f'{BASE}/?as={S3}#verify/{vid}'); last.wait_for_selector('#vRes .banner', timeout=20000)
     ok('سليم' in last.inner_text('#vRes'), 'verification page: valid (' + vid + ')')
-    last.screenshot(path=f'{OUT}/05-verify.png', full_page=True)
+    last.screenshot(path=f'{OUT}/05-verify.png', full_page=True); en_shot(last, '05-verify', full_page=True)
     d = page_as(br, OWNER, 'dash'); d.wait_for_selector('.tiles')
-    d.screenshot(path=f'{OUT}/06-dashboard.png', full_page=True)
+    d.screenshot(path=f'{OUT}/06-dashboard.png', full_page=True); en_shot(d, '06-dashboard', full_page=True)
     # v1.6 — PDF preview from the dashboard, with attachments merged
     env({'as': REQ, 'call': {'action': 'ping'}})
     d.click('#dashBody table.reg tbody tr .btn:has-text("معاينة")'); d.wait_for_selector('#pvPages .pvpg img', timeout=120000)
     n = d.locator('#pvPages .pvpg').count()
     ok(n >= 3, f'dashboard «معاينة» shows the official form + DoA + certificate ({n} pages)')
-    d.screenshot(path=f'{OUT}/11-preview.png')
+    d.screenshot(path=f'{OUT}/11-preview.png'); en_shot(d, '11-preview')
     # v4.4 — «تضمين المرفقات»: the attachments appear in the preview itself, not only in the downloaded PDF
     d.evaluate("""async () => {
       await loadPdfLib();
@@ -282,7 +291,7 @@ with sync_playwright() as p:
       return { onTop: n.contains(el), inView: r.top >= 0 && r.left >= 0 && r.right <= innerWidth, n: n.querySelectorAll('.n').length }; }""")
     ok(top['onTop'] and top['inView'], 'bell opens the notifications panel on top of the header and logos (not clipped)')
     ok(top['n'] >= 1, f'panel lists the notifications ({top["n"]})')
-    pr.screenshot(path=f'{OUT}/15-notifications.png')
+    pr.screenshot(path=f'{OUT}/15-notifications.png'); en_shot(pr, '15-notifications')
     pr.keyboard.press('Escape'); ok(pr.locator('#notif').is_hidden(), 'Esc closes the panel')
 
     print('\nB5 · «أين وصلت المعاملة؟» (v2.2)')
@@ -347,11 +356,15 @@ with sync_playwright() as p:
     items = hp.inner_text('#helpMenu')
     ok(all(t in items for t in ['كيفية التوقيع', 'مخطط سير العمل', 'دورة طلب الشراء الكاملة', 'تتبّع طلب', 'أسئلة شائعة']), 'header «مساعدة» menu lists how-to-sign, workflow map, full cycle, track, FAQ')
     ok('page=howto' in (hp.get_attribute('#btnHowto', 'href') or ''), '«كيفية التوقيع» opens the illustrated how-to page')
-    hp.screenshot(path=f'{OUT}/22-help-menu.png')
+    hp.screenshot(path=f'{OUT}/22-help-menu.png'); en_shot(hp, '22-help-menu')
     ok('فيديو: كيف تستخدم المنصة' in items, 'v4.5: help menu starts with the guide video')
     hp.click('#helpMenu .hi:has-text("فيديو: كيف تستخدم المنصة")'); hp.wait_for_selector('#h-video video#guideVid')
     ok('poflow-guide.mp4' in (hp.get_attribute('#guideVid', 'src') or '') and hp.locator('#h-video .guide-ch li').count() == 11, 'guide video section: the video + 11 clickable chapters')
     hp.screenshot(path=f'{OUT}/36-help-video.png')
+    hp.evaluate("I18N.setLang('en')"); hp.wait_for_selector('#guideVid[src*="poflow-guide-en.mp4"]', timeout=10000)
+    ok(True, 'v4.6: English interface → the English guide video (poflow-guide-en.mp4)')
+    hp.evaluate("I18N.setLang('ar')"); hp.wait_for_selector('#guideVid[src$="poflow-guide.mp4"]', timeout=10000)
+    ok(True, 'back to Arabic → the Arabic guide video')
     hp.click('#btnHelp'); hp.wait_for_selector('#helpMenu:not([hidden]) .hi')
     hp.click('#helpMenu .hi:has-text("مخطط سير العمل")'); hp.wait_for_selector('#h-workflow .pfl svg', timeout=20000)
     ok(hp.locator('#helpMenu').is_hidden() and hp.locator('#h-workflow .pfl .ln').count() == 6 and hp.locator('#h-workflow .pfl .nd').count() >= 16, 'workflow map: 6 swimlanes (preparer → manager → procurement → technical → signers → system)')

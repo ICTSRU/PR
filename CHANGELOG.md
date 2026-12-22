@@ -5,6 +5,10 @@
 
 ---
 
+## [v4.6] — 2026-12-22
+### تغيّر · Changed
+- v4.6 — English guide video (assets/poflow-guide-en.mp4, same 11 chapters with English captions and English screens); «فيديو الاستخدام» plays it automatically when the interface is in English and switches back to the Arabic video in Arabic (video, poster and download link); English screenshots captured by the browser test (EN_SHOTS=1)
+
 ## [v4.5] — 2026-12-22
 ### تغيّر · Changed
 - v4.5 — guide video «كيف تستخدم المنصة» (84 s, 11 chapters: request status, signature register, new request, sign & send, procurement review, e-signature, notifications, approval & final copy, PDF preview, verification, help): first item of the «مساعدة» menu and a new «فيديو الاستخدام» section at the top of the help page, with clickable chapters and a download link; video in assets/poflow-guide.mp4 (GitHub Pages)
