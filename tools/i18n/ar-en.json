@@ -1253,5 +1253,21 @@
 "تعذّر إنشاء المعاينة:": "Could not build the preview:",
 "في المعاينة — المرفق مضمَّن في ملف PDF عند التنزيل.": "in the preview — it is included in the downloaded PDF.",
 "تعذّر عرض": "Could not show",
-"بعد صفحات النموذج — تظهر أدناه وفي ملف PDF عند التنزيل": "after the form pages — shown below and in the downloaded PDF"
+"بعد صفحات النموذج — تظهر أدناه وفي ملف PDF عند التنزيل": "after the form pages — shown below and in the downloaded PDF",
+"فيديو: كيف تستخدم المنصة": "Video: how to use the platform",
+"جولة سريعة في دقيقة ونصف — من إنشاء الطلب حتى الاعتماد": "A quick 90-second tour — from creating a request to approval",
+"فيديو الاستخدام": "Guide video",
+"فيديو: كيف تستخدم المنصة بسهولة": "Video: how to use the platform easily",
+"متصفحك لا يدعم تشغيل الفيديو —": "Your browser cannot play the video —",
+"افتح الفيديو": "open the video",
+"فصول الفيديو": "Video chapters",
+"تنزيل الفيديو": "Download video",
+"بلا صوت — الشرح مكتوب على الشاشة. اضغط أي فصل للانتقال إليه.": "No sound — the explanation is written on screen. Click a chapter to jump to it.",
+"وقّع وأرسل": "Sign and send",
+"مراجعة المشتريات": "Procurement review",
+"التوقيع الإلكتروني": "E-signature",
+"الإشعارات والتذكير": "Notifications and reminders",
+"الاعتماد والنسخة النهائية": "Approval and final copy",
+"معاينة PDF والمرفقات": "PDF preview and attachments",
+"التحقق من الوثيقة": "Document verification"
 }

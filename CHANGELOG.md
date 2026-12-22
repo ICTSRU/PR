@@ -5,6 +5,10 @@
 
 ---
 
+## [v4.5] — 2026-12-22
+### تغيّر · Changed
+- v4.5 — guide video «كيف تستخدم المنصة» (84 s, 11 chapters: request status, signature register, new request, sign & send, procurement review, e-signature, notifications, approval & final copy, PDF preview, verification, help): first item of the «مساعدة» menu and a new «فيديو الاستخدام» section at the top of the help page, with clickable chapters and a download link; video in assets/poflow-guide.mp4 (GitHub Pages)
+
 ## [v4.4] — 2026-12-20
 ### تغيّر · Changed
 - v4.4 — PDF preview: with «تضمين المرفقات» ticked the attachments now appear in the preview itself (each PDF page and image after the form pages, labelled «مرفق n: name»), not only in the downloaded PDF; preview errors are shown instead of a stuck «جارٍ إضافة المرفق…»
